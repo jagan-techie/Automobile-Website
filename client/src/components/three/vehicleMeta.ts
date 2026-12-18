@@ -39,7 +39,7 @@ export const SHOWCASE_VEHICLES: ShowcaseVehicleMeta[] = [
       { label: 'Part Coverage', value: 'Engine · Chassis · Body' },
       { label: 'Buyers', value: 'Retail · Workshop · Fleet' },
     ],
-    accentColor: '#C6A15B',
+    accentColor: '#D8B153',
     hotspots: [
       { key: 'engine', label: 'Engine Assembly', categorySlug: 'engine-parts', position: [1.55, 0.95, 0.35], xPct: 68, yPct: 48, shortHint: 'Powertrain & overhaul kits' },
       { key: 'front-wheel', label: 'Front Wheel Assembly', categorySlug: 'wheel-hub', position: [1.45, 0.48, 0.98], xPct: 55, yPct: 73, shortHint: 'Hub, bearings & rim hardware' },
@@ -64,7 +64,7 @@ export const SHOWCASE_VEHICLES: ShowcaseVehicleMeta[] = [
       { label: 'Part Coverage', value: 'Driveline · Air Brakes · Filters' },
       { label: 'Buyers', value: 'Wholesale · Dealers · Fleets' },
     ],
-    accentColor: '#C6A15B',
+    accentColor: '#D8B153',
     hotspots: [
       { key: 'engine', label: 'Engine Assembly', categorySlug: 'engine-parts', position: [1.95, 1.05, 0.35], xPct: 70, yPct: 61, shortHint: 'Cab-over diesel engine spares' },
       { key: 'front-wheel', label: 'Front Wheel Assembly', categorySlug: 'wheel-hub', position: [1.9, 0.56, 1.05], xPct: 53, yPct: 74, shortHint: 'Heavy front hub & seals' },
@@ -89,7 +89,7 @@ export const SHOWCASE_VEHICLES: ShowcaseVehicleMeta[] = [
       { label: 'Part Coverage', value: 'Bogie · Brakes · Transmission' },
       { label: 'Buyers', value: 'Bulk Wholesale · Workshops' },
     ],
-    accentColor: '#A3813E',
+    accentColor: '#B0882C',
     hotspots: [
       { key: 'engine', label: 'Heavy Engine Assembly', categorySlug: 'engine-parts', position: [2.45, 1.25, 0.3], xPct: 77, yPct: 56, shortHint: 'High-displacement engine kits' },
       { key: 'cooling', label: 'Intercooler & Radiator', categorySlug: 'cooling-systems', position: [3.1, 1.25, 0.0], xPct: 81, yPct: 63, shortHint: 'Heavy core cooling systems' },

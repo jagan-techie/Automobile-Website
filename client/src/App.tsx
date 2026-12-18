@@ -62,12 +62,12 @@ export function App() {
                 <CompareProvider>
                   <CartProvider>
                     <ScrollToTop />
-                    <div className="flex min-h-screen flex-col bg-[#111210] text-[#F4F2ED]">
+                    <div className="flex min-h-screen flex-col bg-[#060B16] text-[#F7F5EF]">
                       <Navbar />
                       <PageShell>
                         <Suspense
                           fallback={
-                            <div className="flex min-h-[60vh] items-center justify-center pt-20 text-sm text-[#A3A096]">
+                            <div className="flex min-h-[60vh] items-center justify-center pt-20 text-sm text-[#96A5BD]">
                               Loading module...
                             </div>
                           }

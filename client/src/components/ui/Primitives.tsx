@@ -26,7 +26,7 @@ export function StatusBadge({ status }: { status: string }) {
           ? 'border-sky-500/30 bg-sky-500/10 text-sky-400'
           : s === 'rejected' || s === 'cancelled' || s === 'expired'
             ? 'border-red-500/30 bg-red-500/10 text-red-400'
-            : 'border-white/15 bg-white/[0.06] text-[#D5D2CA]';
+            : 'border-white/15 bg-white/[0.06] text-[#CCD5E3]';
 
   return (
     <span
@@ -69,11 +69,11 @@ export function EmptyState({
 }) {
   return (
     <div className="card-surface flex flex-col items-center justify-center rounded-2xl px-6 py-14 text-center">
-      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-[#C6A15B]">
+      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-[#D8B153]">
         {icon || <PackageOpen className="h-7 w-7" />}
       </div>
       <h3 className="font-display text-xl font-bold tracking-[-0.02em] text-white">{title}</h3>
-      <p className="mt-2 max-w-md text-sm text-[#A3A096]">{description}</p>
+      <p className="mt-2 max-w-md text-sm text-[#96A5BD]">{description}</p>
       {action && <div className="mt-6">{action}</div>}
     </div>
   );
@@ -131,7 +131,7 @@ export function Modal({
           </h3>
           <button
             onClick={onClose}
-            className="rounded-lg p-1.5 text-[#A3A096] transition-colors hover:bg-white/10 hover:text-white"
+            className="rounded-lg p-1.5 text-[#96A5BD] transition-colors hover:bg-white/10 hover:text-white"
             aria-label="Close modal"
           >
             <X className="h-5 w-5" />
@@ -162,7 +162,7 @@ export function ConfirmDialog({
 }) {
   return (
     <Modal open={open} onClose={onCancel} title={title} maxWidth="max-w-md">
-      <p className="text-sm leading-relaxed text-[#A3A096]">{message}</p>
+      <p className="text-sm leading-relaxed text-[#96A5BD]">{message}</p>
       <div className="mt-6 flex justify-end gap-3">
         <button onClick={onCancel} className="btn-secondary">
           Cancel
@@ -202,7 +202,7 @@ export function SectionHeading({
       }`}
     >
       <div className="max-w-2xl">
-        <span className="mb-2 inline-block text-[12px] font-semibold tracking-wide text-[#C6A15B]">
+        <span className="mb-2 inline-block text-[12px] font-semibold tracking-wide text-[#D8B153]">
           {eyebrow}
         </span>
         <h2 className="font-display text-3xl font-bold leading-[1.12] tracking-[-0.03em] text-white sm:text-4xl">

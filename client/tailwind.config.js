@@ -4,17 +4,17 @@ export default {
   theme: {
     extend: {
       colors: {
-        void: '#111210',
-        surface: '#181916',
-        elevated: '#20221E',
+        void: '#060B16',
+        surface: '#0E172B',
+        elevated: '#162440',
         accent: {
-          DEFAULT: '#C6A15B',
-          hover: '#D6B472',
-          deep: '#A3813E',
-          muted: 'rgba(198,161,91, 0.14)',
+          DEFAULT: '#D8B153',
+          hover: '#ECCA6E',
+          deep: '#B0882C',
+          muted: 'rgba(216,177,83, 0.16)',
         },
-        silver: '#D5D2CA',
-        steel: '#A3A096',
+        silver: '#CCD5E3',
+        steel: '#96A5BD',
       },
       fontFamily: {
         display: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
@@ -22,14 +22,14 @@ export default {
         mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
       },
       boxShadow: {
-        glass: '0 18px 44px rgba(5, 6, 4, 0.55)',
-        glow: '0 1px 2px rgba(5, 6, 4, 0.45), 0 8px 20px -10px rgba(198,161,91, 0.38)',
-        'glow-lg': '0 0 0 4px rgba(214,180,114, 0.25)',
+        glass: '0 22px 54px rgba(2, 6, 18, 0.65)',
+        glow: '0 1px 2px rgba(2, 6, 18, 0.55), 0 10px 26px -10px rgba(216,177,83, 0.45)',
+        'glow-lg': '0 0 0 4px rgba(236,202,110, 0.28)',
       },
       backgroundImage: {
-        'brass-metallic': 'linear-gradient(135deg, #E2C68A 0%, #C6A15B 50%, #A3813E 100%)',
+        'brass-metallic': 'linear-gradient(135deg, #F3DC96 0%, #D8B153 50%, #B0882C 100%)',
         'carbon-grid':
-          'linear-gradient(rgba(244,242,237,0.022) 1px, transparent 1px), linear-gradient(90deg, rgba(244,242,237,0.022) 1px, transparent 1px)',
+          'linear-gradient(rgba(216,177,83,0.032) 1px, transparent 1px), linear-gradient(90deg, rgba(216,177,83,0.032) 1px, transparent 1px)',
       },
     },
   },

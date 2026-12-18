@@ -15,16 +15,16 @@ export function CompareBar() {
 
   return (
     <>
-      <div className="fixed bottom-4 left-1/2 z-40 flex w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 items-center justify-between gap-3 rounded-xl border border-[#C6A15B]/40 bg-[#181916]/95 px-4 py-3 shadow-2xl backdrop-blur-md">
+      <div className="fixed bottom-4 left-1/2 z-40 flex w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 items-center justify-between gap-3 rounded-xl border border-[#D8B153]/40 bg-[#0E172B]/95 px-4 py-3 shadow-2xl backdrop-blur-md">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#C6A15B]/15 text-[#D6B472]">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#D8B153]/15 text-[#ECCA6E]">
             <GitCompare className="h-4 w-4" />
           </div>
           <div className="min-w-0">
             <div className="text-xs font-semibold text-white">
               Compare Parts ({compareItems.length} / 3)
             </div>
-            <div className="truncate text-[11px] text-[#A3A096]">
+            <div className="truncate text-[11px] text-[#96A5BD]">
               {compareItems.map((i) => i.partNumber).join(' · ')}
             </div>
           </div>
@@ -35,7 +35,7 @@ export function CompareBar() {
           </button>
           <button
             onClick={clearCompare}
-            className="rounded-lg border border-white/10 p-1.5 text-[#A3A096] hover:text-white"
+            className="rounded-lg border border-white/10 p-1.5 text-[#96A5BD] hover:text-white"
             aria-label="Clear comparison"
           >
             <Trash2 className="h-4 w-4" />
@@ -48,20 +48,20 @@ export function CompareBar() {
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-white/10">
-                <th className="w-36 p-3 text-[#76746C]">Specification</th>
+                <th className="w-36 p-3 text-[#6C7D99]">Specification</th>
                 {compareItems.map((p) => (
                   <th key={p._id} className="min-w-[200px] p-3">
                     <div className="flex items-start justify-between gap-2">
                       <Link
                         to={`/products/${p.slug}`}
                         onClick={() => setOpen(false)}
-                        className="font-display text-sm font-semibold text-white hover:text-[#D6B472]"
+                        className="font-display text-sm font-semibold text-white hover:text-[#ECCA6E]"
                       >
                         {p.name}
                       </Link>
                       <button
                         onClick={() => removeCompare(p._id)}
-                        className="text-[#76746C] hover:text-white"
+                        className="text-[#6C7D99] hover:text-white"
                         aria-label="Remove item"
                       >
                         <X className="h-3.5 w-3.5" />
@@ -73,23 +73,23 @@ export function CompareBar() {
             </thead>
             <tbody className="divide-y divide-white/[0.06]">
               <tr>
-                <td className="p-3 text-[#76746C]">Part Number</td>
+                <td className="p-3 text-[#6C7D99]">Part Number</td>
                 {compareItems.map((p) => (
-                  <td key={p._id} className="p-3 font-mono text-[#D6B472]">
+                  <td key={p._id} className="p-3 font-mono text-[#ECCA6E]">
                     {p.partNumber}
                   </td>
                 ))}
               </tr>
               <tr>
-                <td className="p-3 text-[#76746C]">OEM Reference</td>
+                <td className="p-3 text-[#6C7D99]">OEM Reference</td>
                 {compareItems.map((p) => (
-                  <td key={p._id} className="p-3 font-mono text-[#D5D2CA]">
+                  <td key={p._id} className="p-3 font-mono text-[#CCD5E3]">
                     {p.oemReference || '—'}
                   </td>
                 ))}
               </tr>
               <tr>
-                <td className="p-3 text-[#76746C]">Brand</td>
+                <td className="p-3 text-[#6C7D99]">Brand</td>
                 {compareItems.map((p) => (
                   <td key={p._id} className="p-3 text-white">
                     {p.brand}
@@ -97,7 +97,7 @@ export function CompareBar() {
                 ))}
               </tr>
               <tr>
-                <td className="p-3 text-[#76746C]">Price</td>
+                <td className="p-3 text-[#6C7D99]">Price</td>
                 {compareItems.map((p) => (
                   <td key={p._id} className="p-3 font-mono font-bold text-white">
                     {getDisplayPrice(p, user).text}
@@ -105,7 +105,7 @@ export function CompareBar() {
                 ))}
               </tr>
               <tr>
-                <td className="p-3 text-[#76746C]">Availability</td>
+                <td className="p-3 text-[#6C7D99]">Availability</td>
                 {compareItems.map((p) => (
                   <td key={p._id} className="p-3">
                     <StockBadge status={p.stockStatus} stockQty={p.stockQty} />
@@ -113,7 +113,7 @@ export function CompareBar() {
                 ))}
               </tr>
               <tr>
-                <td className="p-3 text-[#76746C]">Min. Order Qty</td>
+                <td className="p-3 text-[#6C7D99]">Min. Order Qty</td>
                 {compareItems.map((p) => (
                   <td key={p._id} className="p-3 font-mono text-white">
                     {p.minOrderQty || 1} unit(s)
@@ -121,9 +121,9 @@ export function CompareBar() {
                 ))}
               </tr>
               <tr>
-                <td className="p-3 text-[#76746C]">Category</td>
+                <td className="p-3 text-[#6C7D99]">Category</td>
                 {compareItems.map((p) => (
-                  <td key={p._id} className="p-3 text-[#D5D2CA]">
+                  <td key={p._id} className="p-3 text-[#CCD5E3]">
                     {p.category?.name || '—'}
                   </td>
                 ))}

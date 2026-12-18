@@ -146,7 +146,7 @@ export function HomePage() {
   ];
 
   return (
-    <div className="bg-[#111210]">
+    <div className="bg-[#060B16]">
       {/* 1. Full-Screen Interactive 3D Hero */}
       <Hero3DShowcase />
 
@@ -157,15 +157,15 @@ export function HomePage() {
 
       {/* Assembly Explorer Entry Strip */}
       <section className="mx-auto max-w-[1360px] px-4 pt-12 sm:px-6 lg:px-10">
-        <div className="flex flex-col items-start justify-between gap-5 rounded-xl border border-white/10 bg-[#181916] p-6 sm:flex-row sm:items-center sm:p-7">
+        <div className="flex flex-col items-start justify-between gap-5 rounded-xl border border-[#D8B153]/25 bg-[linear-gradient(110deg,#11203D_0%,#0B1426_65%,#091020_100%)] p-6 shadow-[0_18px_40px_-20px_rgba(2,6,18,0.85),inset_0_1px_0_rgba(243,220,150,0.12)] sm:flex-row sm:items-center sm:p-7">
           <div>
-            <span className="text-[12px] font-semibold text-[#D6B472]">
+            <span className="text-[12px] font-semibold text-[#ECCA6E]">
               Technical Assembly Explorer
             </span>
             <h3 className="mt-1 font-display text-2xl font-bold text-white">
               Inspect Engine, Brake, Clutch, Hub, Suspension &amp; Steering Systems
             </h3>
-            <p className="mt-1 text-xs text-[#A3A096]">
+            <p className="mt-1 text-xs text-[#96A5BD]">
               Tap numbered assembly callouts to identify sub-components, part numbers, and live availability.
             </p>
           </div>
@@ -183,15 +183,15 @@ export function HomePage() {
             {banners.slice(0, 2).map((b) => (
               <div
                 key={b._id}
-                className="relative overflow-hidden rounded-2xl border border-[#C6A15B]/30 bg-gradient-to-br from-[#1D1E19] via-[#161714] to-[#161714] p-6"
+                className="relative overflow-hidden rounded-2xl border border-[#D8B153]/30 bg-gradient-to-br from-[#142342] via-[#0B1426] to-[#0B1426] p-6"
               >
                 {b.badge && (
-                  <span className="mb-2 inline-block rounded-full bg-[#C6A15B]/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-[#D6B472]">
+                  <span className="mb-2 inline-block rounded-full bg-[#D8B153]/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-[#ECCA6E]">
                     {b.badge}
                   </span>
                 )}
                 <h3 className="font-display text-3xl font-bold uppercase text-white">{b.title}</h3>
-                {b.subtitle && <p className="mt-1.5 text-sm text-[#A3A096]">{b.subtitle}</p>}
+                {b.subtitle && <p className="mt-1.5 text-sm text-[#96A5BD]">{b.subtitle}</p>}
                 {b.ctaLink && b.ctaLabel && (
                   <Link to={b.ctaLink} className="btn-primary mt-4 py-2 text-xs">
                     {b.ctaLabel}
@@ -225,7 +225,7 @@ export function HomePage() {
               className="card-surface card-surface-hover group flex flex-col justify-between overflow-hidden rounded-2xl"
             >
               <div>
-                <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-white/[0.06] bg-[#111210]">
+                <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-white/[0.06] bg-[#060B16]">
                   <img
                     src={v.image}
                     alt={v.title}
@@ -233,20 +233,20 @@ export function HomePage() {
                     decoding="async"
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#161714] via-transparent to-transparent" />
-                  <span className="absolute right-3 top-3 rounded-full border border-white/15 bg-[#111210]/80 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#D5D2CA] backdrop-blur-sm">
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1426] via-transparent to-transparent" />
+                  <span className="absolute right-3 top-3 rounded-full border border-white/15 bg-[#060B16]/80 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#CCD5E3] backdrop-blur-sm">
                     0{i + 1} · {v.tag}
                   </span>
                 </div>
                 <div className="p-5 pb-0">
-                  <h3 className="font-display text-xl font-semibold tracking-[-0.02em] text-white group-hover:text-[#D6B472]">
+                  <h3 className="font-display text-xl font-semibold tracking-[-0.02em] text-white group-hover:text-[#ECCA6E]">
                     {v.title}
                   </h3>
-                  <p className="mt-1 text-xs font-medium text-[#D6B472]/90">{v.subtitle}</p>
-                  <p className="mt-2.5 text-xs leading-relaxed text-[#A3A096]">{v.desc}</p>
+                  <p className="mt-1 text-xs font-medium text-[#ECCA6E]/90">{v.subtitle}</p>
+                  <p className="mt-2.5 text-xs leading-relaxed text-[#96A5BD]">{v.desc}</p>
                 </div>
               </div>
-              <div className="mt-5 flex items-center gap-1.5 px-5 pb-5 text-xs font-semibold uppercase tracking-wider text-white group-hover:text-[#D6B472]">
+              <div className="mt-5 flex items-center gap-1.5 px-5 pb-5 text-xs font-semibold uppercase tracking-wider text-white group-hover:text-[#ECCA6E]">
                 Explore Spares <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
               </div>
             </Link>
@@ -255,7 +255,7 @@ export function HomePage() {
       </section>
 
       {/* 4. Component Categories */}
-      <section className="border-y border-white/[0.06] bg-[#141512]">
+      <section className="border-y border-white/[0.06] bg-[#0A1224]">
         <div className="mx-auto max-w-[1360px] px-4 py-20 sm:px-6 lg:px-10">
           <SectionHeading
             eyebrow="Spare Part Systems"
@@ -272,13 +272,13 @@ export function HomePage() {
                   to={`/catalog?category=${cat.slug}`}
                   className="card-surface card-surface-hover group flex flex-col items-start rounded-xl p-4"
                 >
-                  <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-[#D5D2CA] transition-colors group-hover:border-[#C6A15B]/40 group-hover:bg-[#C6A15B]/15 group-hover:text-[#C6A15B]">
+                  <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-[#CCD5E3] transition-colors group-hover:border-[#D8B153]/40 group-hover:bg-[#D8B153]/15 group-hover:text-[#D8B153]">
                     <Icon className="h-4 w-4" />
                   </div>
-                  <h3 className="text-sm font-semibold text-white group-hover:text-[#C6A15B]">
+                  <h3 className="text-sm font-semibold text-white group-hover:text-[#D8B153]">
                     {cat.name}
                   </h3>
-                  <span className="mt-1 font-mono text-[10px] text-[#76746C]">
+                  <span className="mt-1 font-mono text-[10px] text-[#6C7D99]">
                     {cat.productCount || 0} item{cat.productCount === 1 ? '' : 's'}
                   </span>
                 </Link>
@@ -328,7 +328,7 @@ export function HomePage() {
 
       {/* 6. Best-Selling Products */}
       {bestSellers.length > 0 && (
-        <section className="border-t border-white/[0.06] bg-[#141512]">
+        <section className="border-t border-white/[0.06] bg-[#0A1224]">
           <div className="mx-auto max-w-[1360px] px-4 py-20 sm:px-6 lg:px-10">
             <SectionHeading
               eyebrow="High Demand"
@@ -349,13 +349,13 @@ export function HomePage() {
         <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10">
           <div className="grid items-center gap-12 lg:grid-cols-2">
             <div>
-              <span className="mb-2 inline-block text-[12px] font-semibold text-[#D6B472]">
+              <span className="mb-2 inline-block text-[12px] font-semibold text-[#ECCA6E]">
                 For Workshops &amp; Trade Buyers
               </span>
-              <h2 className="font-display text-3xl font-bold leading-[1.12] tracking-[-0.03em] text-[#F4F2ED] sm:text-4xl">
+              <h2 className="font-display text-3xl font-bold leading-[1.12] tracking-[-0.03em] text-[#F7F5EF] sm:text-4xl">
                 Run a workshop, parts shop, or fleet?
               </h2>
-              <p className="mt-4 text-sm leading-relaxed text-[#A3A096] sm:text-base">
+              <p className="mt-4 text-sm leading-relaxed text-[#96A5BD] sm:text-base">
                 We work closely with local mechanics, transport owners, and spare-parts counters every day.
                 {settings.wholesaleNote ? ` ${settings.wholesaleNote}` : ' Tell us what vehicles you service and we will help set up dependable, fairly priced supply.'}
               </p>
@@ -367,12 +367,12 @@ export function HomePage() {
                   { tier: 'Tier 03', range: '21+ Units', label: 'Bulk Quotation', note: 'Custom negotiated RFQ' },
                 ].map((t) => (
                   <div key={t.tier} className="glass-panel rounded-xl p-4">
-                    <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#C6A15B]">
+                    <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#D8B153]">
                       {t.tier}
                     </div>
                     <div className="mt-1 font-display text-2xl font-bold text-white">{t.range}</div>
-                    <div className="text-xs font-semibold text-[#D5D2CA]">{t.label}</div>
-                    <div className="mt-1 text-[11px] text-[#76746C]">{t.note}</div>
+                    <div className="text-xs font-semibold text-[#CCD5E3]">{t.label}</div>
+                    <div className="mt-1 text-[11px] text-[#6C7D99]">{t.note}</div>
                   </div>
                 ))}
               </div>
@@ -391,13 +391,13 @@ export function HomePage() {
             <div className="grid gap-4 sm:grid-cols-2">
               {benefits.map((b) => (
                 <div key={b.title} className="card-surface rounded-2xl p-5">
-                  <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#C6A15B]/15 text-[#C6A15B]">
+                  <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#D8B153]/15 text-[#D8B153]">
                     <b.icon className="h-5 w-5" />
                   </div>
                   <h3 className="font-display text-xl font-bold uppercase tracking-wide text-white">
                     {b.title}
                   </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#A3A096]">{b.desc}</p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#96A5BD]">{b.desc}</p>
                 </div>
               ))}
             </div>
@@ -416,16 +416,16 @@ export function HomePage() {
           <div className="grid gap-5 md:grid-cols-3">
             {testimonials.map((t) => (
               <div key={t._id} className="card-surface rounded-2xl p-6">
-                <div className="mb-3 flex gap-1 text-[#C6A15B]">
+                <div className="mb-3 flex gap-1 text-[#D8B153]">
                   {Array.from({ length: t.rating }).map((_, idx) => (
                     <Star key={idx} className="h-4 w-4 fill-current" />
                   ))}
                 </div>
-                <p className="text-sm leading-relaxed text-[#D5D2CA]">“{t.quote}”</p>
+                <p className="text-sm leading-relaxed text-[#CCD5E3]">“{t.quote}”</p>
                 <div className="mt-5 border-t border-white/10 pt-3">
                   <div className="text-sm font-semibold text-white">{t.authorName}</div>
                   {t.roleOrCompany && (
-                    <div className="text-xs text-[#76746C]">{t.roleOrCompany}</div>
+                    <div className="text-xs text-[#6C7D99]">{t.roleOrCompany}</div>
                   )}
                 </div>
               </div>
@@ -437,7 +437,7 @@ export function HomePage() {
       {/* 9. Brands & Vehicle Compatibility Strip */}
       <section className="mx-auto max-w-[1360px] px-4 py-16 sm:px-6 lg:px-10">
         <div className="text-center">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#76746C]">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#6C7D99]">
             Supported Commercial Vehicle Lines
           </span>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-6 sm:gap-12">
@@ -449,7 +449,7 @@ export function HomePage() {
               .map((brand) => (
                 <span
                   key={brand}
-                  className="font-display text-xl font-semibold tracking-tight text-[#76746C] transition-colors hover:text-white sm:text-2xl"
+                  className="font-display text-xl font-semibold tracking-tight text-[#6C7D99] transition-colors hover:text-white sm:text-2xl"
                 >
                   {brand}
                 </span>
@@ -460,17 +460,17 @@ export function HomePage() {
 
       {/* 10. Direct Proprietor Desk & Shop Contact CTA */}
       <section className="mx-auto max-w-[1360px] px-4 pb-20 sm:px-6 lg:px-10">
-        <div className="relative overflow-hidden rounded-3xl border border-[#C6A15B]/30 bg-gradient-to-br from-[#1C1D18] via-[#161714] to-[#111210] p-7 sm:p-10 lg:p-12">
+        <div className="relative overflow-hidden rounded-3xl border border-[#D8B153]/35 bg-[radial-gradient(ellipse_at_85%_15%,rgba(216,177,83,0.14),transparent_52%),linear-gradient(135deg,#132342_0%,#0C162B_52%,#060B16_100%)] p-7 shadow-[0_26px_64px_-22px_rgba(2,6,18,0.85),inset_0_1px_0_rgba(243,220,150,0.18)] sm:p-10 lg:p-12">
           <div className="grid items-center gap-8 lg:grid-cols-12">
             {/* Warm Human Message */}
             <div className="lg:col-span-7">
-              <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#D6B472]">
+              <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#ECCA6E]">
                 Need Help Finding a Part?
               </span>
-              <h2 className="mt-2 font-display text-3xl font-bold leading-[1.14] tracking-[-0.03em] text-[#F4F2ED] sm:text-4xl">
+              <h2 className="mt-2 font-display text-3xl font-bold leading-[1.14] tracking-[-0.03em] text-[#F7F5EF] sm:text-4xl">
                 Just call or message us — we will check the shelf for you.
               </h2>
-              <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#D5D2CA]">
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#CCD5E3]">
                 Not sure about the exact part number? Share a quick photo of your old part, vehicle model, or OEM code for Mahindra Bolero, Eicher, or heavy lorries. We will confirm fitment, price, and stock personally.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
@@ -494,19 +494,19 @@ export function HomePage() {
 
             {/* Direct Proprietor Card */}
             <div className="lg:col-span-5">
-              <div className="rounded-2xl border border-[#C6A15B]/25 bg-[#111210]/80 p-5 sm:p-6">
+              <div className="rounded-2xl border border-[#D8B153]/30 bg-[#060B16]/82 p-5 shadow-[inset_0_1px_0_rgba(243,220,150,0.1)] backdrop-blur-md sm:p-6">
                 <div className="flex items-center gap-3 border-b border-white/[0.08] pb-4">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#C6A15B]/40 bg-[#C6A15B]/15 text-[#D6B472]">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#D8B153]/40 bg-[#D8B153]/15 text-[#ECCA6E]">
                     <UserCheck className="h-5 w-5" />
                   </div>
                   <div>
-                    <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#A3A096]">
+                    <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#96A5BD]">
                       Direct Shop Desk
                     </div>
-                    <div className="font-display text-lg font-bold text-[#F4F2ED]">
+                    <div className="font-display text-lg font-bold text-[#F7F5EF]">
                       {settings.ownerName || 'B. Manoj'}
                     </div>
-                    <div className="text-xs text-[#D6B472]">
+                    <div className="text-xs text-[#ECCA6E]">
                       Proprietor · {settings.businessName || 'Royal Manoj Agencies'}
                     </div>
                   </div>
@@ -516,25 +516,25 @@ export function HomePage() {
                   {settings.phone && (
                     <a
                       href={`tel:${settings.phone.replace(/\s+/g, '')}`}
-                      className="flex items-center justify-between rounded-lg border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5 text-[#F4F2ED] transition-colors hover:border-[#C6A15B]/40 hover:bg-[#C6A15B]/[0.07]"
+                      className="flex items-center justify-between rounded-lg border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5 text-[#F7F5EF] transition-colors hover:border-[#D8B153]/40 hover:bg-[#D8B153]/[0.07]"
                     >
                       <span className="inline-flex items-center gap-2.5">
-                        <PhoneCall className="h-4 w-4 text-[#D6B472]" />
+                        <PhoneCall className="h-4 w-4 text-[#ECCA6E]" />
                         <span className="font-medium tabular-nums">{settings.phone}</span>
                       </span>
-                      <span className="text-[11px] text-[#A3A096]">Call</span>
+                      <span className="text-[11px] text-[#96A5BD]">Call</span>
                     </a>
                   )}
                   {settings.email && (
                     <a
                       href={`mailto:${settings.email}`}
-                      className="flex items-center justify-between gap-2 rounded-lg border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5 text-[#F4F2ED] transition-colors hover:border-[#C6A15B]/40 hover:bg-[#C6A15B]/[0.07]"
+                      className="flex items-center justify-between gap-2 rounded-lg border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5 text-[#F7F5EF] transition-colors hover:border-[#D8B153]/40 hover:bg-[#D8B153]/[0.07]"
                     >
                       <span className="inline-flex min-w-0 items-center gap-2.5">
-                        <Mail className="h-4 w-4 shrink-0 text-[#D6B472]" />
+                        <Mail className="h-4 w-4 shrink-0 text-[#ECCA6E]" />
                         <span className="truncate text-[13px]">{settings.email}</span>
                       </span>
-                      <span className="shrink-0 text-[11px] text-[#A3A096]">Email</span>
+                      <span className="shrink-0 text-[11px] text-[#96A5BD]">Email</span>
                     </a>
                   )}
                   {mapsUrl ? (
@@ -542,24 +542,24 @@ export function HomePage() {
                       href={mapsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-between rounded-lg border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5 text-[#F4F2ED] transition-colors hover:border-[#C6A15B]/40 hover:bg-[#C6A15B]/[0.07]"
+                      className="flex items-center justify-between rounded-lg border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5 text-[#F7F5EF] transition-colors hover:border-[#D8B153]/40 hover:bg-[#D8B153]/[0.07]"
                     >
                       <span className="inline-flex items-center gap-2.5">
-                        <MapPin className="h-4 w-4 text-[#D6B472]" />
+                        <MapPin className="h-4 w-4 text-[#ECCA6E]" />
                         <span className="text-[13px]">Visit Shop Location</span>
                       </span>
-                      <ExternalLink className="h-3.5 w-3.5 text-[#A3A096]" />
+                      <ExternalLink className="h-3.5 w-3.5 text-[#96A5BD]" />
                     </a>
                   ) : (
                     <Link
                       to="/contact#location"
-                      className="flex items-center justify-between rounded-lg border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5 text-[#F4F2ED] transition-colors hover:border-[#C6A15B]/40 hover:bg-[#C6A15B]/[0.07]"
+                      className="flex items-center justify-between rounded-lg border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5 text-[#F7F5EF] transition-colors hover:border-[#D8B153]/40 hover:bg-[#D8B153]/[0.07]"
                     >
                       <span className="inline-flex items-center gap-2.5">
-                        <MapPin className="h-4 w-4 text-[#D6B472]" />
+                        <MapPin className="h-4 w-4 text-[#ECCA6E]" />
                         <span className="text-[13px]">View Shop Location</span>
                       </span>
-                      <ArrowRight className="h-3.5 w-3.5 text-[#A3A096]" />
+                      <ArrowRight className="h-3.5 w-3.5 text-[#96A5BD]" />
                     </Link>
                   )}
                 </div>

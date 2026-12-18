@@ -180,18 +180,18 @@ export function ProductDetailPage() {
   const currentImg = images[activeImg]?.url;
 
   return (
-    <div className="min-h-screen bg-[#111210] pb-20 pt-24">
+    <div className="min-h-screen bg-[#060B16] pb-20 pt-24">
       <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10">
         {/* Breadcrumb */}
-        <div className="mb-6 flex flex-wrap items-center gap-2 text-xs text-[#A3A096]">
-          <Link to="/catalog" className="inline-flex items-center gap-1 hover:text-[#C6A15B]">
+        <div className="mb-6 flex flex-wrap items-center gap-2 text-xs text-[#96A5BD]">
+          <Link to="/catalog" className="inline-flex items-center gap-1 hover:text-[#D8B153]">
             <ArrowLeft className="h-3.5 w-3.5" />
             Catalog
           </Link>
           <span>/</span>
           <Link
             to={`/catalog?category=${product.category?.slug || ''}`}
-            className="hover:text-[#C6A15B]"
+            className="hover:text-[#D8B153]"
           >
             {product.category?.name || 'Parts'}
           </Link>
@@ -203,7 +203,7 @@ export function ProductDetailPage() {
         <div className="grid gap-10 lg:grid-cols-2">
           {/* Gallery */}
           <div className="space-y-4">
-            <div className="card-surface relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl bg-[#141512]">
+            <div className="card-surface relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl bg-[#0A1224]">
               {currentImg ? (
                 <>
                   <img
@@ -214,7 +214,7 @@ export function ProductDetailPage() {
                   />
                   <button
                     onClick={() => setZoomOpen(true)}
-                    className="absolute bottom-3 right-3 rounded-lg border border-white/15 bg-black/70 p-2 text-white backdrop-blur-md hover:border-[#C6A15B]"
+                    className="absolute bottom-3 right-3 rounded-lg border border-white/15 bg-black/70 p-2 text-white backdrop-blur-md hover:border-[#D8B153]"
                     aria-label="Zoom image"
                   >
                     <ZoomIn className="h-4 w-4" />
@@ -226,7 +226,7 @@ export function ProductDetailPage() {
                   <span className="font-mono text-xs uppercase tracking-widest">
                     {product.partNumber}
                   </span>
-                  <span className="text-[11px] text-[#76746C]">
+                  <span className="text-[11px] text-[#6C7D99]">
                     Product photo can be uploaded in Admin Dashboard
                   </span>
                 </div>
@@ -240,7 +240,7 @@ export function ProductDetailPage() {
                     key={i}
                     onClick={() => setActiveImg(i)}
                     className={`h-20 w-24 shrink-0 overflow-hidden rounded-xl border ${
-                      activeImg === i ? 'border-[#C6A15B]' : 'border-white/10 opacity-70 hover:opacity-100'
+                      activeImg === i ? 'border-[#D8B153]' : 'border-white/10 opacity-70 hover:opacity-100'
                     }`}
                   >
                     <img src={img.url} alt="" className="h-full w-full object-cover" />
@@ -255,7 +255,7 @@ export function ProductDetailPage() {
             <div>
               <div className="mb-2 flex flex-wrap items-center gap-2.5">
                 <StockBadge status={product.stockStatus} stockQty={product.stockQty} />
-                <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#D5D2CA]">
+                <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#CCD5E3]">
                   {product.brand}
                 </span>
                 {product.reviewCount > 0 && (
@@ -270,10 +270,10 @@ export function ProductDetailPage() {
                 {product.name}
               </h1>
 
-              <div className="mt-3 flex flex-wrap items-center gap-3 font-mono text-xs text-[#A3A096]">
+              <div className="mt-3 flex flex-wrap items-center gap-3 font-mono text-xs text-[#96A5BD]">
                 <button
                   onClick={handleCopy}
-                  className="inline-flex items-center gap-1.5 rounded border border-white/15 bg-white/[0.04] px-2.5 py-1 text-white hover:border-[#C6A15B]"
+                  className="inline-flex items-center gap-1.5 rounded border border-white/15 bg-white/[0.04] px-2.5 py-1 text-white hover:border-[#D8B153]"
                 >
                   <span>PART: {product.partNumber}</span>
                   {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
@@ -286,13 +286,13 @@ export function ProductDetailPage() {
               </div>
             </div>
 
-            <p className="text-sm leading-relaxed text-[#D5D2CA]">{product.description}</p>
+            <p className="text-sm leading-relaxed text-[#CCD5E3]">{product.description}</p>
 
             {/* Pricing & Tier Card */}
             <div className="glass-panel rounded-2xl p-5">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <div className="text-[11px] font-semibold uppercase tracking-widest text-[#C6A15B]">
+                  <div className="text-[11px] font-semibold uppercase tracking-widest text-[#D8B153]">
                     {tier.label}
                   </div>
                   <div className="mt-0.5 font-mono text-3xl font-bold text-white tabular-nums">
@@ -307,10 +307,10 @@ export function ProductDetailPage() {
                 </div>
 
                 <div className="flex flex-col items-end">
-                  <span className="text-[10px] uppercase tracking-wider text-[#76746C]">
+                  <span className="text-[10px] uppercase tracking-wider text-[#6C7D99]">
                     Quantity (MOQ: {product.minOrderQty || 1})
                   </span>
-                  <div className="mt-1.5 flex items-center rounded-lg border border-white/15 bg-[#161714]">
+                  <div className="mt-1.5 flex items-center rounded-lg border border-white/15 bg-[#0B1426]">
                     <button
                       onClick={() => setQty((q) => Math.max(product.minOrderQty || 1, q - 1))}
                       className="px-3 py-1.5 text-white hover:bg-white/10"
@@ -337,7 +337,7 @@ export function ProductDetailPage() {
               </div>
 
               {!tier.isQuote && tier.unitPrice != null && (
-                <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3 text-xs text-[#A3A096]">
+                <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3 text-xs text-[#96A5BD]">
                   <span>Estimated Line Total ({qty} units)</span>
                   <span className="font-mono text-sm font-bold text-white tabular-nums">
                     {formatMoney(tier.unitPrice * qty, product.currency)}
@@ -351,9 +351,9 @@ export function ProductDetailPage() {
                   {product.pricingTiers.map((t, idx) => (
                     <div
                       key={idx}
-                      className="rounded-lg border border-white/10 bg-[#141512] p-2.5 text-center"
+                      className="rounded-lg border border-white/10 bg-[#0A1224] p-2.5 text-center"
                     >
-                      <div className="font-mono text-[10px] text-[#A3A096]">
+                      <div className="font-mono text-[10px] text-[#96A5BD]">
                         {t.minQty}
                         {t.maxQty ? `–${t.maxQty}` : '+'} units
                       </div>
@@ -404,8 +404,8 @@ export function ProductDetailPage() {
                 </button>
               </div>
               {warrantySpec && (
-                <div className="mt-3 flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-[#D5D2CA]">
-                  <ShieldCheck className="h-4 w-4 shrink-0 text-[#D6B472]" />
+                <div className="mt-3 flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-[#CCD5E3]">
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-[#ECCA6E]" />
                   <span>
                     <strong>{warrantySpec.label}:</strong> {warrantySpec.value}
                   </span>
@@ -425,13 +425,13 @@ export function ProductDetailPage() {
               <dl className="divide-y divide-white/[0.07] text-sm">
                 {product.specifications.map((s, idx) => (
                   <div key={idx} className="flex items-center justify-between gap-4 py-3">
-                    <dt className="text-[#A3A096]">{s.label}</dt>
+                    <dt className="text-[#96A5BD]">{s.label}</dt>
                     <dd className="text-right font-medium text-white">{s.value}</dd>
                   </div>
                 ))}
               </dl>
             ) : (
-              <p className="text-sm text-[#76746C]">
+              <p className="text-sm text-[#6C7D99]">
                 No additional specifications recorded yet. Contact us to confirm exact dimensions and OEM fitment.
               </p>
             )}
@@ -446,27 +446,27 @@ export function ProductDetailPage() {
                 {product.compatibility.map((c, idx) => (
                   <div
                     key={idx}
-                    className="flex items-start gap-3 rounded-xl border border-white/10 bg-[#161714] p-3.5"
+                    className="flex items-start gap-3 rounded-xl border border-white/10 bg-[#0B1426] p-3.5"
                   >
-                    <Layers className="mt-0.5 h-4 w-4 shrink-0 text-[#C6A15B]" />
+                    <Layers className="mt-0.5 h-4 w-4 shrink-0 text-[#D8B153]" />
                     <div>
                       <div className="text-sm font-semibold text-white">
                         {c.vehicleModel?.name || 'Commercial Vehicle'}
                       </div>
                       {c.variants?.length > 0 && (
-                        <div className="mt-0.5 text-xs text-[#A3A096]">
+                        <div className="mt-0.5 text-xs text-[#96A5BD]">
                           Variants: {c.variants.join(', ')}
                         </div>
                       )}
                       {c.engineSpec && (
-                        <div className="text-xs text-[#76746C]">Engine: {c.engineSpec}</div>
+                        <div className="text-xs text-[#6C7D99]">Engine: {c.engineSpec}</div>
                       )}
                     </div>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-[#76746C]">
+              <p className="text-sm text-[#6C7D99]">
                 Universal or unlisted fitment — please confirm with your chassis/engine number.
               </p>
             )}
@@ -480,7 +480,7 @@ export function ProductDetailPage() {
               Customer Reviews ({reviews.length})
             </h2>
             {reviews.length === 0 ? (
-              <p className="text-sm text-[#76746C]">
+              <p className="text-sm text-[#6C7D99]">
                 No approved reviews yet for this component. Be the first workshop or buyer to share feedback.
               </p>
             ) : (
@@ -489,13 +489,13 @@ export function ProductDetailPage() {
                   <div key={r._id} className="border-b border-white/[0.07] pb-4 last:border-b-0">
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-semibold text-white">{r.authorName}</span>
-                      <span className="flex gap-0.5 text-[#C6A15B]">
+                      <span className="flex gap-0.5 text-[#D8B153]">
                         {Array.from({ length: r.rating }).map((_, i) => (
                           <Star key={i} className="h-3.5 w-3.5 fill-current" />
                         ))}
                       </span>
                     </div>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#A3A096]">{r.comment}</p>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#96A5BD]">{r.comment}</p>
                   </div>
                 ))}
               </div>
@@ -529,8 +529,8 @@ export function ProductDetailPage() {
                     onClick={() => setRevRating(n)}
                     className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${
                       revRating >= n
-                        ? 'border-[#C6A15B] bg-[#C6A15B]/15 text-[#D6B472]'
-                        : 'border-white/10 text-[#76746C]'
+                        ? 'border-[#D8B153] bg-[#D8B153]/15 text-[#ECCA6E]'
+                        : 'border-white/10 text-[#6C7D99]'
                     }`}
                   >
                     {n} ★

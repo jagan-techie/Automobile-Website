@@ -38,7 +38,7 @@ export function BrandLogo({ size = 'md', showTagline = true, centered = false }:
     >
       {/* Logo Emblem Frame */}
       <div
-        className={`relative ${sizes.box} shrink-0 overflow-hidden rounded-xl border border-[#C6A15B]/45 bg-gradient-to-br from-[#262823] via-[#181916] to-[#111210] p-0.5 shadow-[0_6px_20px_-6px_rgba(198,161,91,0.32)]`}
+        className={`relative ${sizes.box} shrink-0 overflow-hidden rounded-xl border border-[#D8B153]/55 bg-gradient-to-br from-[#1C2F54] via-[#0E182D] to-[#060B16] p-0.5 shadow-[0_8px_24px_-6px_rgba(216,177,83,0.42)]`}
       >
         {!imgFailed ? (
           <img
@@ -48,8 +48,8 @@ export function BrandLogo({ size = 'md', showTagline = true, centered = false }:
             className="h-full w-full rounded-[10px] object-contain"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center rounded-[10px] border border-white/[0.06] bg-gradient-to-br from-[#5E4820]/35 to-[#111210]">
-            {/* Classic obsidian & champagne brass crest monogram */}
+          <div className="flex h-full w-full items-center justify-center rounded-[10px] border border-[#F3DC96]/15 bg-gradient-to-br from-[#6A4F17]/40 via-[#0E1930] to-[#060B16]">
+            {/* Rich Midnight Navy & Imperial Gold crest monogram */}
             <svg viewBox="0 0 36 36" className="h-6 w-6" fill="none" aria-hidden="true">
               <path
                 d="M18 3L31 10.5V25.5L18 33L5 25.5V10.5L18 3Z"
@@ -61,7 +61,7 @@ export function BrandLogo({ size = 'md', showTagline = true, centered = false }:
                 x="18"
                 y="22.5"
                 textAnchor="middle"
-                fill="#F4F2ED"
+                fill="#F7F5EF"
                 fontSize="11.5"
                 fontWeight="800"
                 fontFamily="Plus Jakarta Sans, Inter, sans-serif"
@@ -71,8 +71,9 @@ export function BrandLogo({ size = 'md', showTagline = true, centered = false }:
               </text>
               <defs>
                 <linearGradient id="rma_grad" x1="5" y1="3" x2="31" y2="33" gradientUnits="userSpaceOnUse">
-                  <stop stopColor="#E2C68A" />
-                  <stop offset="1" stopColor="#A3813E" />
+                  <stop stopColor="#F3DC96" />
+                  <stop offset="0.55" stopColor="#D8B153" />
+                  <stop offset="1" stopColor="#B0882C" />
                 </linearGradient>
               </defs>
             </svg>
@@ -85,16 +86,16 @@ export function BrandLogo({ size = 'md', showTagline = true, centered = false }:
         <div className={`font-display ${sizes.title} font-bold tracking-[-0.025em]`}>
           {isRMA ? (
             <span className="inline-flex flex-wrap items-baseline gap-x-1.5">
-              <span className="text-[#F4F2ED]">Royal Manoj</span>
-              <span className="font-semibold text-[#D6B472]">Agencies</span>
+              <span className="text-[#F7F5EF]">Royal Manoj</span>
+              <span className="text-gradient-gold font-semibold">Agencies</span>
             </span>
           ) : (
-            <span className="text-[#F4F2ED]">{settings.businessName || 'Royal Manoj Agencies'}</span>
+            <span className="text-[#F7F5EF]">{settings.businessName || 'Royal Manoj Agencies'}</span>
           )}
         </div>
         {showTagline && (
           <span
-            className={`mt-1 ${sizes.tag} font-medium tracking-[0.03em] text-[#A3A096]`}
+            className={`mt-1 ${sizes.tag} font-medium tracking-[0.03em] text-[#96A5BD]`}
           >
             Commercial Vehicle Spare Parts
           </span>

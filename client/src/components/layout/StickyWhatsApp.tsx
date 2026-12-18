@@ -30,10 +30,10 @@ export function StickyWhatsApp() {
     <Link
       to="/contact"
       aria-label="Enquire Now"
-      className="fixed right-4 z-40 flex items-center gap-2 rounded-full border border-[#C6A15B]/40 bg-[#1C1E1A]/95 px-4 py-3 text-xs font-semibold uppercase tracking-wider text-white shadow-2xl touch-manipulation transition-transform hover:scale-105 hover:border-[#C6A15B] sm:bottom-5 sm:right-5"
+      className="fixed right-4 z-40 flex items-center gap-2 rounded-full border border-[#D8B153]/40 bg-[#14223E]/95 px-4 py-3 text-xs font-semibold uppercase tracking-wider text-white shadow-2xl touch-manipulation transition-transform hover:scale-105 hover:border-[#D8B153] sm:bottom-5 sm:right-5"
       style={{ bottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}
     >
-      <MessageCircle className="h-4 w-4 text-[#C6A15B]" />
+      <MessageCircle className="h-4 w-4 text-[#D8B153]" />
       <span className="hidden sm:inline">Quick Enquiry</span>
     </Link>
   );
