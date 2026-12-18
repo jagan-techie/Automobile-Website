@@ -15,9 +15,9 @@ export function CompareBar() {
 
   return (
     <>
-      <div className="fixed bottom-4 left-1/2 z-40 flex w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 items-center justify-between gap-3 rounded-xl border border-[#D8B153]/40 bg-[#0E172B]/95 px-4 py-3 shadow-2xl backdrop-blur-md">
+      <div className="fixed bottom-4 left-1/2 z-40 flex w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 items-center justify-between gap-3 rounded-xl border border-[#F49B5A]/40 bg-[#0E172B]/95 px-4 py-3 shadow-2xl backdrop-blur-md">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#D8B153]/15 text-[#ECCA6E]">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F49B5A]/15 text-[#F8B17C]">
             <GitCompare className="h-4 w-4" />
           </div>
           <div className="min-w-0">
@@ -55,7 +55,7 @@ export function CompareBar() {
                       <Link
                         to={`/products/${p.slug}`}
                         onClick={() => setOpen(false)}
-                        className="font-display text-sm font-semibold text-white hover:text-[#ECCA6E]"
+                        className="font-display text-sm font-semibold text-white hover:text-[#F8B17C]"
                       >
                         {p.name}
                       </Link>
@@ -75,7 +75,7 @@ export function CompareBar() {
               <tr>
                 <td className="p-3 text-[#6C7D99]">Part Number</td>
                 {compareItems.map((p) => (
-                  <td key={p._id} className="p-3 font-mono text-[#ECCA6E]">
+                  <td key={p._id} className="p-3 font-mono text-[#F8B17C]">
                     {p.partNumber}
                   </td>
                 ))}

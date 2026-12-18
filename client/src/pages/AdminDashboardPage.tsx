@@ -183,7 +183,7 @@ export function AdminDashboardPage() {
     return (
       <div className="mx-auto max-w-lg px-4 pb-20 pt-32 text-center">
         <div className="glass-panel rounded-3xl p-8">
-          <ShieldAlert className="mx-auto mb-4 h-12 w-12 text-[#D8B153]" />
+          <ShieldAlert className="mx-auto mb-4 h-12 w-12 text-[#F49B5A]" />
           <h1 className="font-display text-4xl font-bold uppercase text-white">Admin Access Required</h1>
           <p className="mt-2 text-sm text-[#96A5BD]">
             Sign in with an administrator account to manage inventory, pricing tiers, quotations, orders, and business settings.
@@ -407,7 +407,7 @@ export function AdminDashboardPage() {
         {/* Top Bar */}
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-5">
           <div>
-            <span className="text-[12px] font-semibold text-[#D8B153]">
+            <span className="text-[12px] font-semibold text-[#F49B5A]">
               Operations Console
             </span>
             <h1 className="mt-1 font-display text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl">
@@ -438,7 +438,7 @@ export function AdminDashboardPage() {
               onClick={() => setTab(n.id)}
               className={`inline-flex shrink-0 items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-semibold uppercase tracking-wider transition-all ${
                 tab === n.id
-                  ? 'border-[#D8B153] bg-[#D8B153] font-semibold text-[#060B16] shadow-glow'
+                  ? 'border-[#F49B5A] bg-[#F49B5A] font-semibold text-[#060B16] shadow-glow'
                   : 'border-white/10 bg-[#0E172B] text-[#96A5BD] hover:border-white/25 hover:text-white'
               }`}
             >
@@ -499,7 +499,7 @@ export function AdminDashboardPage() {
                       <div key={m.label} className="flex flex-1 flex-col items-center gap-2">
                         <span className="font-mono text-xs text-white">{m.orders}</span>
                         <div
-                          className="w-full rounded-t-lg bg-gradient-to-t from-[#B0882C] to-[#ECCA6E]"
+                          className="w-full rounded-t-lg bg-gradient-to-t from-[#D4783A] to-[#F8B17C]"
                           style={{ height: `${Math.max(12, (m.orders / maxMonthlyOrders) * 120)}px` }}
                         />
                         <span className="font-mono text-[10px] text-[#6C7D99]">{m.label}</span>
@@ -512,7 +512,7 @@ export function AdminDashboardPage() {
               {/* Wholesale vs Retail Enquiries & Notifications */}
               <div className="card-surface rounded-2xl p-6">
                 <h3 className="mb-4 flex items-center gap-2 font-display text-2xl font-bold uppercase text-white">
-                  <Bell className="h-5 w-5 text-[#D8B153]" /> Recent Admin Alerts
+                  <Bell className="h-5 w-5 text-[#F49B5A]" /> Recent Admin Alerts
                 </h3>
                 <div className="max-h-52 space-y-2.5 overflow-y-auto">
                   {notifications.length === 0 ? (
@@ -573,7 +573,7 @@ export function AdminDashboardPage() {
                 <tbody className="divide-y divide-white/[0.06]">
                   {products.map((p) => (
                     <tr key={p._id} className="hover:bg-white/[0.02]">
-                      <td className="p-4 font-mono text-[#ECCA6E]">{p.partNumber}</td>
+                      <td className="p-4 font-mono text-[#F8B17C]">{p.partNumber}</td>
                       <td className="p-4 font-semibold text-white">{p.name}</td>
                       <td className="p-4 text-[#96A5BD]">{p.category?.name}</td>
                       <td className="p-4 font-mono text-[#CCD5E3]">
@@ -589,7 +589,7 @@ export function AdminDashboardPage() {
                         <div className="inline-flex gap-1.5">
                           <button
                             onClick={() => openEditProduct(p)}
-                            className="rounded-lg border border-white/10 p-1.5 text-[#CCD5E3] hover:border-[#D8B153] hover:text-white"
+                            className="rounded-lg border border-white/10 p-1.5 text-[#CCD5E3] hover:border-[#F49B5A] hover:text-white"
                           >
                             <Edit3 className="h-3.5 w-3.5" />
                           </button>
@@ -670,7 +670,7 @@ export function AdminDashboardPage() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <span className="font-mono font-bold text-white">{e.referenceNumber}</span>
-                    <span className="ml-2 text-xs text-[#ECCA6E]">{e.enquiryType}</span>
+                    <span className="ml-2 text-xs text-[#F8B17C]">{e.enquiryType}</span>
                     <span className="ml-2 text-xs text-[#6C7D99]">{e.customerName} ({e.email})</span>
                   </div>
                   <select
@@ -801,7 +801,7 @@ export function AdminDashboardPage() {
                   <tr key={l._id}>
                     <td className="p-4 font-mono text-[#6C7D99]">{new Date(l.createdAt).toLocaleString()}</td>
                     <td className="p-4 font-semibold text-white">{l.product?.partNumber} — {l.product?.name}</td>
-                    <td className="p-4 uppercase text-[#ECCA6E]">{l.changeType}</td>
+                    <td className="p-4 uppercase text-[#F8B17C]">{l.changeType}</td>
                     <td className="p-4 font-mono text-white">{l.delta > 0 ? `+${l.delta}` : l.delta}</td>
                     <td className="p-4 font-mono text-[#96A5BD]">{l.previousQty} → {l.newQty}</td>
                     <td className="p-4 text-[#96A5BD]">{l.reason || '—'}</td>
@@ -827,7 +827,7 @@ export function AdminDashboardPage() {
                 <div className="max-w-2xl">
                   <div className="flex items-center gap-2">
                     <span className="font-semibold text-white">{r.authorName}</span>
-                    <span className="text-xs text-[#D8B153]">{'★'.repeat(r.rating)}</span>
+                    <span className="text-xs text-[#F49B5A]">{'★'.repeat(r.rating)}</span>
                     <StatusBadge status={r.isApproved ? 'approved' : 'pending'} />
                   </div>
                   <p className="mt-1 text-xs text-[#CCD5E3]">{r.comment}</p>
@@ -1275,7 +1275,7 @@ export function AdminDashboardPage() {
                       }))
                     }
                     className={`rounded-lg border px-2.5 py-1 text-xs ${
-                      checked ? 'border-[#D8B153] bg-[#D8B153]/15 text-white' : 'border-white/10 text-[#96A5BD]'
+                      checked ? 'border-[#F49B5A] bg-[#F49B5A]/15 text-white' : 'border-white/10 text-[#96A5BD]'
                     }`}
                   >
                     {v.name}

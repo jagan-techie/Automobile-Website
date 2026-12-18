@@ -45,7 +45,7 @@ export function CartPage() {
             {createdRef.kind} Submitted
           </h1>
           <p className="mt-2 text-sm text-[#96A5BD]">Your tracking reference number is:</p>
-          <div className="mt-3 inline-block rounded-xl border border-[#D8B153]/40 bg-[#D8B153]/10 px-6 py-3 font-mono text-2xl font-bold text-[#ECCA6E]">
+          <div className="mt-3 inline-block rounded-xl border border-[#F49B5A]/40 bg-[#F49B5A]/10 px-6 py-3 font-mono text-2xl font-bold text-[#F8B17C]">
             {createdRef.ref}
           </div>
           <p className="mt-4 text-xs text-[#96A5BD]">
@@ -147,7 +147,7 @@ export function CartPage() {
     <div className="min-h-screen bg-[#060B16] pb-20 pt-24">
       <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10">
         <div className="mb-8 border-b border-white/10 pb-5">
-          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#D8B153]">
+          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#F49B5A]">
             Cart &amp; RFQ Checkout
           </span>
           <h1 className="mt-1 font-display text-4xl font-extrabold uppercase text-white sm:text-5xl">
@@ -177,11 +177,11 @@ export function CartPage() {
                     className="card-surface flex flex-col gap-4 rounded-2xl p-4 sm:flex-row sm:items-center"
                   >
                     <div className="min-w-0 flex-1">
-                      <span className="font-mono text-[11px] font-semibold text-[#D8B153]">
+                      <span className="font-mono text-[11px] font-semibold text-[#F49B5A]">
                         {product.partNumber}
                       </span>
                       <Link to={`/products/${product.slug}`}>
-                        <h3 className="font-display text-xl font-bold uppercase text-white hover:text-[#D8B153]">
+                        <h3 className="font-display text-xl font-bold uppercase text-white hover:text-[#F49B5A]">
                           {product.name}
                         </h3>
                       </Link>
@@ -241,7 +241,7 @@ export function CartPage() {
                   type="button"
                   onClick={() => setMode('order')}
                   className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold uppercase tracking-wider ${
-                    mode === 'order' ? 'bg-[#D8B153] font-semibold text-[#060B16]' : 'text-[#96A5BD]'
+                    mode === 'order' ? 'bg-[#F49B5A] font-semibold text-[#060B16]' : 'text-[#96A5BD]'
                   }`}
                 >
                   <ShoppingBag className="h-3.5 w-3.5" />
@@ -251,7 +251,7 @@ export function CartPage() {
                   type="button"
                   onClick={() => setMode('quotation')}
                   className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold uppercase tracking-wider ${
-                    mode === 'quotation' ? 'bg-[#D8B153] font-semibold text-[#060B16]' : 'text-[#96A5BD]'
+                    mode === 'quotation' ? 'bg-[#F49B5A] font-semibold text-[#060B16]' : 'text-[#96A5BD]'
                   }`}
                 >
                   <FileText className="h-3.5 w-3.5" />

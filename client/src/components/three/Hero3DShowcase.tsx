@@ -91,11 +91,11 @@ function Live3DStage({
               isMobile ? 'h-8 w-8' : 'h-6 w-6'
             } ${
               isActive
-                ? 'scale-125 border-white bg-[#D8B153] shadow-glow-lg'
-                : 'border-[#D8B153]/85 bg-[#0A1224]/85 hover:scale-110 hover:bg-[#D8B153]'
+                ? 'scale-125 border-white bg-[#F49B5A] shadow-glow-lg'
+                : 'border-[#F49B5A]/85 bg-[#0A1224]/85 hover:scale-110 hover:bg-[#F49B5A]'
             }`}
           >
-            {!isMobile && <span className="hotspot-ring absolute inset-0 rounded-full border border-[#D8B153]" />}
+            {!isMobile && <span className="hotspot-ring absolute inset-0 rounded-full border border-[#F49B5A]" />}
             <span className={`rounded-full bg-white ${isMobile ? 'h-2.5 w-2.5' : 'h-2 w-2'}`} />
             {!isMobile && (
               <span className="pointer-events-none absolute -top-7 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded border border-white/15 bg-[#0B1426]/95 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white shadow-lg group-hover:block">
@@ -118,19 +118,19 @@ function Live3DStage({
         shadow-mapSize={[1024, 1024]}
         color="#FFF5EB"
       />
-      <directionalLight position={[-10, 6, -6]} intensity={1.55} color="#ECCA6E" />
+      <directionalLight position={[-10, 6, -6]} intensity={1.55} color="#F8B17C" />
       {!isMobile && <pointLight position={[0, 4.5, 4]} intensity={1.2} color="#CFD8EA" />}
 
       <Environment resolution={isMobile ? 64 : 256} frames={1}>
         <Lightformer form="rect" intensity={2.4} position={[0, 8, 2]} rotation={[Math.PI / 2, 0, 0]} scale={[14, 4, 1]} color="#ffffff" />
-        <Lightformer form="rect" intensity={2.0} position={[-8, 3, 2]} rotation={[0, Math.PI / 2, 0]} scale={[8, 3, 1]} color="#ECCA6E" />
+        <Lightformer form="rect" intensity={2.0} position={[-8, 3, 2]} rotation={[0, Math.PI / 2, 0]} scale={[8, 3, 1]} color="#F8B17C" />
         {!isMobile && (
           <Lightformer form="ring" intensity={1.2} position={[8, 4, -4]} rotation={[0, -Math.PI / 2, 0]} scale={6} color="#9BB2D6" />
         )}
       </Environment>
 
       {/* Subtle translucent floor grid lets studio background shine through */}
-      <gridHelper args={[32, 32, '#D8B15333', '#ffffff12']} position={[0, 0.004, 0]} />
+      <gridHelper args={[32, 32, '#F49B5A33', '#ffffff12']} position={[0, 0.004, 0]} />
 
       <group ref={groupRef} rotation={[0, -0.52, 0]}>
         {glbUrl ? (
@@ -385,7 +385,7 @@ export function Hero3DShowcase() {
           }`}
         />
       ))}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_62%_48%,rgba(216,177,83,0.18),rgba(22,42,84,0.22)_42%,transparent_70%)]" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_62%_48%,rgba(244,155,90,0.18),rgba(22,42,84,0.22)_42%,transparent_70%)]" />
       {subtle && <div className="pointer-events-none absolute inset-0 bg-[#060B16]/55" />}
     </div>
   );
@@ -446,11 +446,11 @@ export function Hero3DShowcase() {
                           compactMobile ? 'h-8 w-8' : 'h-7 w-7'
                         } ${
                           isActive
-                            ? 'z-20 scale-125 border-white bg-[#D8B153] shadow-glow-lg'
-                            : 'z-10 border-[#D8B153] bg-[#060B16]/80 hover:scale-110 hover:bg-[#D8B153]'
+                            ? 'z-20 scale-125 border-white bg-[#F49B5A] shadow-glow-lg'
+                            : 'z-10 border-[#F49B5A] bg-[#060B16]/80 hover:scale-110 hover:bg-[#F49B5A]'
                         }`}
                       >
-                        <span className="hotspot-ring absolute inset-0 rounded-full border border-[#D8B153]" />
+                        <span className="hotspot-ring absolute inset-0 rounded-full border border-[#F49B5A]" />
                         <span className="h-2 w-2 rounded-full bg-white" />
                         {!compactMobile && (
                           <span className="pointer-events-none absolute -top-8 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-white/15 bg-[#0B1426]/95 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white shadow-xl group-hover:block">
@@ -535,7 +535,7 @@ export function Hero3DShowcase() {
               <button
                 type="button"
                 onClick={() => setAutoRotate((a) => !a)}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-[#0B1426]/85 text-[#ECCA6E] touch-manipulation"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-[#0B1426]/85 text-[#F8B17C] touch-manipulation"
                 aria-label={autoRotate ? 'Pause rotation' : 'Resume rotation'}
               >
                 {autoRotate ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
@@ -546,11 +546,11 @@ export function Hero3DShowcase() {
               onClick={() => setViewMode((m) => (m === 'studio' ? 'live3d' : 'studio'))}
               className={`inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider touch-manipulation ${
                 viewMode === 'live3d'
-                  ? 'border-[#D8B153] bg-[#D8B153] font-semibold text-[#060B16] shadow-glow'
-                  : 'border-[#D8B153]/50 bg-[#0B1426]/85 text-white'
+                  ? 'border-[#F49B5A] bg-[#F49B5A] font-semibold text-[#060B16] shadow-glow'
+                  : 'border-[#F49B5A]/50 bg-[#0B1426]/85 text-white'
               }`}
             >
-              {viewMode === 'studio' ? <Box className="h-3.5 w-3.5 text-[#D8B153]" /> : <Sparkles className="h-3.5 w-3.5" />}
+              {viewMode === 'studio' ? <Box className="h-3.5 w-3.5 text-[#F49B5A]" /> : <Sparkles className="h-3.5 w-3.5" />}
               {viewMode === 'studio' ? '360° View' : 'Studio View'}
             </button>
             <button
@@ -586,7 +586,7 @@ export function Hero3DShowcase() {
                   type="button"
                   onClick={() => jumpToVehicle(i)}
                   className={`flex-1 rounded-lg px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider touch-manipulation transition-colors ${
-                    activeIdx === i ? 'bg-[#D8B153] font-semibold text-[#060B16]' : 'text-[#96A5BD]'
+                    activeIdx === i ? 'bg-[#F49B5A] font-semibold text-[#060B16]' : 'text-[#96A5BD]'
                   }`}
                 >
                   {v.key === 'bolero' ? 'Bolero' : v.key === 'eicher' ? 'Eicher' : 'Lorry'}
@@ -605,7 +605,7 @@ export function Hero3DShowcase() {
 
           <div>
             <div className="flex items-center gap-2.5 text-[11px] font-medium text-[#96A5BD]">
-              <span className="font-mono font-semibold text-[#ECCA6E]">
+              <span className="font-mono font-semibold text-[#F8B17C]">
                 {currentVehicle.indexLabel} / 03
               </span>
               <span className="h-px w-5 bg-white/20" />
@@ -641,7 +641,7 @@ export function Hero3DShowcase() {
                   key={hs.key}
                   type="button"
                   onClick={() => openComponent(hs.key)}
-                  className="shrink-0 rounded-full border border-white/10 bg-[#0E172B] px-3 py-2 text-[11px] font-semibold text-[#CCD5E3] touch-manipulation hover:border-[#D8B153] hover:text-white"
+                  className="shrink-0 rounded-full border border-white/10 bg-[#0E172B] px-3 py-2 text-[11px] font-semibold text-[#CCD5E3] touch-manipulation hover:border-[#F49B5A] hover:text-white"
                 >
                   {hs.label}
                 </button>
@@ -678,7 +678,7 @@ export function Hero3DShowcase() {
         <div className="flex flex-1 flex-col justify-center lg:max-w-[440px]">
           {/* Clean Architectural Index Line — no redundant duplicate logo box */}
           <div className="flex items-center gap-3 text-[12px] font-medium text-[#96A5BD]">
-            <span className="font-mono font-semibold tracking-wider text-[#ECCA6E]">
+            <span className="font-mono font-semibold tracking-wider text-[#F8B17C]">
               {currentVehicle.indexLabel} / 03
             </span>
             <span className="h-px w-8 bg-slate-400/35" />
@@ -713,11 +713,11 @@ export function Hero3DShowcase() {
               onClick={() => setViewMode((m) => (m === 'studio' ? 'live3d' : 'studio'))}
               className={`btn-secondary h-[42px] px-4 text-[13px] font-medium ${
                 viewMode === 'live3d'
-                  ? 'border-[#D8B153]/60 bg-[#D8B153]/15 text-white'
+                  ? 'border-[#F49B5A]/60 bg-[#F49B5A]/15 text-white'
                   : ''
               }`}
             >
-              <Rotate3D className="h-4 w-4 text-[#ECCA6E]" />
+              <Rotate3D className="h-4 w-4 text-[#F8B17C]" />
               {viewMode === 'studio' ? '360° View' : 'Studio View'}
             </button>
             {viewMode === 'live3d' && (
@@ -729,9 +729,9 @@ export function Hero3DShowcase() {
                 aria-label={autoRotate ? 'Pause auto-rotate' : 'Auto-rotate 360°'}
               >
                 {autoRotate ? (
-                  <Pause className="h-4 w-4 text-[#ECCA6E]" />
+                  <Pause className="h-4 w-4 text-[#F8B17C]" />
                 ) : (
-                  <Play className="h-4 w-4 text-[#ECCA6E]" />
+                  <Play className="h-4 w-4 text-[#F8B17C]" />
                 )}
               </button>
             )}
@@ -749,7 +749,7 @@ export function Hero3DShowcase() {
           </div>
 
           {viewMode === 'live3d' && (
-            <p className="mt-3 text-[11px] font-medium text-[#ECCA6E]/90">
+            <p className="mt-3 text-[11px] font-medium text-[#F8B17C]/90">
               Drag anywhere on screen to rotate 360°
             </p>
           )}
@@ -773,7 +773,7 @@ export function Hero3DShowcase() {
             <button
               type="button"
               onClick={() => jumpToVehicle((activeIdx + 2) % 3)}
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-[#0E172B]/85 text-white hover:border-[#D8B153]/50"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-[#0E172B]/85 text-white hover:border-[#F49B5A]/50"
               aria-label="Previous vehicle"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -786,7 +786,7 @@ export function Hero3DShowcase() {
                   onClick={() => jumpToVehicle(i)}
                   className={`rounded-lg px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider transition-all ${
                     activeIdx === i
-                      ? 'bg-[#D8B153] font-semibold text-[#060B16] shadow-glow'
+                      ? 'bg-[#F49B5A] font-semibold text-[#060B16] shadow-glow'
                       : 'text-[#96A5BD] hover:text-white'
                   }`}
                 >
@@ -800,7 +800,7 @@ export function Hero3DShowcase() {
             <button
               type="button"
               onClick={() => jumpToVehicle((activeIdx + 1) % 3)}
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-[#0E172B]/85 text-white hover:border-[#D8B153]/50"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-[#0E172B]/85 text-white hover:border-[#F49B5A]/50"
               aria-label="Next vehicle"
             >
               <ChevronRight className="h-4 w-4" />
@@ -819,7 +819,7 @@ export function Hero3DShowcase() {
                   onClick={() => openComponent(hs.key)}
                   className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-all ${
                     isActive
-                      ? 'border-[#D8B153] bg-[#D8B153]/20 text-white'
+                      ? 'border-[#F49B5A] bg-[#F49B5A]/20 text-white'
                       : 'border-white/10 bg-[#0E172B]/80 text-[#96A5BD] hover:border-white/30 hover:text-white'
                   }`}
                 >

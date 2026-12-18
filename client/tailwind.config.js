@@ -8,10 +8,10 @@ export default {
         surface: '#0E172B',
         elevated: '#162440',
         accent: {
-          DEFAULT: '#D8B153',
-          hover: '#ECCA6E',
-          deep: '#B0882C',
-          muted: 'rgba(216,177,83, 0.16)',
+          DEFAULT: '#F49B5A',
+          hover: '#F8B17C',
+          deep: '#D4783A',
+          muted: 'rgba(244,155,90, 0.16)',
         },
         silver: '#CCD5E3',
         steel: '#96A5BD',
@@ -23,13 +23,13 @@ export default {
       },
       boxShadow: {
         glass: '0 22px 54px rgba(2, 6, 18, 0.65)',
-        glow: '0 1px 2px rgba(2, 6, 18, 0.55), 0 10px 26px -10px rgba(216,177,83, 0.45)',
-        'glow-lg': '0 0 0 4px rgba(236,202,110, 0.28)',
+        glow: '0 1px 2px rgba(2, 6, 18, 0.55), 0 10px 26px -10px rgba(244,155,90, 0.45)',
+        'glow-lg': '0 0 0 4px rgba(248,177,124, 0.28)',
       },
       backgroundImage: {
-        'brass-metallic': 'linear-gradient(135deg, #F3DC96 0%, #D8B153 50%, #B0882C 100%)',
+        'brass-metallic': 'linear-gradient(135deg, #FCD0AD 0%, #F49B5A 50%, #D4783A 100%)',
         'carbon-grid':
-          'linear-gradient(rgba(216,177,83,0.032) 1px, transparent 1px), linear-gradient(90deg, rgba(216,177,83,0.032) 1px, transparent 1px)',
+          'linear-gradient(rgba(244,155,90,0.032) 1px, transparent 1px), linear-gradient(90deg, rgba(244,155,90,0.032) 1px, transparent 1px)',
       },
     },
   },

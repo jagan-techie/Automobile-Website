@@ -132,7 +132,7 @@ export function CatalogPage() {
         {activeFilterCount > 0 && (
           <button
             onClick={resetFilters}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-[#D8B153] hover:text-[#ECCA6E]"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#F49B5A] hover:text-[#F8B17C]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Reset
@@ -236,7 +236,7 @@ export function CatalogPage() {
         {/* Header */}
         <div className="mb-8 flex flex-col gap-4 border-b border-white/10 pb-6 md:flex-row md:items-end md:justify-between">
           <div>
-            <span className="text-[12px] font-semibold text-[#D8B153]">
+            <span className="text-[12px] font-semibold text-[#F49B5A]">
               Spare Parts Catalog
             </span>
             <h1 className="mt-1 font-display text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl">
@@ -272,7 +272,7 @@ export function CatalogPage() {
                     >
                       <div className="min-w-0">
                         <div className="truncate font-semibold text-white">{s.name}</div>
-                        <div className="font-mono text-[10px] text-[#ECCA6E]">{s.partNumber}</div>
+                        <div className="font-mono text-[10px] text-[#F8B17C]">{s.partNumber}</div>
                       </div>
                       <span className="shrink-0 text-[10px] text-[#96A5BD]">{s.brand}</span>
                     </Link>
@@ -298,8 +298,8 @@ export function CatalogPage() {
             </button>
 
             {myVehicle && (
-              <div className="inline-flex items-center gap-2 rounded-lg border border-[#D8B153]/40 bg-[#D8B153]/10 px-3 py-1.5 text-xs text-white">
-                <BookmarkCheck className="h-3.5 w-3.5 text-[#ECCA6E]" />
+              <div className="inline-flex items-center gap-2 rounded-lg border border-[#F49B5A]/40 bg-[#F49B5A]/10 px-3 py-1.5 text-xs text-white">
+                <BookmarkCheck className="h-3.5 w-3.5 text-[#F8B17C]" />
                 <button
                   type="button"
                   onClick={() =>
@@ -329,7 +329,7 @@ export function CatalogPage() {
             {q && (
               <button
                 onClick={() => updateParam('q', '')}
-                className="inline-flex items-center gap-1 rounded-full border border-[#D8B153]/40 bg-[#D8B153]/10 px-3 py-1 text-xs text-[#ECCA6E]"
+                className="inline-flex items-center gap-1 rounded-full border border-[#F49B5A]/40 bg-[#F49B5A]/10 px-3 py-1 text-xs text-[#F8B17C]"
               >
                 Query: “{q}” <X className="h-3 w-3" />
               </button>
@@ -369,14 +369,14 @@ export function CatalogPage() {
             <div className="flex rounded-lg border border-white/10 bg-[#0B1426] p-0.5">
               <button
                 onClick={() => setView('grid')}
-                className={`rounded p-2 ${view === 'grid' ? 'bg-[#D8B153] font-semibold text-[#060B16]' : 'text-[#96A5BD]'}`}
+                className={`rounded p-2 ${view === 'grid' ? 'bg-[#F49B5A] font-semibold text-[#060B16]' : 'text-[#96A5BD]'}`}
                 aria-label="Grid view"
               >
                 <LayoutGrid className="h-4 w-4" />
               </button>
               <button
                 onClick={() => setView('list')}
-                className={`rounded p-2 ${view === 'list' ? 'bg-[#D8B153] font-semibold text-[#060B16]' : 'text-[#96A5BD]'}`}
+                className={`rounded p-2 ${view === 'list' ? 'bg-[#F49B5A] font-semibold text-[#060B16]' : 'text-[#96A5BD]'}`}
                 aria-label="List view"
               >
                 <List className="h-4 w-4" />

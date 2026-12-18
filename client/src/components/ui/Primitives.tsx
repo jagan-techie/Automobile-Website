@@ -69,7 +69,7 @@ export function EmptyState({
 }) {
   return (
     <div className="card-surface flex flex-col items-center justify-center rounded-2xl px-6 py-14 text-center">
-      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-[#D8B153]">
+      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-[#F49B5A]">
         {icon || <PackageOpen className="h-7 w-7" />}
       </div>
       <h3 className="font-display text-xl font-bold tracking-[-0.02em] text-white">{title}</h3>
@@ -202,7 +202,7 @@ export function SectionHeading({
       }`}
     >
       <div className="max-w-2xl">
-        <span className="mb-2 inline-block text-[12px] font-semibold tracking-wide text-[#D8B153]">
+        <span className="mb-2 inline-block text-[12px] font-semibold tracking-wide text-[#F49B5A]">
           {eyebrow}
         </span>
         <h2 className="font-display text-3xl font-bold leading-[1.12] tracking-[-0.03em] text-white sm:text-4xl">

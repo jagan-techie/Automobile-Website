@@ -184,14 +184,14 @@ export function ProductDetailPage() {
       <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10">
         {/* Breadcrumb */}
         <div className="mb-6 flex flex-wrap items-center gap-2 text-xs text-[#96A5BD]">
-          <Link to="/catalog" className="inline-flex items-center gap-1 hover:text-[#D8B153]">
+          <Link to="/catalog" className="inline-flex items-center gap-1 hover:text-[#F49B5A]">
             <ArrowLeft className="h-3.5 w-3.5" />
             Catalog
           </Link>
           <span>/</span>
           <Link
             to={`/catalog?category=${product.category?.slug || ''}`}
-            className="hover:text-[#D8B153]"
+            className="hover:text-[#F49B5A]"
           >
             {product.category?.name || 'Parts'}
           </Link>
@@ -214,7 +214,7 @@ export function ProductDetailPage() {
                   />
                   <button
                     onClick={() => setZoomOpen(true)}
-                    className="absolute bottom-3 right-3 rounded-lg border border-white/15 bg-black/70 p-2 text-white backdrop-blur-md hover:border-[#D8B153]"
+                    className="absolute bottom-3 right-3 rounded-lg border border-white/15 bg-black/70 p-2 text-white backdrop-blur-md hover:border-[#F49B5A]"
                     aria-label="Zoom image"
                   >
                     <ZoomIn className="h-4 w-4" />
@@ -240,7 +240,7 @@ export function ProductDetailPage() {
                     key={i}
                     onClick={() => setActiveImg(i)}
                     className={`h-20 w-24 shrink-0 overflow-hidden rounded-xl border ${
-                      activeImg === i ? 'border-[#D8B153]' : 'border-white/10 opacity-70 hover:opacity-100'
+                      activeImg === i ? 'border-[#F49B5A]' : 'border-white/10 opacity-70 hover:opacity-100'
                     }`}
                   >
                     <img src={img.url} alt="" className="h-full w-full object-cover" />
@@ -273,7 +273,7 @@ export function ProductDetailPage() {
               <div className="mt-3 flex flex-wrap items-center gap-3 font-mono text-xs text-[#96A5BD]">
                 <button
                   onClick={handleCopy}
-                  className="inline-flex items-center gap-1.5 rounded border border-white/15 bg-white/[0.04] px-2.5 py-1 text-white hover:border-[#D8B153]"
+                  className="inline-flex items-center gap-1.5 rounded border border-white/15 bg-white/[0.04] px-2.5 py-1 text-white hover:border-[#F49B5A]"
                 >
                   <span>PART: {product.partNumber}</span>
                   {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
@@ -292,7 +292,7 @@ export function ProductDetailPage() {
             <div className="glass-panel rounded-2xl p-5">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <div className="text-[11px] font-semibold uppercase tracking-widest text-[#D8B153]">
+                  <div className="text-[11px] font-semibold uppercase tracking-widest text-[#F49B5A]">
                     {tier.label}
                   </div>
                   <div className="mt-0.5 font-mono text-3xl font-bold text-white tabular-nums">
@@ -405,7 +405,7 @@ export function ProductDetailPage() {
               </div>
               {warrantySpec && (
                 <div className="mt-3 flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-[#CCD5E3]">
-                  <ShieldCheck className="h-4 w-4 shrink-0 text-[#ECCA6E]" />
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-[#F8B17C]" />
                   <span>
                     <strong>{warrantySpec.label}:</strong> {warrantySpec.value}
                   </span>
@@ -448,7 +448,7 @@ export function ProductDetailPage() {
                     key={idx}
                     className="flex items-start gap-3 rounded-xl border border-white/10 bg-[#0B1426] p-3.5"
                   >
-                    <Layers className="mt-0.5 h-4 w-4 shrink-0 text-[#D8B153]" />
+                    <Layers className="mt-0.5 h-4 w-4 shrink-0 text-[#F49B5A]" />
                     <div>
                       <div className="text-sm font-semibold text-white">
                         {c.vehicleModel?.name || 'Commercial Vehicle'}
@@ -489,7 +489,7 @@ export function ProductDetailPage() {
                   <div key={r._id} className="border-b border-white/[0.07] pb-4 last:border-b-0">
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-semibold text-white">{r.authorName}</span>
-                      <span className="flex gap-0.5 text-[#D8B153]">
+                      <span className="flex gap-0.5 text-[#F49B5A]">
                         {Array.from({ length: r.rating }).map((_, i) => (
                           <Star key={i} className="h-3.5 w-3.5 fill-current" />
                         ))}
@@ -529,7 +529,7 @@ export function ProductDetailPage() {
                     onClick={() => setRevRating(n)}
                     className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${
                       revRating >= n
-                        ? 'border-[#D8B153] bg-[#D8B153]/15 text-[#ECCA6E]'
+                        ? 'border-[#F49B5A] bg-[#F49B5A]/15 text-[#F8B17C]'
                         : 'border-white/10 text-[#6C7D99]'
                     }`}
                   >

@@ -4,7 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 export function NotFoundPage() {
   return (
     <div className="carbon-backdrop flex min-h-screen flex-col items-center justify-center px-4 text-center">
-      <span className="font-mono text-sm font-bold tracking-widest text-[#D8B153]">404</span>
+      <span className="font-mono text-sm font-bold tracking-widest text-[#F49B5A]">404</span>
       <h1 className="mt-2 font-display text-6xl font-extrabold uppercase text-white">
         Page Not Found
       </h1>

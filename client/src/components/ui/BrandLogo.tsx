@@ -38,7 +38,7 @@ export function BrandLogo({ size = 'md', showTagline = true, centered = false }:
     >
       {/* Logo Emblem Frame */}
       <div
-        className={`relative ${sizes.box} shrink-0 overflow-hidden rounded-xl border border-[#D8B153]/55 bg-gradient-to-br from-[#1C2F54] via-[#0E182D] to-[#060B16] p-0.5 shadow-[0_8px_24px_-6px_rgba(216,177,83,0.42)]`}
+        className={`relative ${sizes.box} shrink-0 overflow-hidden rounded-xl border border-[#F49B5A]/55 bg-gradient-to-br from-[#1C2F54] via-[#0E182D] to-[#060B16] p-0.5 shadow-[0_8px_24px_-6px_rgba(244,155,90,0.42)]`}
       >
         {!imgFailed ? (
           <img
@@ -48,8 +48,8 @@ export function BrandLogo({ size = 'md', showTagline = true, centered = false }:
             className="h-full w-full rounded-[10px] object-contain"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center rounded-[10px] border border-[#F3DC96]/15 bg-gradient-to-br from-[#6A4F17]/40 via-[#0E1930] to-[#060B16]">
-            {/* Rich Midnight Navy & Imperial Gold crest monogram */}
+          <div className="flex h-full w-full items-center justify-center rounded-[10px] border border-[#FCD0AD]/15 bg-gradient-to-br from-[#7C3F19]/40 via-[#0E1930] to-[#060B16]">
+            {/* Midnight Navy & Light Orange crest monogram */}
             <svg viewBox="0 0 36 36" className="h-6 w-6" fill="none" aria-hidden="true">
               <path
                 d="M18 3L31 10.5V25.5L18 33L5 25.5V10.5L18 3Z"
@@ -71,9 +71,9 @@ export function BrandLogo({ size = 'md', showTagline = true, centered = false }:
               </text>
               <defs>
                 <linearGradient id="rma_grad" x1="5" y1="3" x2="31" y2="33" gradientUnits="userSpaceOnUse">
-                  <stop stopColor="#F3DC96" />
-                  <stop offset="0.55" stopColor="#D8B153" />
-                  <stop offset="1" stopColor="#B0882C" />
+                  <stop stopColor="#FCD0AD" />
+                  <stop offset="0.55" stopColor="#F49B5A" />
+                  <stop offset="1" stopColor="#D4783A" />
                 </linearGradient>
               </defs>
             </svg>

@@ -7,14 +7,14 @@
   --bg-surface: #0e172b;
   --bg-elevated: #162440;
   --bg-glass: rgba(14, 23, 43, 0.86);
-  --accent-primary: #d8b153;
-  --accent-hover: #ecca6e;
-  --accent-deep: #b0882c;
+  --accent-primary: #f49b5a;
+  --accent-hover: #f8b17c;
+  --accent-deep: #d4783a;
   --text-primary: #f7f5ef;
   --text-secondary: #96a5bd;
   --text-muted: #6c7d99;
   --border-subtle: rgba(204, 213, 227, 0.1);
-  --border-strong: rgba(216, 177, 83, 0.32);
+  --border-strong: rgba(244, 155, 90, 0.34);
 }
 
 @layer base {
@@ -57,14 +57,14 @@
     border-radius: 99px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #b0882c;
+    background: #d4783a;
   }
 }
 
 @layer components {
   .glass-panel {
     background: linear-gradient(180deg, rgba(20, 33, 61, 0.94) 0%, rgba(12, 20, 38, 0.94) 100%);
-    border: 1px solid rgba(216, 177, 83, 0.16);
+    border: 1px solid rgba(244, 155, 90, 0.18);
     box-shadow: 0 20px 48px -12px rgba(2, 6, 18, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   }
 
@@ -75,7 +75,7 @@
       -webkit-backdrop-filter: blur(16px);
       box-shadow:
         0 24px 56px -16px rgba(2, 6, 18, 0.78),
-        inset 0 1px 0 rgba(243, 220, 150, 0.12);
+        inset 0 1px 0 rgba(252, 208, 173, 0.12);
     }
   }
 
@@ -99,20 +99,20 @@
   }
   .card-surface-hover:hover {
     background: linear-gradient(180deg, #162442 0%, #101b33 100%);
-    border-color: rgba(216, 177, 83, 0.5);
+    border-color: rgba(244, 155, 90, 0.5);
     box-shadow:
       0 20px 42px -14px rgba(2, 6, 18, 0.82),
-      0 0 0 1px rgba(216, 177, 83, 0.14),
-      inset 0 1px 0 rgba(243, 220, 150, 0.14);
+      0 0 0 1px rgba(244, 155, 90, 0.14),
+      inset 0 1px 0 rgba(252, 208, 173, 0.14);
   }
 
   .carbon-backdrop {
     background-color: #081020;
     background-image:
-      radial-gradient(ellipse 75% 65% at 85% 20%, rgba(216, 177, 83, 0.09), transparent 55%),
+      radial-gradient(ellipse 75% 65% at 85% 20%, rgba(244, 155, 90, 0.1), transparent 55%),
       radial-gradient(ellipse 70% 60% at 10% 80%, rgba(30, 58, 118, 0.34), transparent 60%),
-      linear-gradient(rgba(216, 177, 83, 0.024) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(216, 177, 83, 0.024) 1px, transparent 1px);
+      linear-gradient(rgba(244, 155, 90, 0.024) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(244, 155, 90, 0.024) 1px, transparent 1px);
     background-size: 100% 100%, 100% 100%, 64px 64px, 64px 64px;
   }
 
@@ -124,27 +124,27 @@
 
   .text-gradient-orange,
   .text-gradient-gold {
-    background: linear-gradient(135deg, #f3dc96 0%, #d8b153 55%, #b88e2f 100%);
+    background: linear-gradient(135deg, #fcd0ad 0%, #f49b5a 55%, #d4783a 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
   }
 
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-[13px] font-semibold tracking-[-0.01em] text-[#060B16] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed;
-    background: linear-gradient(135deg, #f3dc96 0%, #d8b153 48%, #b58d2e 100%);
-    box-shadow: 0 1px 0 rgba(255, 250, 232, 0.55) inset, 0 8px 22px -6px rgba(216, 177, 83, 0.42);
+    background: linear-gradient(135deg, #fcd0ad 0%, #f49b5a 48%, #dc7f40 100%);
+    box-shadow: 0 1px 0 rgba(255, 245, 236, 0.55) inset, 0 8px 22px -6px rgba(244, 155, 90, 0.42);
   }
   .btn-primary:hover:not(:disabled) {
-    background: linear-gradient(135deg, #f9e6ac 0%, #e6c263 50%, #c69a38 100%);
-    box-shadow: 0 1px 0 rgba(255, 252, 240, 0.65) inset, 0 10px 26px -6px rgba(236, 202, 110, 0.5);
+    background: linear-gradient(135deg, #fde0c8 0%, #f8b17c 50%, #e58b4e 100%);
+    box-shadow: 0 1px 0 rgba(255, 250, 244, 0.65) inset, 0 10px 26px -6px rgba(248, 177, 124, 0.5);
   }
   .btn-primary:active:not(:disabled) {
-    background: #b0882c;
+    background: #d4783a;
     transform: translateY(0.5px);
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-[#CCD5E3]/[0.16] bg-[#13203B]/60 px-5 py-2.5 text-[13px] font-medium tracking-[-0.01em] text-[#F7F5EF] transition-all duration-150 hover:border-[#D8B153]/55 hover:bg-[#19294B]/80 disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-[#CCD5E3]/[0.16] bg-[#13203B]/60 px-5 py-2.5 text-[13px] font-medium tracking-[-0.01em] text-[#F7F5EF] transition-all duration-150 hover:border-[#F49B5A]/55 hover:bg-[#19294B]/80 disabled:opacity-50;
   }
 
   .btn-ghost {
@@ -152,7 +152,7 @@
   }
 
   .input-field {
-    @apply w-full rounded-lg border border-[#CCD5E3]/[0.14] bg-[#0A1224] px-3.5 py-2.5 text-base text-[#F7F5EF] placeholder:text-[#6C7D99] transition-colors focus:border-[#D8B153] focus:outline-none focus:ring-2 focus:ring-[#D8B153]/25 sm:text-[13px];
+    @apply w-full rounded-lg border border-[#CCD5E3]/[0.14] bg-[#0A1224] px-3.5 py-2.5 text-base text-[#F7F5EF] placeholder:text-[#6C7D99] transition-colors focus:border-[#F49B5A] focus:outline-none focus:ring-2 focus:ring-[#F49B5A]/25 sm:text-[13px];
   }
 
   .label-field {

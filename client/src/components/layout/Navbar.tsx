@@ -63,7 +63,7 @@ export function Navbar() {
       <header
         className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
           scrolled
-            ? 'border-b border-[#D8B153]/20 bg-[#060B16]/94 shadow-[0_12px_36px_rgba(2,6,18,0.65)] md:bg-[#060B16]/86 md:backdrop-blur-xl'
+            ? 'border-b border-[#F49B5A]/20 bg-[#060B16]/94 shadow-[0_12px_36px_rgba(2,6,18,0.65)] md:bg-[#060B16]/86 md:backdrop-blur-xl'
             : 'bg-gradient-to-b from-[#060B16]/92 to-transparent'
         }`}
       >
@@ -84,7 +84,7 @@ export function Navbar() {
                       <motion.span
                         layoutId="rma-nav-indicator"
                         transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                        className="absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full bg-[#D8B153]"
+                        className="absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full bg-[#F49B5A]"
                       />
                     )}
                   </>
@@ -99,15 +99,15 @@ export function Navbar() {
               <Link
                 to={`/catalog?vehicle=${encodeURIComponent(myVehicle.slug || myVehicle.category || '')}`}
                 title={`My Vehicle: ${myVehicle.name}`}
-                className="hidden h-9 items-center gap-1.5 rounded-lg border border-[#D8B153]/35 bg-[#D8B153]/10 px-2.5 text-[11px] font-medium text-[#F4F5F7] transition-colors hover:border-[#D8B153] xl:flex"
+                className="hidden h-9 items-center gap-1.5 rounded-lg border border-[#F49B5A]/35 bg-[#F49B5A]/10 px-2.5 text-[11px] font-medium text-[#F4F5F7] transition-colors hover:border-[#F49B5A] xl:flex"
               >
-                <BookmarkCheck className="h-3.5 w-3.5 text-[#ECCA6E]" />
+                <BookmarkCheck className="h-3.5 w-3.5 text-[#F8B17C]" />
                 <span className="max-w-[110px] truncate">{myVehicle.name}</span>
               </Link>
             )}
             <button
               onClick={() => setSearchOpen((v) => !v)}
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-[#CCD5E3] transition-colors hover:border-[#D8B153]/50 hover:text-white"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-[#CCD5E3] transition-colors hover:border-[#F49B5A]/50 hover:text-white"
               aria-label="Search spare parts"
             >
               <Search className="h-4 w-4" />
@@ -115,13 +115,13 @@ export function Navbar() {
 
             <Link
               to="/cart"
-              className="relative flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 text-xs font-semibold text-[#F4F5F7] transition-colors hover:border-[#D8B153]/50 hover:text-white"
+              className="relative flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 text-xs font-semibold text-[#F4F5F7] transition-colors hover:border-[#F49B5A]/50 hover:text-white"
               aria-label="Shopping cart"
             >
               <ShoppingCart className="h-4 w-4" />
               <span className="hidden sm:inline">Cart</span>
               {totalItems > 0 && (
-                <span className="ml-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#D8B153] px-1 text-[10px] font-bold text-[#060B16] tabular-nums">
+                <span className="ml-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#F49B5A] px-1 text-[10px] font-bold text-[#060B16] tabular-nums">
                   {totalItems}
                 </span>
               )}
@@ -132,7 +132,7 @@ export function Navbar() {
                 {isAdmin && (
                   <Link
                     to="/admin"
-                    className="flex h-9 items-center gap-1.5 rounded-lg border border-[#D8B153]/40 bg-[#D8B153]/15 px-3 text-xs font-semibold text-[#ECCA6E] transition-colors hover:bg-[#D8B153]/25"
+                    className="flex h-9 items-center gap-1.5 rounded-lg border border-[#F49B5A]/40 bg-[#F49B5A]/15 px-3 text-xs font-semibold text-[#F8B17C] transition-colors hover:bg-[#F49B5A]/25"
                   >
                     <ShieldCheck className="h-3.5 w-3.5" />
                     Admin
@@ -142,7 +142,7 @@ export function Navbar() {
                   to="/wholesale"
                   className="flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 text-xs font-semibold text-[#F4F5F7] hover:border-white/25"
                 >
-                  <Building2 className="h-3.5 w-3.5 text-[#D8B153]" />
+                  <Building2 className="h-3.5 w-3.5 text-[#F49B5A]" />
                   <span className="max-w-[96px] truncate">{user.name.split(' ')[0]}</span>
                 </Link>
                 <button
@@ -160,7 +160,7 @@ export function Navbar() {
             ) : (
               <Link
                 to="/auth"
-                className="hidden h-9 items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3.5 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:border-[#D8B153]/60 hover:bg-[#D8B153]/15 sm:flex"
+                className="hidden h-9 items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3.5 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:border-[#F49B5A]/60 hover:bg-[#F49B5A]/15 sm:flex"
               >
                 <UserIcon className="h-3.5 w-3.5" />
                 Sign In
@@ -208,7 +208,7 @@ export function Navbar() {
                 to={item.to}
                 end={item.end}
                 onClick={() => setMobileOpen(false)}
-                className="font-display text-3xl font-bold uppercase tracking-wider text-white hover:text-[#D8B153]"
+                className="font-display text-3xl font-bold uppercase tracking-wider text-white hover:text-[#F49B5A]"
               >
                 {item.label}
               </NavLink>
@@ -220,7 +220,7 @@ export function Navbar() {
                   <Link
                     to="/admin"
                     onClick={() => setMobileOpen(false)}
-                    className="flex items-center gap-2 font-display text-2xl font-bold uppercase text-[#D8B153]"
+                    className="flex items-center gap-2 font-display text-2xl font-bold uppercase text-[#F49B5A]"
                   >
                     <ShieldCheck className="h-5 w-5" />
                     Admin Dashboard

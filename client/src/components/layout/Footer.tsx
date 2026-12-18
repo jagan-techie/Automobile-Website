@@ -17,7 +17,7 @@ export function Footer() {
   const locationDisplay = settings.locationLabel || settings.businessName || 'Royal Manoj Agencies';
 
   return (
-    <footer className="border-t border-[#D8B153]/20 bg-[#040812] text-[#96A5BD]">
+    <footer className="border-t border-[#F49B5A]/20 bg-[#040812] text-[#96A5BD]">
       <div className="mx-auto max-w-[1360px] px-4 py-14 sm:px-6 lg:px-10">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           {/* Brand */}
@@ -35,11 +35,11 @@ export function Footer() {
               Platform
             </h4>
             <ul className="space-y-2.5 text-sm">
-              <li><Link to="/" className="hover:text-[#D8B153]">3D Vehicle Showroom</Link></li>
-              <li><Link to="/catalog" className="hover:text-[#D8B153]">Spare Parts Catalog</Link></li>
-              <li><Link to="/wholesale" className="hover:text-[#D8B153]">Wholesale Portal</Link></li>
-              <li><Link to="/track" className="hover:text-[#D8B153]">Track Order / Quote</Link></li>
-              <li><Link to="/contact" className="hover:text-[#D8B153]">Contact & Feedback</Link></li>
+              <li><Link to="/" className="hover:text-[#F49B5A]">3D Vehicle Showroom</Link></li>
+              <li><Link to="/catalog" className="hover:text-[#F49B5A]">Spare Parts Catalog</Link></li>
+              <li><Link to="/wholesale" className="hover:text-[#F49B5A]">Wholesale Portal</Link></li>
+              <li><Link to="/track" className="hover:text-[#F49B5A]">Track Order / Quote</Link></li>
+              <li><Link to="/contact" className="hover:text-[#F49B5A]">Contact & Feedback</Link></li>
             </ul>
           </div>
 
@@ -49,10 +49,10 @@ export function Footer() {
               Vehicle Lines
             </h4>
             <ul className="space-y-2.5 text-sm">
-              <li><Link to="/catalog?vehicle=bolero" className="hover:text-[#D8B153]">Mahindra Bolero Pickup</Link></li>
-              <li><Link to="/catalog?vehicle=eicher" className="hover:text-[#D8B153]">Eicher Commercial Trucks</Link></li>
-              <li><Link to="/catalog?vehicle=heavy-lorry" className="hover:text-[#D8B153]">Heavy Duty Lorries</Link></li>
-              <li><Link to="/catalog?vehicle=commercial" className="hover:text-[#D8B153]">Compatible Commercial Parts</Link></li>
+              <li><Link to="/catalog?vehicle=bolero" className="hover:text-[#F49B5A]">Mahindra Bolero Pickup</Link></li>
+              <li><Link to="/catalog?vehicle=eicher" className="hover:text-[#F49B5A]">Eicher Commercial Trucks</Link></li>
+              <li><Link to="/catalog?vehicle=heavy-lorry" className="hover:text-[#F49B5A]">Heavy Duty Lorries</Link></li>
+              <li><Link to="/catalog?vehicle=commercial" className="hover:text-[#F49B5A]">Compatible Commercial Parts</Link></li>
             </ul>
           </div>
 
@@ -64,14 +64,14 @@ export function Footer() {
             <ul className="space-y-3 text-sm">
               {settings.ownerName && (
                 <li className="flex items-start gap-2.5">
-                  <User className="mt-0.5 h-4 w-4 shrink-0 text-[#ECCA6E]" />
+                  <User className="mt-0.5 h-4 w-4 shrink-0 text-[#F8B17C]" />
                   <span className="text-[#F7F5EF]">
                     Proprietor: <strong className="font-semibold">{settings.ownerName}</strong>
                   </span>
                 </li>
               )}
               <li className="flex items-start gap-2.5">
-                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#ECCA6E]" />
+                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#F8B17C]" />
                 {settings.phone ? (
                   <a href={`tel:${settings.phone.replace(/\s+/g, '')}`} className="hover:text-white tabular-nums">
                     {settings.phone}
@@ -81,7 +81,7 @@ export function Footer() {
                 )}
               </li>
               <li className="flex items-start gap-2.5">
-                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#ECCA6E]" />
+                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#F8B17C]" />
                 {settings.email ? (
                   <a href={`mailto:${settings.email}`} className="hover:text-white break-all">
                     {settings.email}
@@ -99,9 +99,9 @@ export function Footer() {
                     title="Open shop location in Google Maps"
                     className="group flex items-start gap-2.5 text-[#CCD5E3] transition-colors hover:text-white"
                   >
-                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#ECCA6E] transition-transform group-hover:scale-110" />
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#F8B17C] transition-transform group-hover:scale-110" />
                     <span className="flex flex-col">
-                      <span className="inline-flex items-center gap-1 font-medium text-white group-hover:text-[#ECCA6E]">
+                      <span className="inline-flex items-center gap-1 font-medium text-white group-hover:text-[#F8B17C]">
                         {locationDisplay}
                         <ExternalLink className="h-3 w-3 opacity-70" />
                       </span>
@@ -110,7 +110,7 @@ export function Footer() {
                   </a>
                 ) : (
                   <>
-                    <Link to="/contact#location" title="Shop location" className="mt-0.5 shrink-0 text-[#ECCA6E] hover:text-white">
+                    <Link to="/contact#location" title="Shop location" className="mt-0.5 shrink-0 text-[#F8B17C] hover:text-white">
                       <MapPin className="h-4 w-4" />
                     </Link>
                     <span className="flex flex-col">
@@ -124,7 +124,7 @@ export function Footer() {
               </li>
               {settings.workingHours && (
                 <li className="flex items-start gap-2.5">
-                  <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#ECCA6E]" />
+                  <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#F8B17C]" />
                   <span>{settings.workingHours}</span>
                 </li>
               )}

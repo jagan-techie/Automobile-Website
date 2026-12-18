@@ -53,7 +53,7 @@ export function OrderTrackingPage() {
     <div className="min-h-screen bg-[#060B16] pb-20 pt-28">
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
         <div className="text-center">
-          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#D8B153]">
+          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#F49B5A]">
             Live Status Lookup
           </span>
           <h1 className="mt-2 font-display text-5xl font-extrabold uppercase text-white">
@@ -91,7 +91,7 @@ export function OrderTrackingPage() {
           <div className="card-surface mt-8 space-y-5 rounded-2xl p-6">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
               <div className="flex items-center gap-2.5">
-                <Package className="h-5 w-5 text-[#D8B153]" />
+                <Package className="h-5 w-5 text-[#F49B5A]" />
                 <span className="font-mono text-xl font-bold text-white">{order.referenceNumber}</span>
               </div>
               <div className="flex items-center gap-2">
@@ -137,7 +137,7 @@ export function OrderTrackingPage() {
           <div className="card-surface mt-8 space-y-5 rounded-2xl p-6">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
               <div className="flex items-center gap-2.5">
-                <FileText className="h-5 w-5 text-[#D8B153]" />
+                <FileText className="h-5 w-5 text-[#F49B5A]" />
                 <span className="font-mono text-xl font-bold text-white">{quotation.referenceNumber}</span>
               </div>
               <StatusBadge status={quotation.status} />
@@ -160,7 +160,7 @@ export function OrderTrackingPage() {
             </div>
 
             {quotation.adminNotes && (
-              <div className="rounded-xl border border-[#D8B153]/25 bg-[#D8B153]/5 p-3 text-xs text-[#F4F5F7]">
+              <div className="rounded-xl border border-[#F49B5A]/25 bg-[#F49B5A]/5 p-3 text-xs text-[#F4F5F7]">
                 <strong>Team Response:</strong> {quotation.adminNotes}
               </div>
             )}

@@ -92,7 +92,7 @@ export function AuthPage() {
             type="button"
             onClick={() => setMode('login')}
             className={`rounded-lg py-2 text-xs font-semibold uppercase tracking-wider ${
-              mode === 'login' ? 'bg-[#D8B153] font-semibold text-[#060B16]' : 'text-[#96A5BD]'
+              mode === 'login' ? 'bg-[#F49B5A] font-semibold text-[#060B16]' : 'text-[#96A5BD]'
             }`}
           >
             Sign In
@@ -101,7 +101,7 @@ export function AuthPage() {
             type="button"
             onClick={() => setMode('register')}
             className={`rounded-lg py-2 text-xs font-semibold uppercase tracking-wider ${
-              mode === 'register' ? 'bg-[#D8B153] font-semibold text-[#060B16]' : 'text-[#96A5BD]'
+              mode === 'register' ? 'bg-[#F49B5A] font-semibold text-[#060B16]' : 'text-[#96A5BD]'
             }`}
           >
             Register
@@ -117,7 +117,7 @@ export function AuthPage() {
                   onClick={() => setAccountType('customer')}
                   className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-semibold ${
                     accountType === 'customer'
-                      ? 'border-[#D8B153] bg-[#D8B153]/15 text-white'
+                      ? 'border-[#F49B5A] bg-[#F49B5A]/15 text-white'
                       : 'border-white/10 bg-white/[0.03] text-[#96A5BD]'
                   }`}
                 >
@@ -129,7 +129,7 @@ export function AuthPage() {
                   onClick={() => setAccountType('wholesale')}
                   className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-semibold ${
                     accountType === 'wholesale'
-                      ? 'border-[#D8B153] bg-[#D8B153]/15 text-white'
+                      ? 'border-[#F49B5A] bg-[#F49B5A]/15 text-white'
                       : 'border-white/10 bg-white/[0.03] text-[#96A5BD]'
                   }`}
                 >
@@ -186,7 +186,7 @@ export function AuthPage() {
 
           {mode === 'register' && accountType === 'wholesale' && (
             <div className="space-y-3 rounded-xl border border-white/10 bg-[#0A1224] p-4">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-[#D8B153]">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#F49B5A]">
                 Business Details (for Wholesale Approval)
               </div>
               <input

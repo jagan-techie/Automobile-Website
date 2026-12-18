@@ -82,7 +82,7 @@ export function WholesalePortalPage() {
     return (
       <div className="carbon-backdrop mx-auto max-w-3xl px-4 pb-20 pt-32 text-center">
         <div className="glass-panel rounded-3xl p-10">
-          <Building2 className="mx-auto mb-4 h-14 w-14 text-[#D8B153]" />
+          <Building2 className="mx-auto mb-4 h-14 w-14 text-[#F49B5A]" />
           <h1 className="font-display text-5xl font-extrabold uppercase text-white">
             Wholesale Buyer Portal
           </h1>
@@ -240,7 +240,7 @@ export function WholesalePortalPage() {
         {/* Header */}
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-6">
           <div>
-            <span className="text-[12px] font-semibold text-[#D8B153]">
+            <span className="text-[12px] font-semibold text-[#F49B5A]">
               Wholesale &amp; Customer Portal
             </span>
             <h1 className="mt-1 font-display text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl">
@@ -269,7 +269,7 @@ export function WholesalePortalPage() {
                 onClick={() => setTab(t.id as typeof tab)}
                 className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors ${
                   tab === t.id
-                    ? 'border-[#D8B153] bg-[#D8B153]/15 text-white'
+                    ? 'border-[#F49B5A] bg-[#F49B5A]/15 text-white'
                     : 'border-white/10 bg-white/[0.03] text-[#96A5BD] hover:text-white'
                 }`}
               >
@@ -291,7 +291,7 @@ export function WholesalePortalPage() {
                   ) : user.wholesaleStatus === 'pending' ? (
                     <Clock className="h-8 w-8 text-amber-400" />
                   ) : (
-                    <Building2 className="h-8 w-8 text-[#D8B153]" />
+                    <Building2 className="h-8 w-8 text-[#F49B5A]" />
                   )}
                   <div>
                     <h2 className="font-display text-2xl font-bold uppercase text-white">

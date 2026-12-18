@@ -53,7 +53,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               ) : t.type === 'error' ? (
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
               ) : (
-                <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#D8B153]" />
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#F49B5A]" />
               )}
               <span className="flex-1 leading-snug">{t.message}</span>
               <button

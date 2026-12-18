@@ -74,7 +74,7 @@ export function VehicleFinder() {
     <div className="glass-panel rounded-xl p-5 sm:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-[#D8B153]">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-[#F49B5A]">
             <Truck className="h-4 w-4" />
           </div>
           <div>
@@ -88,8 +88,8 @@ export function VehicleFinder() {
         </div>
 
         {myVehicle && (
-          <div className="inline-flex items-center gap-2 rounded-lg border border-[#D8B153]/35 bg-[#D8B153]/10 px-3 py-1.5 text-xs text-white">
-            <BookmarkCheck className="h-3.5 w-3.5 text-[#ECCA6E]" />
+          <div className="inline-flex items-center gap-2 rounded-lg border border-[#F49B5A]/35 bg-[#F49B5A]/10 px-3 py-1.5 text-xs text-white">
+            <BookmarkCheck className="h-3.5 w-3.5 text-[#F8B17C]" />
             <span>
               My Vehicle: <strong>{myVehicle.name}</strong>
               {myVehicle.variant ? ` · ${myVehicle.variant}` : ''}
