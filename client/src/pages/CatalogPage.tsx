@@ -132,7 +132,7 @@ export function CatalogPage() {
         {activeFilterCount > 0 && (
           <button
             onClick={resetFilters}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-[#D95A2B] hover:text-[#E86D3F]"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#C6A15B] hover:text-[#D6B472]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Reset
@@ -231,25 +231,25 @@ export function CatalogPage() {
   );
 
   return (
-    <div className="min-h-screen bg-[#0D0E11] pb-20 pt-24">
+    <div className="min-h-screen bg-[#111210] pb-20 pt-24">
       <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10">
         {/* Header */}
         <div className="mb-8 flex flex-col gap-4 border-b border-white/10 pb-6 md:flex-row md:items-end md:justify-between">
           <div>
-            <span className="text-[12px] font-semibold text-[#D95A2B]">
+            <span className="text-[12px] font-semibold text-[#C6A15B]">
               Spare Parts Catalog
             </span>
             <h1 className="mt-1 font-display text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl">
               Commercial Vehicle Components
             </h1>
-            <p className="mt-1 text-sm text-[#9DA3AE]">
+            <p className="mt-1 text-sm text-[#A3A096]">
               {total} spare part{total === 1 ? '' : 's'} matching your filters. Search by name, part number, OEM reference, or vehicle model.
             </p>
           </div>
 
           <form onSubmit={handleSearchSubmit} className="relative flex w-full gap-2 md:max-w-md">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E7685]" />
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#76746C]" />
               <input
                 type="text"
                 value={searchInput}
@@ -263,7 +263,7 @@ export function CatalogPage() {
                 className="input-field pl-9"
               />
               {showSuggestions && suggestions.length > 0 && (
-                <div className="absolute left-0 right-0 top-full z-40 mt-1.5 overflow-hidden rounded-xl border border-white/15 bg-[#14161B] shadow-2xl">
+                <div className="absolute left-0 right-0 top-full z-40 mt-1.5 overflow-hidden rounded-xl border border-white/15 bg-[#181916] shadow-2xl">
                   {suggestions.map((s) => (
                     <Link
                       key={s._id}
@@ -272,9 +272,9 @@ export function CatalogPage() {
                     >
                       <div className="min-w-0">
                         <div className="truncate font-semibold text-white">{s.name}</div>
-                        <div className="font-mono text-[10px] text-[#E86D3F]">{s.partNumber}</div>
+                        <div className="font-mono text-[10px] text-[#D6B472]">{s.partNumber}</div>
                       </div>
-                      <span className="shrink-0 text-[10px] text-[#9DA3AE]">{s.brand}</span>
+                      <span className="shrink-0 text-[10px] text-[#A3A096]">{s.brand}</span>
                     </Link>
                   ))}
                 </div>
@@ -298,8 +298,8 @@ export function CatalogPage() {
             </button>
 
             {myVehicle && (
-              <div className="inline-flex items-center gap-2 rounded-lg border border-[#D95A2B]/40 bg-[#D95A2B]/10 px-3 py-1.5 text-xs text-white">
-                <BookmarkCheck className="h-3.5 w-3.5 text-[#E86D3F]" />
+              <div className="inline-flex items-center gap-2 rounded-lg border border-[#C6A15B]/40 bg-[#C6A15B]/10 px-3 py-1.5 text-xs text-white">
+                <BookmarkCheck className="h-3.5 w-3.5 text-[#D6B472]" />
                 <button
                   type="button"
                   onClick={() =>
@@ -319,7 +319,7 @@ export function CatalogPage() {
                 <button
                   type="button"
                   onClick={clearMyVehicle}
-                  className="text-[#9DA3AE] hover:text-white"
+                  className="text-[#A3A096] hover:text-white"
                   aria-label="Clear My Vehicle"
                 >
                   <X className="h-3 w-3" />
@@ -329,7 +329,7 @@ export function CatalogPage() {
             {q && (
               <button
                 onClick={() => updateParam('q', '')}
-                className="inline-flex items-center gap-1 rounded-full border border-[#D95A2B]/40 bg-[#D95A2B]/10 px-3 py-1 text-xs text-[#E86D3F]"
+                className="inline-flex items-center gap-1 rounded-full border border-[#C6A15B]/40 bg-[#C6A15B]/10 px-3 py-1 text-xs text-[#D6B472]"
               >
                 Query: “{q}” <X className="h-3 w-3" />
               </button>
@@ -366,17 +366,17 @@ export function CatalogPage() {
               <option value="name_asc">Name: A to Z</option>
             </select>
 
-            <div className="flex rounded-lg border border-white/10 bg-[#121419] p-0.5">
+            <div className="flex rounded-lg border border-white/10 bg-[#161714] p-0.5">
               <button
                 onClick={() => setView('grid')}
-                className={`rounded p-2 ${view === 'grid' ? 'bg-[#D95A2B] text-white' : 'text-[#9DA3AE]'}`}
+                className={`rounded p-2 ${view === 'grid' ? 'bg-[#C6A15B] font-semibold text-[#111210]' : 'text-[#A3A096]'}`}
                 aria-label="Grid view"
               >
                 <LayoutGrid className="h-4 w-4" />
               </button>
               <button
                 onClick={() => setView('list')}
-                className={`rounded p-2 ${view === 'list' ? 'bg-[#D95A2B] text-white' : 'text-[#9DA3AE]'}`}
+                className={`rounded p-2 ${view === 'list' ? 'bg-[#C6A15B] font-semibold text-[#111210]' : 'text-[#A3A096]'}`}
                 aria-label="List view"
               >
                 <List className="h-4 w-4" />
@@ -439,7 +439,7 @@ export function CatalogPage() {
                     >
                       Previous
                     </button>
-                    <span className="px-3 font-mono text-xs text-[#9DA3AE]">
+                    <span className="px-3 font-mono text-xs text-[#A3A096]">
                       Page {page} / {totalPages}
                     </span>
                     <button

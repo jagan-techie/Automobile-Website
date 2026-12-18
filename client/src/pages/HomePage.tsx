@@ -14,7 +14,6 @@ import {
   GitBranch,
   CircleDot,
   Wrench,
-  Truck,
   ShieldCheck,
   Building2,
   PackageCheck,
@@ -22,6 +21,10 @@ import {
   MessageCircle,
   Star,
   PhoneCall,
+  Mail,
+  MapPin,
+  UserCheck,
+  ExternalLink,
 } from 'lucide-react';
 import { Hero3DShowcase } from '../components/three/Hero3DShowcase';
 import { VehicleFinder } from '../components/product/VehicleFinder';
@@ -29,7 +32,7 @@ import { ProductCard } from '../components/product/ProductCard';
 import { SectionHeading, ProductCardSkeleton, EmptyState } from '../components/ui/Primitives';
 import { useSiteConfig } from '../context/SiteConfigContext';
 import { apiRequest } from '../lib/api';
-import { buildWhatsAppUrl } from '../lib/format';
+import { buildWhatsAppUrl, buildGoogleMapsUrl } from '../lib/format';
 import { Product } from '../types';
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -80,8 +83,9 @@ export function HomePage() {
 
   const waUrl = buildWhatsAppUrl(
     settings.whatsappNumber,
-    'Hello, I need wholesale pricing and availability for commercial vehicle spare parts.'
+    'Hello B. Manoj / Royal Manoj Agencies, I would like to check spare part availability and pricing.'
   );
+  const mapsUrl = buildGoogleMapsUrl(settings);
 
   const vehicleShowcaseCards = [
     {
@@ -121,28 +125,28 @@ export function HomePage() {
   const benefits = [
     {
       icon: ShieldCheck,
-      title: 'OEM Reference Accuracy',
-      desc: 'Every catalog record tracks part numbers, OEM references, and verified vehicle model compatibility.',
+      title: 'Right Part, First Time',
+      desc: 'We double-check OEM numbers, chassis variants, and old-sample fitment before your order leaves our counter.',
     },
     {
       icon: Building2,
-      title: 'Tiered Wholesale Pricing',
-      desc: 'Admin-configured quantity pricing for retail buyers, approved workshops, retailers, and bulk fleet orders.',
+      title: 'Fair Trade & Fleet Pricing',
+      desc: 'Clear pricing tiers for walk-in drivers, regular garages, spare-parts retailers, and bulk fleet purchases.',
     },
     {
       icon: PackageCheck,
-      title: 'Bulk Quotation Workflow',
-      desc: 'Submit multi-item RFQs in minutes and track quotation status directly through your wholesale portal.',
+      title: 'Straightforward Bulk Quotes',
+      desc: 'Send us your parts list or submit an RFQ online — we reply promptly with live stock and trade rates.',
     },
     {
       icon: Clock,
-      title: 'Direct Workshop Support',
-      desc: 'Fast enquiry response with pre-filled WhatsApp part details and live order reference tracking.',
+      title: 'Talk Directly To Our Desk',
+      desc: 'No call centres or automated loops. Speak straight with our shop team on phone or WhatsApp for quick help.',
     },
   ];
 
   return (
-    <div className="bg-[#0D0E11]">
+    <div className="bg-[#111210]">
       {/* 1. Full-Screen Interactive 3D Hero */}
       <Hero3DShowcase />
 
@@ -153,15 +157,15 @@ export function HomePage() {
 
       {/* Assembly Explorer Entry Strip */}
       <section className="mx-auto max-w-[1360px] px-4 pt-12 sm:px-6 lg:px-10">
-        <div className="flex flex-col items-start justify-between gap-5 rounded-xl border border-white/10 bg-[#14161B] p-6 sm:flex-row sm:items-center sm:p-7">
+        <div className="flex flex-col items-start justify-between gap-5 rounded-xl border border-white/10 bg-[#181916] p-6 sm:flex-row sm:items-center sm:p-7">
           <div>
-            <span className="text-[12px] font-semibold text-[#E86D3F]">
+            <span className="text-[12px] font-semibold text-[#D6B472]">
               Technical Assembly Explorer
             </span>
             <h3 className="mt-1 font-display text-2xl font-bold text-white">
               Inspect Engine, Brake, Clutch, Hub, Suspension &amp; Steering Systems
             </h3>
-            <p className="mt-1 text-xs text-[#9DA3AE]">
+            <p className="mt-1 text-xs text-[#A3A096]">
               Tap numbered assembly callouts to identify sub-components, part numbers, and live availability.
             </p>
           </div>
@@ -179,15 +183,15 @@ export function HomePage() {
             {banners.slice(0, 2).map((b) => (
               <div
                 key={b._id}
-                className="relative overflow-hidden rounded-2xl border border-[#D95A2B]/30 bg-gradient-to-br from-[#131C2B] via-[#12141A] to-[#121419] p-6"
+                className="relative overflow-hidden rounded-2xl border border-[#C6A15B]/30 bg-gradient-to-br from-[#1D1E19] via-[#161714] to-[#161714] p-6"
               >
                 {b.badge && (
-                  <span className="mb-2 inline-block rounded-full bg-[#D95A2B]/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-[#E86D3F]">
+                  <span className="mb-2 inline-block rounded-full bg-[#C6A15B]/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-[#D6B472]">
                     {b.badge}
                   </span>
                 )}
                 <h3 className="font-display text-3xl font-bold uppercase text-white">{b.title}</h3>
-                {b.subtitle && <p className="mt-1.5 text-sm text-[#9DA3AE]">{b.subtitle}</p>}
+                {b.subtitle && <p className="mt-1.5 text-sm text-[#A3A096]">{b.subtitle}</p>}
                 {b.ctaLink && b.ctaLabel && (
                   <Link to={b.ctaLink} className="btn-primary mt-4 py-2 text-xs">
                     {b.ctaLabel}
@@ -221,7 +225,7 @@ export function HomePage() {
               className="card-surface card-surface-hover group flex flex-col justify-between overflow-hidden rounded-2xl"
             >
               <div>
-                <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-white/[0.06] bg-[#0D0E11]">
+                <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-white/[0.06] bg-[#111210]">
                   <img
                     src={v.image}
                     alt={v.title}
@@ -229,20 +233,20 @@ export function HomePage() {
                     decoding="async"
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#10151F] via-transparent to-transparent" />
-                  <span className="absolute right-3 top-3 rounded-full border border-white/15 bg-[#0D0E11]/80 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#D1D5DC] backdrop-blur-sm">
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#161714] via-transparent to-transparent" />
+                  <span className="absolute right-3 top-3 rounded-full border border-white/15 bg-[#111210]/80 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#D5D2CA] backdrop-blur-sm">
                     0{i + 1} · {v.tag}
                   </span>
                 </div>
                 <div className="p-5 pb-0">
-                  <h3 className="font-display text-xl font-semibold tracking-[-0.02em] text-white group-hover:text-[#E86D3F]">
+                  <h3 className="font-display text-xl font-semibold tracking-[-0.02em] text-white group-hover:text-[#D6B472]">
                     {v.title}
                   </h3>
-                  <p className="mt-1 text-xs font-medium text-[#E86D3F]/90">{v.subtitle}</p>
-                  <p className="mt-2.5 text-xs leading-relaxed text-[#9DA3AE]">{v.desc}</p>
+                  <p className="mt-1 text-xs font-medium text-[#D6B472]/90">{v.subtitle}</p>
+                  <p className="mt-2.5 text-xs leading-relaxed text-[#A3A096]">{v.desc}</p>
                 </div>
               </div>
-              <div className="mt-5 flex items-center gap-1.5 px-5 pb-5 text-xs font-semibold uppercase tracking-wider text-white group-hover:text-[#E86D3F]">
+              <div className="mt-5 flex items-center gap-1.5 px-5 pb-5 text-xs font-semibold uppercase tracking-wider text-white group-hover:text-[#D6B472]">
                 Explore Spares <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
               </div>
             </Link>
@@ -251,7 +255,7 @@ export function HomePage() {
       </section>
 
       {/* 4. Component Categories */}
-      <section className="border-y border-white/[0.06] bg-[#0E1015]">
+      <section className="border-y border-white/[0.06] bg-[#141512]">
         <div className="mx-auto max-w-[1360px] px-4 py-20 sm:px-6 lg:px-10">
           <SectionHeading
             eyebrow="Spare Part Systems"
@@ -268,13 +272,13 @@ export function HomePage() {
                   to={`/catalog?category=${cat.slug}`}
                   className="card-surface card-surface-hover group flex flex-col items-start rounded-xl p-4"
                 >
-                  <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-[#D1D5DC] transition-colors group-hover:border-[#D95A2B]/40 group-hover:bg-[#D95A2B]/15 group-hover:text-[#D95A2B]">
+                  <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-[#D5D2CA] transition-colors group-hover:border-[#C6A15B]/40 group-hover:bg-[#C6A15B]/15 group-hover:text-[#C6A15B]">
                     <Icon className="h-4 w-4" />
                   </div>
-                  <h3 className="text-sm font-semibold text-white group-hover:text-[#D95A2B]">
+                  <h3 className="text-sm font-semibold text-white group-hover:text-[#C6A15B]">
                     {cat.name}
                   </h3>
-                  <span className="mt-1 font-mono text-[10px] text-[#6E7685]">
+                  <span className="mt-1 font-mono text-[10px] text-[#76746C]">
                     {cat.productCount || 0} item{cat.productCount === 1 ? '' : 's'}
                   </span>
                 </Link>
@@ -324,7 +328,7 @@ export function HomePage() {
 
       {/* 6. Best-Selling Products */}
       {bestSellers.length > 0 && (
-        <section className="border-t border-white/[0.06] bg-[#0E1015]">
+        <section className="border-t border-white/[0.06] bg-[#141512]">
           <div className="mx-auto max-w-[1360px] px-4 py-20 sm:px-6 lg:px-10">
             <SectionHeading
               eyebrow="High Demand"
@@ -345,14 +349,15 @@ export function HomePage() {
         <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10">
           <div className="grid items-center gap-12 lg:grid-cols-2">
             <div>
-              <span className="mb-2 inline-block text-[12px] font-semibold text-[#D95A2B]">
-                B2B Supply Program
+              <span className="mb-2 inline-block text-[12px] font-semibold text-[#D6B472]">
+                For Workshops &amp; Trade Buyers
               </span>
-              <h2 className="font-display text-3xl font-bold leading-[1.12] tracking-[-0.03em] text-white sm:text-4xl">
-                Built for workshops, retailers, and fleet operators
+              <h2 className="font-display text-3xl font-bold leading-[1.12] tracking-[-0.03em] text-[#F4F2ED] sm:text-4xl">
+                Run a workshop, parts shop, or fleet?
               </h2>
-              <p className="mt-4 text-sm leading-relaxed text-[#9DA3AE] sm:text-base">
-                {settings.wholesaleNote}
+              <p className="mt-4 text-sm leading-relaxed text-[#A3A096] sm:text-base">
+                We work closely with local mechanics, transport owners, and spare-parts counters every day.
+                {settings.wholesaleNote ? ` ${settings.wholesaleNote}` : ' Tell us what vehicles you service and we will help set up dependable, fairly priced supply.'}
               </p>
 
               <div className="mt-8 grid gap-4 sm:grid-cols-3">
@@ -362,12 +367,12 @@ export function HomePage() {
                   { tier: 'Tier 03', range: '21+ Units', label: 'Bulk Quotation', note: 'Custom negotiated RFQ' },
                 ].map((t) => (
                   <div key={t.tier} className="glass-panel rounded-xl p-4">
-                    <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#D95A2B]">
+                    <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#C6A15B]">
                       {t.tier}
                     </div>
                     <div className="mt-1 font-display text-2xl font-bold text-white">{t.range}</div>
-                    <div className="text-xs font-semibold text-[#D1D5DC]">{t.label}</div>
-                    <div className="mt-1 text-[11px] text-[#6E7685]">{t.note}</div>
+                    <div className="text-xs font-semibold text-[#D5D2CA]">{t.label}</div>
+                    <div className="mt-1 text-[11px] text-[#76746C]">{t.note}</div>
                   </div>
                 ))}
               </div>
@@ -386,13 +391,13 @@ export function HomePage() {
             <div className="grid gap-4 sm:grid-cols-2">
               {benefits.map((b) => (
                 <div key={b.title} className="card-surface rounded-2xl p-5">
-                  <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#D95A2B]/15 text-[#D95A2B]">
+                  <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#C6A15B]/15 text-[#C6A15B]">
                     <b.icon className="h-5 w-5" />
                   </div>
                   <h3 className="font-display text-xl font-bold uppercase tracking-wide text-white">
                     {b.title}
                   </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#9DA3AE]">{b.desc}</p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#A3A096]">{b.desc}</p>
                 </div>
               ))}
             </div>
@@ -411,16 +416,16 @@ export function HomePage() {
           <div className="grid gap-5 md:grid-cols-3">
             {testimonials.map((t) => (
               <div key={t._id} className="card-surface rounded-2xl p-6">
-                <div className="mb-3 flex gap-1 text-[#D95A2B]">
+                <div className="mb-3 flex gap-1 text-[#C6A15B]">
                   {Array.from({ length: t.rating }).map((_, idx) => (
                     <Star key={idx} className="h-4 w-4 fill-current" />
                   ))}
                 </div>
-                <p className="text-sm leading-relaxed text-[#D1D5DC]">“{t.quote}”</p>
+                <p className="text-sm leading-relaxed text-[#D5D2CA]">“{t.quote}”</p>
                 <div className="mt-5 border-t border-white/10 pt-3">
                   <div className="text-sm font-semibold text-white">{t.authorName}</div>
                   {t.roleOrCompany && (
-                    <div className="text-xs text-[#6E7685]">{t.roleOrCompany}</div>
+                    <div className="text-xs text-[#76746C]">{t.roleOrCompany}</div>
                   )}
                 </div>
               </div>
@@ -432,7 +437,7 @@ export function HomePage() {
       {/* 9. Brands & Vehicle Compatibility Strip */}
       <section className="mx-auto max-w-[1360px] px-4 py-16 sm:px-6 lg:px-10">
         <div className="text-center">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#6E7685]">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#76746C]">
             Supported Commercial Vehicle Lines
           </span>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-6 sm:gap-12">
@@ -444,7 +449,7 @@ export function HomePage() {
               .map((brand) => (
                 <span
                   key={brand}
-                  className="font-display text-xl font-semibold tracking-tight text-[#6E7685] transition-colors hover:text-white sm:text-2xl"
+                  className="font-display text-xl font-semibold tracking-tight text-[#76746C] transition-colors hover:text-white sm:text-2xl"
                 >
                   {brand}
                 </span>
@@ -453,43 +458,112 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 10. WhatsApp & Direct Contact CTA */}
+      {/* 10. Direct Proprietor Desk & Shop Contact CTA */}
       <section className="mx-auto max-w-[1360px] px-4 pb-20 sm:px-6 lg:px-10">
-        <div className="relative overflow-hidden rounded-3xl border border-[#D95A2B]/30 bg-gradient-to-br from-[#131C2B] via-[#111319] to-[#0E1015] p-8 sm:p-12">
-          <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
-            <div className="max-w-2xl">
-              <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#D95A2B]">
-                Need Part Fitment Help?
+        <div className="relative overflow-hidden rounded-3xl border border-[#C6A15B]/30 bg-gradient-to-br from-[#1C1D18] via-[#161714] to-[#111210] p-7 sm:p-10 lg:p-12">
+          <div className="grid items-center gap-8 lg:grid-cols-12">
+            {/* Warm Human Message */}
+            <div className="lg:col-span-7">
+              <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#D6B472]">
+                Need Help Finding a Part?
               </span>
-              <h2 className="mt-2 font-display text-3xl font-bold leading-[1.12] tracking-[-0.03em] text-white sm:text-4xl">
-                Send your part number or vehicle model
+              <h2 className="mt-2 font-display text-3xl font-bold leading-[1.14] tracking-[-0.03em] text-[#F4F2ED] sm:text-4xl">
+                Just call or message us — we will check the shelf for you.
               </h2>
-              <p className="mt-3 text-sm text-[#D1D5DC]">
-                Share your Bolero, Eicher, or heavy lorry OEM code for current pricing, stock verification, and wholesale dispatch options.
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#D5D2CA]">
+                Not sure about the exact part number? Share a quick photo of your old part, vehicle model, or OEM code for Mahindra Bolero, Eicher, or heavy lorries. We will confirm fitment, price, and stock personally.
               </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                {waUrl && (
+                  <a
+                    href={waUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-emerald-500"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    Message on WhatsApp
+                  </a>
+                )}
+                <Link to="/contact" className="btn-primary px-5 py-2.5">
+                  Send Enquiry
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
             </div>
-            <div className="flex flex-wrap gap-3">
-              {waUrl && (
-                <a
-                  href={waUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-500"
-                >
-                  <MessageCircle className="h-4 w-4" />
-                  WhatsApp Enquiry
-                </a>
-              )}
-              {settings.phone && (
-                <a href={`tel:${settings.phone}`} className="btn-secondary px-6 py-3">
-                  <PhoneCall className="h-4 w-4 text-[#D95A2B]" />
-                  {settings.phone}
-                </a>
-              )}
-              <Link to="/contact" className="btn-primary px-6 py-3">
-                Contact &amp; Enquiry Form
-                <ArrowRight className="h-4 w-4" />
-              </Link>
+
+            {/* Direct Proprietor Card */}
+            <div className="lg:col-span-5">
+              <div className="rounded-2xl border border-[#C6A15B]/25 bg-[#111210]/80 p-5 sm:p-6">
+                <div className="flex items-center gap-3 border-b border-white/[0.08] pb-4">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#C6A15B]/40 bg-[#C6A15B]/15 text-[#D6B472]">
+                    <UserCheck className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#A3A096]">
+                      Direct Shop Desk
+                    </div>
+                    <div className="font-display text-lg font-bold text-[#F4F2ED]">
+                      {settings.ownerName || 'B. Manoj'}
+                    </div>
+                    <div className="text-xs text-[#D6B472]">
+                      Proprietor · {settings.businessName || 'Royal Manoj Agencies'}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-4 space-y-2.5 text-sm">
+                  {settings.phone && (
+                    <a
+                      href={`tel:${settings.phone.replace(/\s+/g, '')}`}
+                      className="flex items-center justify-between rounded-lg border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5 text-[#F4F2ED] transition-colors hover:border-[#C6A15B]/40 hover:bg-[#C6A15B]/[0.07]"
+                    >
+                      <span className="inline-flex items-center gap-2.5">
+                        <PhoneCall className="h-4 w-4 text-[#D6B472]" />
+                        <span className="font-medium tabular-nums">{settings.phone}</span>
+                      </span>
+                      <span className="text-[11px] text-[#A3A096]">Call</span>
+                    </a>
+                  )}
+                  {settings.email && (
+                    <a
+                      href={`mailto:${settings.email}`}
+                      className="flex items-center justify-between gap-2 rounded-lg border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5 text-[#F4F2ED] transition-colors hover:border-[#C6A15B]/40 hover:bg-[#C6A15B]/[0.07]"
+                    >
+                      <span className="inline-flex min-w-0 items-center gap-2.5">
+                        <Mail className="h-4 w-4 shrink-0 text-[#D6B472]" />
+                        <span className="truncate text-[13px]">{settings.email}</span>
+                      </span>
+                      <span className="shrink-0 text-[11px] text-[#A3A096]">Email</span>
+                    </a>
+                  )}
+                  {mapsUrl ? (
+                    <a
+                      href={mapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-between rounded-lg border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5 text-[#F4F2ED] transition-colors hover:border-[#C6A15B]/40 hover:bg-[#C6A15B]/[0.07]"
+                    >
+                      <span className="inline-flex items-center gap-2.5">
+                        <MapPin className="h-4 w-4 text-[#D6B472]" />
+                        <span className="text-[13px]">Visit Shop Location</span>
+                      </span>
+                      <ExternalLink className="h-3.5 w-3.5 text-[#A3A096]" />
+                    </a>
+                  ) : (
+                    <Link
+                      to="/contact#location"
+                      className="flex items-center justify-between rounded-lg border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5 text-[#F4F2ED] transition-colors hover:border-[#C6A15B]/40 hover:bg-[#C6A15B]/[0.07]"
+                    >
+                      <span className="inline-flex items-center gap-2.5">
+                        <MapPin className="h-4 w-4 text-[#D6B472]" />
+                        <span className="text-[13px]">View Shop Location</span>
+                      </span>
+                      <ArrowRight className="h-3.5 w-3.5 text-[#A3A096]" />
+                    </Link>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
         </div>

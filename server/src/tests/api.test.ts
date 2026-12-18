@@ -51,7 +51,7 @@ describe('Commercial Automotive Spare Parts API', () => {
     expect(res.body.settings.businessName).toBe('Royal Manoj Agencies');
     expect(res.body.settings.ownerName).toBe('B. Manoj');
     expect(res.body.settings.phone).toBe('+91 9392887883');
-    expect(res.body.settings.email).toBe('royalmanoj@gmail.com');
+    expect(res.body.settings.email).toBe('manojagencies.9392@gmail.com');
   });
 
   it('authenticates admin and protects admin routes from unauthenticated access', async () => {

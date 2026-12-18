@@ -50,16 +50,16 @@ export function OrderTrackingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0D0E11] pb-20 pt-28">
+    <div className="min-h-screen bg-[#111210] pb-20 pt-28">
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
         <div className="text-center">
-          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#D95A2B]">
+          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C6A15B]">
             Live Status Lookup
           </span>
           <h1 className="mt-2 font-display text-5xl font-extrabold uppercase text-white">
             Track Order or Quotation
           </h1>
-          <p className="mt-2 text-sm text-[#9DA3AE]">
+          <p className="mt-2 text-sm text-[#A3A096]">
             Enter your reference number (`ORD-...` or `QTN-...`) together with the email or phone used on your request.
           </p>
         </div>
@@ -91,7 +91,7 @@ export function OrderTrackingPage() {
           <div className="card-surface mt-8 space-y-5 rounded-2xl p-6">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
               <div className="flex items-center gap-2.5">
-                <Package className="h-5 w-5 text-[#D95A2B]" />
+                <Package className="h-5 w-5 text-[#C6A15B]" />
                 <span className="font-mono text-xl font-bold text-white">{order.referenceNumber}</span>
               </div>
               <div className="flex items-center gap-2">
@@ -105,7 +105,7 @@ export function OrderTrackingPage() {
                 <div key={idx} className="flex items-center justify-between border-b border-white/[0.06] py-2">
                   <div>
                     <div className="font-semibold text-white">{item.name}</div>
-                    <div className="font-mono text-xs text-[#6E7685]">
+                    <div className="font-mono text-xs text-[#76746C]">
                       {item.partNumber} × {item.qty}
                     </div>
                   </div>
@@ -117,15 +117,15 @@ export function OrderTrackingPage() {
             </div>
 
             <div>
-              <h3 className="mb-3 text-xs font-bold uppercase tracking-widest text-[#9DA3AE]">
+              <h3 className="mb-3 text-xs font-bold uppercase tracking-widest text-[#A3A096]">
                 Status History
               </h3>
               <div className="space-y-2">
                 {order.statusHistory.map((h, i) => (
-                  <div key={i} className="flex items-center justify-between rounded-lg bg-[#0E1015] px-3 py-2 text-xs">
+                  <div key={i} className="flex items-center justify-between rounded-lg bg-[#141512] px-3 py-2 text-xs">
                     <span className="font-semibold uppercase text-white">{h.status}</span>
-                    <span className="text-[#6E7685]">{h.note}</span>
-                    <span className="font-mono text-[#9DA3AE]">{new Date(h.at).toLocaleDateString()}</span>
+                    <span className="text-[#76746C]">{h.note}</span>
+                    <span className="font-mono text-[#A3A096]">{new Date(h.at).toLocaleDateString()}</span>
                   </div>
                 ))}
               </div>
@@ -137,7 +137,7 @@ export function OrderTrackingPage() {
           <div className="card-surface mt-8 space-y-5 rounded-2xl p-6">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
               <div className="flex items-center gap-2.5">
-                <FileText className="h-5 w-5 text-[#D95A2B]" />
+                <FileText className="h-5 w-5 text-[#C6A15B]" />
                 <span className="font-mono text-xl font-bold text-white">{quotation.referenceNumber}</span>
               </div>
               <StatusBadge status={quotation.status} />
@@ -148,7 +148,7 @@ export function OrderTrackingPage() {
                 <div key={idx} className="flex items-center justify-between border-b border-white/[0.06] py-2">
                   <div>
                     <div className="font-semibold text-white">{item.name}</div>
-                    <div className="font-mono text-xs text-[#6E7685]">Qty: {item.requestedQty}</div>
+                    <div className="font-mono text-xs text-[#76746C]">Qty: {item.requestedQty}</div>
                   </div>
                   <div className="font-mono text-sm text-white">
                     {item.quotedUnitPrice != null
@@ -160,7 +160,7 @@ export function OrderTrackingPage() {
             </div>
 
             {quotation.adminNotes && (
-              <div className="rounded-xl border border-[#D95A2B]/25 bg-[#D95A2B]/5 p-3 text-xs text-[#F4F5F7]">
+              <div className="rounded-xl border border-[#C6A15B]/25 bg-[#C6A15B]/5 p-3 text-xs text-[#F4F5F7]">
                 <strong>Team Response:</strong> {quotation.adminNotes}
               </div>
             )}

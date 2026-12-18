@@ -82,17 +82,17 @@ export function AuthPage() {
           <h1 className="font-display text-3xl font-bold tracking-[-0.03em] text-white">
             {mode === 'login' ? 'Sign in to your account' : 'Create an account'}
           </h1>
-          <p className="mt-1 text-xs text-[#9DA3AE]">
+          <p className="mt-1 text-xs text-[#A3A096]">
             Access wholesale pricing, bulk quotations, order history, or admin tools.
           </p>
         </div>
 
-        <div className="mb-6 grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-[#0E1015] p-1">
+        <div className="mb-6 grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-[#141512] p-1">
           <button
             type="button"
             onClick={() => setMode('login')}
             className={`rounded-lg py-2 text-xs font-semibold uppercase tracking-wider ${
-              mode === 'login' ? 'bg-[#D95A2B] text-white' : 'text-[#9DA3AE]'
+              mode === 'login' ? 'bg-[#C6A15B] font-semibold text-[#111210]' : 'text-[#A3A096]'
             }`}
           >
             Sign In
@@ -101,7 +101,7 @@ export function AuthPage() {
             type="button"
             onClick={() => setMode('register')}
             className={`rounded-lg py-2 text-xs font-semibold uppercase tracking-wider ${
-              mode === 'register' ? 'bg-[#D95A2B] text-white' : 'text-[#9DA3AE]'
+              mode === 'register' ? 'bg-[#C6A15B] font-semibold text-[#111210]' : 'text-[#A3A096]'
             }`}
           >
             Register
@@ -117,8 +117,8 @@ export function AuthPage() {
                   onClick={() => setAccountType('customer')}
                   className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-semibold ${
                     accountType === 'customer'
-                      ? 'border-[#D95A2B] bg-[#D95A2B]/15 text-white'
-                      : 'border-white/10 bg-white/[0.03] text-[#9DA3AE]'
+                      ? 'border-[#C6A15B] bg-[#C6A15B]/15 text-white'
+                      : 'border-white/10 bg-white/[0.03] text-[#A3A096]'
                   }`}
                 >
                   <UserIcon className="h-4 w-4" />
@@ -129,8 +129,8 @@ export function AuthPage() {
                   onClick={() => setAccountType('wholesale')}
                   className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-semibold ${
                     accountType === 'wholesale'
-                      ? 'border-[#D95A2B] bg-[#D95A2B]/15 text-white'
-                      : 'border-white/10 bg-white/[0.03] text-[#9DA3AE]'
+                      ? 'border-[#C6A15B] bg-[#C6A15B]/15 text-white'
+                      : 'border-white/10 bg-white/[0.03] text-[#A3A096]'
                   }`}
                 >
                   <Building2 className="h-4 w-4" />
@@ -185,8 +185,8 @@ export function AuthPage() {
           </div>
 
           {mode === 'register' && accountType === 'wholesale' && (
-            <div className="space-y-3 rounded-xl border border-white/10 bg-[#0E1015] p-4">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-[#D95A2B]">
+            <div className="space-y-3 rounded-xl border border-white/10 bg-[#141512] p-4">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#C6A15B]">
                 Business Details (for Wholesale Approval)
               </div>
               <input

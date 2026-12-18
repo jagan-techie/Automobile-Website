@@ -152,7 +152,7 @@ export function ComponentExplorerPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0D0E11] pb-20 pt-24">
+    <div className="min-h-screen bg-[#111210] pb-20 pt-24">
       <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10">
         <SectionHeading
           eyebrow="Technical Assembly Explorer"
@@ -169,8 +169,8 @@ export function ComponentExplorerPage() {
               onClick={() => selectAssembly(asm)}
               className={`shrink-0 rounded-lg border px-4 py-2.5 text-[13px] font-medium transition-colors ${
                 asm.id === activeId
-                  ? 'border-[#D95A2B] bg-[#D95A2B]/15 text-white'
-                  : 'border-white/10 bg-[#14161B] text-[#9DA3AE] hover:border-white/25 hover:text-white'
+                  ? 'border-[#C6A15B] bg-[#C6A15B]/15 text-white'
+                  : 'border-white/10 bg-[#181916] text-[#A3A096] hover:border-white/25 hover:text-white'
               }`}
             >
               {asm.name}
@@ -188,7 +188,7 @@ export function ComponentExplorerPage() {
                 alt={current.name}
                 className="h-full w-full object-cover"
               />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0D0E11]/70 via-transparent to-transparent" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111210]/70 via-transparent to-transparent" />
 
               {/* Interactive Callout Pins */}
               {current.pins.map((pin, idx) => {
@@ -203,8 +203,8 @@ export function ComponentExplorerPage() {
                     aria-label={pin.label}
                     className={`absolute flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border font-mono text-[11px] font-bold transition-transform ${
                       isActive
-                        ? 'z-20 scale-125 border-white bg-[#D95A2B] text-white shadow-lg'
-                        : 'z-10 border-[#D95A2B] bg-[#0D0E11]/85 text-[#F4F5F7] hover:scale-110'
+                        ? 'z-20 scale-125 border-white bg-[#C6A15B] font-semibold text-[#111210] shadow-lg'
+                        : 'z-10 border-[#C6A15B] bg-[#111210]/85 text-[#F4F5F7] hover:scale-110'
                     }`}
                   >
                     {idx + 1}
@@ -212,31 +212,31 @@ export function ComponentExplorerPage() {
                 );
               })}
 
-              <div className="absolute bottom-3 left-4 flex items-center gap-2 rounded-md border border-white/10 bg-[#0D0E11]/85 px-3 py-1.5 text-[11px] text-[#D1D5DC]">
-                <Layers className="h-3.5 w-3.5 text-[#E86D3F]" />
+              <div className="absolute bottom-3 left-4 flex items-center gap-2 rounded-md border border-white/10 bg-[#111210]/85 px-3 py-1.5 text-[11px] text-[#D5D2CA]">
+                <Layers className="h-3.5 w-3.5 text-[#D6B472]" />
                 {current.pins.length} interactive callouts · Studio reference photograph
               </div>
             </div>
           </div>
 
           {/* Right Inspection Panel */}
-          <div className="flex flex-col justify-between gap-5 rounded-xl border border-white/10 bg-[#14161B] p-6">
+          <div className="flex flex-col justify-between gap-5 rounded-xl border border-white/10 bg-[#181916] p-6">
             <div className="space-y-5">
               <div>
-                <span className="font-mono text-[11px] font-semibold text-[#E86D3F]">
+                <span className="font-mono text-[11px] font-semibold text-[#D6B472]">
                   {matchedProduct?.partNumber || current.partNumberHint}
                 </span>
                 <h2 className="mt-1 font-display text-2xl font-bold text-white">
                   {matchedProduct?.name || current.name}
                 </h2>
-                <p className="mt-2 text-[13px] leading-relaxed text-[#9DA3AE]">
+                <p className="mt-2 text-[13px] leading-relaxed text-[#A3A096]">
                   {current.description}
                 </p>
               </div>
 
               {/* Active Pin Detail */}
-              <div className="rounded-lg border border-[#D95A2B]/35 bg-[#D95A2B]/[0.07] p-4">
-                <div className="flex items-center gap-2 text-[11px] font-semibold text-[#E86D3F]">
+              <div className="rounded-lg border border-[#C6A15B]/35 bg-[#C6A15B]/[0.07] p-4">
+                <div className="flex items-center gap-2 text-[11px] font-semibold text-[#D6B472]">
                   <Wrench className="h-3.5 w-3.5" />
                   Selected Callout
                 </div>
@@ -253,11 +253,11 @@ export function ComponentExplorerPage() {
                     onClick={() => setSelectedPin(pin)}
                     className={`flex w-full items-center gap-3 rounded-lg border px-3 py-2 text-left text-xs transition-colors ${
                       selectedPin.id === pin.id
-                        ? 'border-[#D95A2B]/50 bg-white/[0.05] text-white'
-                        : 'border-white/[0.06] text-[#9DA3AE] hover:bg-white/[0.03] hover:text-white'
+                        ? 'border-[#C6A15B]/50 bg-white/[0.05] text-white'
+                        : 'border-white/[0.06] text-[#A3A096] hover:bg-white/[0.03] hover:text-white'
                     }`}
                   >
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#D95A2B]/20 font-mono text-[10px] font-bold text-[#E86D3F]">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#C6A15B]/20 font-mono text-[10px] font-bold text-[#D6B472]">
                       {idx + 1}
                     </span>
                     <span className="font-medium">{pin.label}</span>
@@ -270,7 +270,7 @@ export function ComponentExplorerPage() {
             <div className="border-t border-white/10 pt-5">
               <div className="mb-4 flex items-center justify-between">
                 <div>
-                  <div className="text-[11px] text-[#6E7685]">Configured Price</div>
+                  <div className="text-[11px] text-[#76746C]">Configured Price</div>
                   <div className="font-mono text-lg font-bold text-white tabular-nums">
                     {price ? price.text : 'Price on Request'}
                   </div>

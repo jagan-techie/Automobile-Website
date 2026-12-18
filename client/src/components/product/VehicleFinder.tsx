@@ -74,22 +74,22 @@ export function VehicleFinder() {
     <div className="glass-panel rounded-xl p-5 sm:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-[#D95A2B]">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-[#C6A15B]">
             <Truck className="h-4 w-4" />
           </div>
           <div>
             <h3 className="font-display text-lg font-bold tracking-[-0.02em] text-white">
               Parts Finder &amp; Vehicle Compatibility
             </h3>
-            <p className="text-xs text-[#9DA3AE]">
+            <p className="text-xs text-[#A3A096]">
               Select your vehicle to save it as <strong className="text-white">My Vehicle</strong>, or search directly by OEM / part number / SKU.
             </p>
           </div>
         </div>
 
         {myVehicle && (
-          <div className="inline-flex items-center gap-2 rounded-lg border border-[#D95A2B]/35 bg-[#D95A2B]/10 px-3 py-1.5 text-xs text-white">
-            <BookmarkCheck className="h-3.5 w-3.5 text-[#E86D3F]" />
+          <div className="inline-flex items-center gap-2 rounded-lg border border-[#C6A15B]/35 bg-[#C6A15B]/10 px-3 py-1.5 text-xs text-white">
+            <BookmarkCheck className="h-3.5 w-3.5 text-[#D6B472]" />
             <span>
               My Vehicle: <strong>{myVehicle.name}</strong>
               {myVehicle.variant ? ` · ${myVehicle.variant}` : ''}
@@ -97,7 +97,7 @@ export function VehicleFinder() {
             <button
               type="button"
               onClick={clearMyVehicle}
-              className="rounded p-0.5 text-[#9DA3AE] hover:text-white"
+              className="rounded p-0.5 text-[#A3A096] hover:text-white"
               aria-label="Clear saved vehicle"
             >
               <X className="h-3.5 w-3.5" />
@@ -192,7 +192,7 @@ export function VehicleFinder() {
 
         <div className="flex flex-col gap-2.5 sm:flex-row">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E7685]" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#76746C]" />
             <input
               type="text"
               value={partQuery}

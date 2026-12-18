@@ -89,8 +89,8 @@ export function getStockMeta(status: StockStatus, stockQty?: number) {
     default:
       return {
         label: 'Check Availability',
-        className: 'border-white/15 bg-white/[0.05] text-[#D1D5DC]',
-        dot: 'bg-[#9DA3AE]',
+        className: 'border-white/15 bg-white/[0.05] text-[#D5D2CA]',
+        dot: 'bg-[#A3A096]',
       };
   }
 }

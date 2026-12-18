@@ -60,7 +60,7 @@ async function startDevPreview() {
     tagline: 'Mahindra Bolero, Eicher & Heavy Commercial Vehicle Spare Parts',
     phone: '+91 9392887883',
     whatsappNumber: '919392887883',
-    email: 'royalmanoj@gmail.com',
+    email: 'manojagencies.9392@gmail.com',
     locationLabel: 'Royal Manoj Agencies',
     latitude: 14.6875583,
     longitude: 77.5839824,

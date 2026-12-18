@@ -45,7 +45,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                   ? 'border-emerald-500/35 bg-[#0D1915]/95 text-emerald-100'
                   : t.type === 'error'
                     ? 'border-red-500/35 bg-[#1C1010]/95 text-red-100'
-                    : 'border-white/15 bg-[#181B21]/95 text-[#F4F5F7]'
+                    : 'border-white/15 bg-[#1C1E1A]/95 text-[#F4F5F7]'
               }`}
             >
               {t.type === 'success' ? (
@@ -53,7 +53,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               ) : t.type === 'error' ? (
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
               ) : (
-                <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#D95A2B]" />
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#C6A15B]" />
               )}
               <span className="flex-1 leading-snug">{t.message}</span>
               <button

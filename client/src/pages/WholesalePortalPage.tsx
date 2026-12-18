@@ -82,11 +82,11 @@ export function WholesalePortalPage() {
     return (
       <div className="carbon-backdrop mx-auto max-w-3xl px-4 pb-20 pt-32 text-center">
         <div className="glass-panel rounded-3xl p-10">
-          <Building2 className="mx-auto mb-4 h-14 w-14 text-[#D95A2B]" />
+          <Building2 className="mx-auto mb-4 h-14 w-14 text-[#C6A15B]" />
           <h1 className="font-display text-5xl font-extrabold uppercase text-white">
             Wholesale Buyer Portal
           </h1>
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#9DA3AE]">
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#A3A096]">
             Register your workshop, spare-parts retail shop, or commercial fleet to unlock approved wholesale pricing tiers, submit bulk RFQs, and track orders and quotations.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
@@ -235,18 +235,18 @@ export function WholesalePortalPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0D0E11] pb-20 pt-24">
+    <div className="min-h-screen bg-[#111210] pb-20 pt-24">
       <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10">
         {/* Header */}
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-6">
           <div>
-            <span className="text-[12px] font-semibold text-[#D95A2B]">
+            <span className="text-[12px] font-semibold text-[#C6A15B]">
               Wholesale &amp; Customer Portal
             </span>
             <h1 className="mt-1 font-display text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl">
               Welcome, {user.name}
             </h1>
-            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#9DA3AE]">
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#A3A096]">
               <span>{user.email}</span>
               <span>•</span>
               <StatusBadge status={isApprovedWholesale ? 'approved' : user.wholesaleStatus} />
@@ -269,8 +269,8 @@ export function WholesalePortalPage() {
                 onClick={() => setTab(t.id as typeof tab)}
                 className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors ${
                   tab === t.id
-                    ? 'border-[#D95A2B] bg-[#D95A2B]/15 text-white'
-                    : 'border-white/10 bg-white/[0.03] text-[#9DA3AE] hover:text-white'
+                    ? 'border-[#C6A15B] bg-[#C6A15B]/15 text-white'
+                    : 'border-white/10 bg-white/[0.03] text-[#A3A096] hover:text-white'
                 }`}
               >
                 <t.icon className="h-3.5 w-3.5" />
@@ -291,7 +291,7 @@ export function WholesalePortalPage() {
                   ) : user.wholesaleStatus === 'pending' ? (
                     <Clock className="h-8 w-8 text-amber-400" />
                   ) : (
-                    <Building2 className="h-8 w-8 text-[#D95A2B]" />
+                    <Building2 className="h-8 w-8 text-[#C6A15B]" />
                   )}
                   <div>
                     <h2 className="font-display text-2xl font-bold uppercase text-white">
@@ -301,7 +301,7 @@ export function WholesalePortalPage() {
                           ? 'Approval Pending'
                           : 'Retail Account'}
                     </h2>
-                    <p className="text-xs text-[#9DA3AE]">
+                    <p className="text-xs text-[#A3A096]">
                       {isApprovedWholesale
                         ? 'Wholesale tier rates are automatically displayed across the catalog where configured.'
                         : user.wholesaleStatus === 'pending'
@@ -320,15 +320,15 @@ export function WholesalePortalPage() {
               <div className="grid grid-cols-3 gap-3">
                 <div className="card-surface rounded-xl p-4 text-center">
                   <div className="font-display text-3xl font-bold text-white">{quotations.length}</div>
-                  <div className="text-[11px] uppercase tracking-wider text-[#6E7685]">Quotations</div>
+                  <div className="text-[11px] uppercase tracking-wider text-[#76746C]">Quotations</div>
                 </div>
                 <div className="card-surface rounded-xl p-4 text-center">
                   <div className="font-display text-3xl font-bold text-white">{orders.length}</div>
-                  <div className="text-[11px] uppercase tracking-wider text-[#6E7685]">Orders</div>
+                  <div className="text-[11px] uppercase tracking-wider text-[#76746C]">Orders</div>
                 </div>
                 <div className="card-surface rounded-xl p-4 text-center">
                   <div className="font-display text-3xl font-bold text-white">{enquiries.length}</div>
-                  <div className="text-[11px] uppercase tracking-wider text-[#6E7685]">Enquiries</div>
+                  <div className="text-[11px] uppercase tracking-wider text-[#76746C]">Enquiries</div>
                 </div>
               </div>
             </div>
@@ -408,13 +408,13 @@ export function WholesalePortalPage() {
               <h2 className="font-display text-3xl font-bold text-white">
                 Request Bulk Quotation
               </h2>
-              <p className="text-xs text-[#9DA3AE]">
+              <p className="text-xs text-[#A3A096]">
                 Select catalog parts, paste part numbers directly, or upload a CSV file (`PartNumber,Qty`).
               </p>
             </div>
 
             {/* Quick Order by Part Number + CSV Bulk Upload */}
-            <div className="rounded-xl border border-white/10 bg-[#0E1015] p-4">
+            <div className="rounded-xl border border-white/10 bg-[#141512] p-4">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-white">
                   Quick Order by Part Number / CSV Import
@@ -508,7 +508,7 @@ export function WholesalePortalPage() {
                     type="button"
                     disabled={rfqLines.length === 1}
                     onClick={() => setRfqLines(rfqLines.filter((_, i) => i !== idx))}
-                    className="rounded-lg border border-white/10 p-2.5 text-[#6E7685] hover:text-red-400 disabled:opacity-30"
+                    className="rounded-lg border border-white/10 p-2.5 text-[#76746C] hover:text-red-400 disabled:opacity-30"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -561,7 +561,7 @@ export function WholesalePortalPage() {
                       <span className="font-mono text-base font-bold text-white">
                         {q.referenceNumber}
                       </span>
-                      <span className="ml-3 text-xs text-[#6E7685]">
+                      <span className="ml-3 text-xs text-[#76746C]">
                         {new Date(q.createdAt).toLocaleDateString()}
                       </span>
                     </div>
@@ -569,7 +569,7 @@ export function WholesalePortalPage() {
                   </div>
                   <div className="mt-3 space-y-1.5 text-xs">
                     {q.items.map((i, idx) => (
-                      <div key={idx} className="flex justify-between text-[#D1D5DC]">
+                      <div key={idx} className="flex justify-between text-[#D5D2CA]">
                         <span>
                           {i.name} × {i.requestedQty}
                         </span>
@@ -583,7 +583,7 @@ export function WholesalePortalPage() {
                   </div>
                   {q.totalQuotedAmount != null && (
                     <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3">
-                      <span className="text-xs font-semibold uppercase text-[#9DA3AE]">
+                      <span className="text-xs font-semibold uppercase text-[#A3A096]">
                         Total Quoted
                       </span>
                       <span className="font-mono text-lg font-bold text-white">
@@ -592,7 +592,7 @@ export function WholesalePortalPage() {
                     </div>
                   )}
                   {q.adminNotes && (
-                    <p className="mt-2 rounded-lg bg-[#0E1015] p-2.5 text-xs text-[#D1D5DC]">
+                    <p className="mt-2 rounded-lg bg-[#141512] p-2.5 text-xs text-[#D5D2CA]">
                       Admin Note: {q.adminNotes}
                     </p>
                   )}
@@ -636,7 +636,7 @@ export function WholesalePortalPage() {
                       <StatusBadge status={o.paymentStatus} />
                     </div>
                   </div>
-                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#9DA3AE]">
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#A3A096]">
                     <span>
                       {o.items.length} item(s) ·{' '}
                       {o.total != null ? formatMoney(o.total, o.currency) : 'Quote Required'} ·{' '}
@@ -671,7 +671,7 @@ export function WholesalePortalPage() {
                     <span className="font-mono font-bold text-white">{e.referenceNumber}</span>
                     <StatusBadge status={e.status} />
                   </div>
-                  <p className="mt-2 text-xs text-[#D1D5DC]">{e.message}</p>
+                  <p className="mt-2 text-xs text-[#D5D2CA]">{e.message}</p>
                   {e.adminResponse && (
                     <p className="mt-2 rounded-lg bg-emerald-500/10 p-2.5 text-xs text-emerald-200">
                       Response: {e.adminResponse}

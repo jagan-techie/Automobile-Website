@@ -45,7 +45,7 @@ const siteSettingsSchema = new Schema<ISiteSettings>(
     tagline: { type: String, default: 'Mahindra Bolero, Eicher & Heavy Commercial Vehicle Spare Parts' },
     phone: { type: String, default: '+91 9392887883' },
     whatsappNumber: { type: String, default: '919392887883' },
-    email: { type: String, default: 'royalmanoj@gmail.com' },
+    email: { type: String, default: 'manojagencies.9392@gmail.com' },
     address: { type: String, default: '' },
     city: { type: String, default: '' },
     state: { type: String, default: '' },

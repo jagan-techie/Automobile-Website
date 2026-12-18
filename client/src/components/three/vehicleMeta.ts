@@ -33,13 +33,13 @@ export const SHOWCASE_VEHICLES: ShowcaseVehicleMeta[] = [
     vehicleSlug: 'mahindra-bolero-pickup',
     image: '/images/vehicles/bolero-hero.jpg',
     description:
-      'Engineered for high-payload regional haulage and rough-road uptime. Inspect OEM-spec engine, wheel, brake, and suspension assemblies directly in 3D.',
+      'Trusted parts for Bolero Pickup & goods vehicles — engine, suspension, hubs, brakes, and body spares ready for workshops and fleet owners.',
     specs: [
       { label: 'Vehicle Class', value: 'LCV Pickup' },
       { label: 'Part Coverage', value: 'Engine · Chassis · Body' },
       { label: 'Buyers', value: 'Retail · Workshop · Fleet' },
     ],
-    accentColor: '#D95A2B',
+    accentColor: '#C6A15B',
     hotspots: [
       { key: 'engine', label: 'Engine Assembly', categorySlug: 'engine-parts', position: [1.55, 0.95, 0.35], xPct: 68, yPct: 48, shortHint: 'Powertrain & overhaul kits' },
       { key: 'front-wheel', label: 'Front Wheel Assembly', categorySlug: 'wheel-hub', position: [1.45, 0.48, 0.98], xPct: 55, yPct: 73, shortHint: 'Hub, bearings & rim hardware' },
@@ -58,13 +58,13 @@ export const SHOWCASE_VEHICLES: ShowcaseVehicleMeta[] = [
     vehicleSlug: 'eicher-commercial-truck',
     image: '/images/vehicles/eicher-hero.jpg',
     description:
-      'High-efficiency cab-over freight architecture built for relentless urban and highway delivery. Explore gearbox, filters, steering, and brake components.',
+      'Reliable drivetrain, air brake, clutch, filter, and cabin spares for Eicher delivery trucks — supplied at fair retail and trade rates.',
     specs: [
       { label: 'Vehicle Class', value: 'MDV Cargo Truck' },
       { label: 'Part Coverage', value: 'Driveline · Air Brakes · Filters' },
       { label: 'Buyers', value: 'Wholesale · Dealers · Fleets' },
     ],
-    accentColor: '#FF6B2B',
+    accentColor: '#C6A15B',
     hotspots: [
       { key: 'engine', label: 'Engine Assembly', categorySlug: 'engine-parts', position: [1.95, 1.05, 0.35], xPct: 70, yPct: 61, shortHint: 'Cab-over diesel engine spares' },
       { key: 'front-wheel', label: 'Front Wheel Assembly', categorySlug: 'wheel-hub', position: [1.9, 0.56, 1.05], xPct: 53, yPct: 74, shortHint: 'Heavy front hub & seals' },
@@ -83,13 +83,13 @@ export const SHOWCASE_VEHICLES: ShowcaseVehicleMeta[] = [
     vehicleSlug: 'heavy-duty-lorry',
     image: '/images/vehicles/lorry-hero.jpg',
     description:
-      'Extreme-load multi-axle lorry built for interstate freight and tipper operations. Hover or tap critical driveline, bogie suspension, and braking assemblies.',
+      'Heavy-duty multi-axle suspension, brake drum, transmission, and 24V electrical spares built to keep interstate lorries moving.',
     specs: [
       { label: 'Vehicle Class', value: 'HCV Multi-Axle' },
       { label: 'Part Coverage', value: 'Bogie · Brakes · Transmission' },
       { label: 'Buyers', value: 'Bulk Wholesale · Workshops' },
     ],
-    accentColor: '#FF4E14',
+    accentColor: '#A3813E',
     hotspots: [
       { key: 'engine', label: 'Heavy Engine Assembly', categorySlug: 'engine-parts', position: [2.45, 1.25, 0.3], xPct: 77, yPct: 56, shortHint: 'High-displacement engine kits' },
       { key: 'cooling', label: 'Intercooler & Radiator', categorySlug: 'cooling-systems', position: [3.1, 1.25, 0.0], xPct: 81, yPct: 63, shortHint: 'Heavy core cooling systems' },
