@@ -44,11 +44,11 @@ export function CartPage() {
           <h1 className="font-display text-4xl font-extrabold uppercase text-white">
             {createdRef.kind} Submitted
           </h1>
-          <p className="mt-2 text-sm text-[#9AA6B8]">Your tracking reference number is:</p>
-          <div className="mt-3 inline-block rounded-xl border border-[#3B82F6]/40 bg-[#3B82F6]/10 px-6 py-3 font-mono text-2xl font-bold text-[#60A5FA]">
+          <p className="mt-2 text-sm text-[#9DA3AE]">Your tracking reference number is:</p>
+          <div className="mt-3 inline-block rounded-xl border border-[#D95A2B]/40 bg-[#D95A2B]/10 px-6 py-3 font-mono text-2xl font-bold text-[#E86D3F]">
             {createdRef.ref}
           </div>
-          <p className="mt-4 text-xs text-[#9AA6B8]">
+          <p className="mt-4 text-xs text-[#9DA3AE]">
             Save this reference number to check status anytime on the Track Order page.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -144,10 +144,10 @@ export function CartPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B0E14] pb-20 pt-24">
+    <div className="min-h-screen bg-[#0D0E11] pb-20 pt-24">
       <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10">
         <div className="mb-8 border-b border-white/10 pb-5">
-          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#3B82F6]">
+          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#D95A2B]">
             Cart &amp; RFQ Checkout
           </span>
           <h1 className="mt-1 font-display text-4xl font-extrabold uppercase text-white sm:text-5xl">
@@ -177,15 +177,15 @@ export function CartPage() {
                     className="card-surface flex flex-col gap-4 rounded-2xl p-4 sm:flex-row sm:items-center"
                   >
                     <div className="min-w-0 flex-1">
-                      <span className="font-mono text-[11px] font-semibold text-[#3B82F6]">
+                      <span className="font-mono text-[11px] font-semibold text-[#D95A2B]">
                         {product.partNumber}
                       </span>
                       <Link to={`/products/${product.slug}`}>
-                        <h3 className="font-display text-xl font-bold uppercase text-white hover:text-[#3B82F6]">
+                        <h3 className="font-display text-xl font-bold uppercase text-white hover:text-[#D95A2B]">
                           {product.name}
                         </h3>
                       </Link>
-                      <p className="text-xs text-[#9AA6B8]">
+                      <p className="text-xs text-[#9DA3AE]">
                         {tier.label}:{' '}
                         <span className="font-mono text-white">
                           {tier.isQuote ? 'Price on Request' : formatMoney(tier.unitPrice, product.currency)}
@@ -193,7 +193,7 @@ export function CartPage() {
                       </p>
                     </div>
                     <div className="flex items-center gap-3">
-                      <div className="flex items-center rounded-lg border border-white/15 bg-[#101520]">
+                      <div className="flex items-center rounded-lg border border-white/15 bg-[#121419]">
                         <button
                           onClick={() => updateQty(product._id, qty - 1)}
                           className="px-2.5 py-1 text-white"
@@ -216,7 +216,7 @@ export function CartPage() {
                       </div>
                       <button
                         onClick={() => removeItem(product._id)}
-                        className="rounded-lg p-2 text-[#68758A] hover:bg-red-500/10 hover:text-red-400"
+                        className="rounded-lg p-2 text-[#6E7685] hover:bg-red-500/10 hover:text-red-400"
                         aria-label={`Remove ${product.name}`}
                       >
                         <Trash2 className="h-4 w-4" />
@@ -227,7 +227,7 @@ export function CartPage() {
               })}
 
               <div className="glass-panel flex items-center justify-between rounded-2xl p-5">
-                <span className="text-sm font-semibold text-[#D1D9E6]">Estimated Total</span>
+                <span className="text-sm font-semibold text-[#D1D5DC]">Estimated Total</span>
                 <span className="font-mono text-2xl font-bold text-white tabular-nums">
                   {hasQuote ? 'Custom Quote Required' : formatMoney(total, settings.defaultCurrency)}
                 </span>
@@ -236,12 +236,12 @@ export function CartPage() {
 
             {/* Checkout / Quote Form */}
             <form onSubmit={handleSubmit} className="glass-panel space-y-4 rounded-2xl p-6">
-              <div className="grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-[#0E131D] p-1">
+              <div className="grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-[#0E1015] p-1">
                 <button
                   type="button"
                   onClick={() => setMode('order')}
                   className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold uppercase tracking-wider ${
-                    mode === 'order' ? 'bg-[#3B82F6] text-white' : 'text-[#9AA6B8]'
+                    mode === 'order' ? 'bg-[#D95A2B] text-white' : 'text-[#9DA3AE]'
                   }`}
                 >
                   <ShoppingBag className="h-3.5 w-3.5" />
@@ -251,7 +251,7 @@ export function CartPage() {
                   type="button"
                   onClick={() => setMode('quotation')}
                   className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold uppercase tracking-wider ${
-                    mode === 'quotation' ? 'bg-[#3B82F6] text-white' : 'text-[#9AA6B8]'
+                    mode === 'quotation' ? 'bg-[#D95A2B] text-white' : 'text-[#9DA3AE]'
                   }`}
                 >
                   <FileText className="h-3.5 w-3.5" />

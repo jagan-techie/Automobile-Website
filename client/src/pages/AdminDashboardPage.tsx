@@ -176,16 +176,16 @@ export function AdminDashboardPage() {
   }, [loadAll]);
 
   if (authLoading) {
-    return <div className="pt-32 text-center text-sm text-[#9AA6B8]">Verifying admin session...</div>;
+    return <div className="pt-32 text-center text-sm text-[#9DA3AE]">Verifying admin session...</div>;
   }
 
   if (!user || !isAdmin) {
     return (
       <div className="mx-auto max-w-lg px-4 pb-20 pt-32 text-center">
         <div className="glass-panel rounded-3xl p-8">
-          <ShieldAlert className="mx-auto mb-4 h-12 w-12 text-[#3B82F6]" />
+          <ShieldAlert className="mx-auto mb-4 h-12 w-12 text-[#D95A2B]" />
           <h1 className="font-display text-4xl font-bold uppercase text-white">Admin Access Required</h1>
-          <p className="mt-2 text-sm text-[#9AA6B8]">
+          <p className="mt-2 text-sm text-[#9DA3AE]">
             Sign in with an administrator account to manage inventory, pricing tiers, quotations, orders, and business settings.
           </p>
           <Link to="/auth" className="btn-primary mt-6">
@@ -402,12 +402,12 @@ export function AdminDashboardPage() {
   const maxMonthlyOrders = Math.max(1, ...(analytics?.monthlySales.map((m) => m.orders) || [1]));
 
   return (
-    <div className="min-h-screen bg-[#0B0E14] pb-20 pt-24">
+    <div className="min-h-screen bg-[#0D0E11] pb-20 pt-24">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-10">
         {/* Top Bar */}
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-5">
           <div>
-            <span className="text-[12px] font-semibold text-[#2563EB]">
+            <span className="text-[12px] font-semibold text-[#D95A2B]">
               Operations Console
             </span>
             <h1 className="mt-1 font-display text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl">
@@ -438,8 +438,8 @@ export function AdminDashboardPage() {
               onClick={() => setTab(n.id)}
               className={`inline-flex shrink-0 items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-semibold uppercase tracking-wider transition-all ${
                 tab === n.id
-                  ? 'border-[#3B82F6] bg-[#3B82F6] text-white shadow-glow'
-                  : 'border-white/10 bg-[#11161F] text-[#9AA6B8] hover:border-white/25 hover:text-white'
+                  ? 'border-[#D95A2B] bg-[#D95A2B] text-white shadow-glow'
+                  : 'border-white/10 bg-[#14161B] text-[#9DA3AE] hover:border-white/25 hover:text-white'
               }`}
             >
               <n.icon className="h-4 w-4" />
@@ -451,24 +451,37 @@ export function AdminDashboardPage() {
         {/* ANALYTICS */}
         {tab === 'analytics' && analytics && (
           <div className="space-y-8">
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {[
-                { label: 'Total Products', value: analytics.totalProducts, sub: `${analytics.activeProducts} active` },
-                { label: 'Total Orders', value: analytics.totalOrders, sub: `${analytics.totalQuotations} quotations` },
-                { label: 'Total Enquiries', value: analytics.totalEnquiries, sub: `${analytics.enquirySplit.wholesale} wholesale · ${analytics.enquirySplit.retail} retail` },
-                { label: 'Verified Paid Revenue', value: formatMoney(analytics.verifiedRevenue), sub: 'From paid orders only' },
-              ].map((k) => (
-                <div key={k.label} className="glass-panel rounded-2xl p-5">
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[#9AA6B8]">
-                    {k.label}
-                  </div>
-                  <div className="mt-2 font-display text-4xl font-extrabold text-white tabular-nums">
-                    {k.value}
-                  </div>
-                  <div className="mt-1 text-xs text-[#68758A]">{k.sub}</div>
+            {(() => {
+              const pricedStockValue = products.reduce(
+                (sum, p) => (p.retailPrice != null && p.stockQty > 0 ? sum + p.retailPrice * p.stockQty : sum),
+                0
+              );
+              const pendingQuotes = quotations.filter((q) => q.status === 'pending').length;
+              const conversion =
+                analytics.totalEnquiries > 0
+                  ? Math.round((analytics.totalOrders / analytics.totalEnquiries) * 100)
+                  : 0;
+              return (
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+                  {[
+                    { label: 'Total Products', value: analytics.totalProducts, sub: `${analytics.activeProducts} active` },
+                    { label: 'Stock Value (Priced)', value: pricedStockValue > 0 ? formatMoney(pricedStockValue) : '—', sub: 'Configured retail qty' },
+                    { label: 'Total Orders', value: analytics.totalOrders, sub: `${conversion}% vs enquiries` },
+                    { label: 'Enquiries', value: analytics.totalEnquiries, sub: `${analytics.enquirySplit.wholesale} wholesale · ${analytics.enquirySplit.retail} retail` },
+                    { label: 'Pending Quotes', value: pendingQuotes, sub: `${analytics.totalQuotations} total RFQs` },
+                    { label: 'Paid Revenue', value: formatMoney(analytics.verifiedRevenue), sub: 'Verified paid only' },
+                  ].map((k) => (
+                    <div key={k.label} className="glass-panel rounded-xl p-4">
+                      <div className="text-[11px] font-medium text-[#9DA3AE]">{k.label}</div>
+                      <div className="mt-1.5 font-display text-2xl font-bold text-white tabular-nums">
+                        {k.value}
+                      </div>
+                      <div className="mt-1 text-[11px] text-[#6E7685]">{k.sub}</div>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
+              );
+            })()}
 
             <div className="grid gap-6 lg:grid-cols-2">
               {/* Monthly Orders Trend Chart */}
@@ -477,7 +490,7 @@ export function AdminDashboardPage() {
                   Monthly Order Trend
                 </h3>
                 {analytics.monthlySales.length === 0 ? (
-                  <p className="py-10 text-center text-sm text-[#68758A]">
+                  <p className="py-10 text-center text-sm text-[#6E7685]">
                     No order records yet. Trends populate automatically as real orders come in.
                   </p>
                 ) : (
@@ -486,10 +499,10 @@ export function AdminDashboardPage() {
                       <div key={m.label} className="flex flex-1 flex-col items-center gap-2">
                         <span className="font-mono text-xs text-white">{m.orders}</span>
                         <div
-                          className="w-full rounded-t-lg bg-gradient-to-t from-[#1D4ED8] to-[#60A5FA]"
+                          className="w-full rounded-t-lg bg-gradient-to-t from-[#B5451D] to-[#E86D3F]"
                           style={{ height: `${Math.max(12, (m.orders / maxMonthlyOrders) * 120)}px` }}
                         />
-                        <span className="font-mono text-[10px] text-[#68758A]">{m.label}</span>
+                        <span className="font-mono text-[10px] text-[#6E7685]">{m.label}</span>
                       </div>
                     ))}
                   </div>
@@ -499,16 +512,16 @@ export function AdminDashboardPage() {
               {/* Wholesale vs Retail Enquiries & Notifications */}
               <div className="card-surface rounded-2xl p-6">
                 <h3 className="mb-4 flex items-center gap-2 font-display text-2xl font-bold uppercase text-white">
-                  <Bell className="h-5 w-5 text-[#3B82F6]" /> Recent Admin Alerts
+                  <Bell className="h-5 w-5 text-[#D95A2B]" /> Recent Admin Alerts
                 </h3>
                 <div className="max-h-52 space-y-2.5 overflow-y-auto">
                   {notifications.length === 0 ? (
-                    <p className="py-8 text-center text-sm text-[#68758A]">All caught up — no unread alerts.</p>
+                    <p className="py-8 text-center text-sm text-[#6E7685]">All caught up — no unread alerts.</p>
                   ) : (
                     notifications.slice(0, 6).map((n) => (
-                      <div key={n._id} className="rounded-xl border border-white/10 bg-[#101520] p-3 text-xs">
+                      <div key={n._id} className="rounded-xl border border-white/10 bg-[#121419] p-3 text-xs">
                         <div className="font-semibold text-white">{n.title}</div>
-                        <div className="mt-0.5 text-[#9AA6B8]">{n.message}</div>
+                        <div className="mt-0.5 text-[#9DA3AE]">{n.message}</div>
                       </div>
                     ))
                   )}
@@ -538,7 +551,7 @@ export function AdminDashboardPage() {
         {tab === 'products' && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <p className="text-sm text-[#9AA6B8]">{products.length} products in database</p>
+              <p className="text-sm text-[#9DA3AE]">{products.length} products in database</p>
               <button onClick={openNewProduct} className="btn-primary">
                 <Plus className="h-4 w-4" /> Add Product
               </button>
@@ -546,7 +559,7 @@ export function AdminDashboardPage() {
 
             <div className="card-surface overflow-x-auto rounded-2xl">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-white/10 text-[10px] uppercase tracking-wider text-[#68758A]">
+                <thead className="border-b border-white/10 text-[10px] uppercase tracking-wider text-[#6E7685]">
                   <tr>
                     <th className="p-4">Part / OEM</th>
                     <th className="p-4">Name</th>
@@ -560,10 +573,10 @@ export function AdminDashboardPage() {
                 <tbody className="divide-y divide-white/[0.06]">
                   {products.map((p) => (
                     <tr key={p._id} className="hover:bg-white/[0.02]">
-                      <td className="p-4 font-mono text-[#60A5FA]">{p.partNumber}</td>
+                      <td className="p-4 font-mono text-[#E86D3F]">{p.partNumber}</td>
                       <td className="p-4 font-semibold text-white">{p.name}</td>
-                      <td className="p-4 text-[#9AA6B8]">{p.category?.name}</td>
-                      <td className="p-4 font-mono text-[#D1D9E6]">
+                      <td className="p-4 text-[#9DA3AE]">{p.category?.name}</td>
+                      <td className="p-4 font-mono text-[#D1D5DC]">
                         {p.priceOnRequest
                           ? 'On Request'
                           : `${p.retailPrice ?? '—'} / ${p.wholesalePrice ?? '—'}`}
@@ -571,18 +584,18 @@ export function AdminDashboardPage() {
                       <td className="p-4">
                         <StockBadge status={p.stockStatus} stockQty={p.stockQty} />
                       </td>
-                      <td className="p-4 font-mono text-[#9AA6B8]">{p.hotspotKey || '—'}</td>
+                      <td className="p-4 font-mono text-[#9DA3AE]">{p.hotspotKey || '—'}</td>
                       <td className="p-4 text-right">
                         <div className="inline-flex gap-1.5">
                           <button
                             onClick={() => openEditProduct(p)}
-                            className="rounded-lg border border-white/10 p-1.5 text-[#D1D9E6] hover:border-[#3B82F6] hover:text-white"
+                            className="rounded-lg border border-white/10 p-1.5 text-[#D1D5DC] hover:border-[#D95A2B] hover:text-white"
                           >
                             <Edit3 className="h-3.5 w-3.5" />
                           </button>
                           <button
                             onClick={() => setDeleteTarget(p)}
-                            className="rounded-lg border border-white/10 p-1.5 text-[#D1D9E6] hover:border-red-500 hover:text-red-400"
+                            className="rounded-lg border border-white/10 p-1.5 text-[#D1D5DC] hover:border-red-500 hover:text-red-400"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -600,7 +613,7 @@ export function AdminDashboardPage() {
         {tab === 'orders' && (
           <div className="space-y-4">
             {orders.length === 0 ? (
-              <div className="card-surface rounded-2xl p-10 text-center text-sm text-[#68758A]">
+              <div className="card-surface rounded-2xl p-10 text-center text-sm text-[#6E7685]">
                 No orders yet.
               </div>
             ) : (
@@ -611,14 +624,14 @@ export function AdminDashboardPage() {
                       <span className="font-mono text-base font-bold text-white">{o.referenceNumber}</span>
                       <StatusBadge status={o.orderStatus} />
                       <StatusBadge status={o.paymentStatus} />
-                      <span className="rounded bg-white/[0.06] px-2 py-0.5 text-[10px] uppercase text-[#D1D9E6]">
+                      <span className="rounded bg-white/[0.06] px-2 py-0.5 text-[10px] uppercase text-[#D1D5DC]">
                         {o.orderType}
                       </span>
                     </div>
-                    <div className="mt-1 text-xs text-[#9AA6B8]">
+                    <div className="mt-1 text-xs text-[#9DA3AE]">
                       {o.customerInfo.name} · {o.customerInfo.email} · {o.customerInfo.phone}
                     </div>
-                    <div className="mt-1 font-mono text-xs text-[#68758A]">
+                    <div className="mt-1 font-mono text-xs text-[#6E7685]">
                       {o.items.map((i) => `${i.partNumber}×${i.qty}`).join(', ')} ·{' '}
                       {o.total != null ? formatMoney(o.total, o.currency) : 'Quote Required'}
                     </div>
@@ -657,8 +670,8 @@ export function AdminDashboardPage() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <span className="font-mono font-bold text-white">{e.referenceNumber}</span>
-                    <span className="ml-2 text-xs text-[#60A5FA]">{e.enquiryType}</span>
-                    <span className="ml-2 text-xs text-[#68758A]">{e.customerName} ({e.email})</span>
+                    <span className="ml-2 text-xs text-[#E86D3F]">{e.enquiryType}</span>
+                    <span className="ml-2 text-xs text-[#6E7685]">{e.customerName} ({e.email})</span>
                   </div>
                   <select
                     value={e.status}
@@ -677,11 +690,11 @@ export function AdminDashboardPage() {
                     ))}
                   </select>
                 </div>
-                <p className="mt-2 text-xs text-[#D1D9E6]">{e.message}</p>
+                <p className="mt-2 text-xs text-[#D1D5DC]">{e.message}</p>
               </div>
             ))}
             {enquiries.length === 0 && (
-              <div className="card-surface rounded-2xl p-10 text-center text-sm text-[#68758A]">
+              <div className="card-surface rounded-2xl p-10 text-center text-sm text-[#6E7685]">
                 No customer enquiries received yet.
               </div>
             )}
@@ -698,7 +711,7 @@ export function AdminDashboardPage() {
                     <span className="font-mono font-bold text-white">{q.referenceNumber}</span>
                     <StatusBadge status={q.status} />
                   </div>
-                  <div className="mt-1 text-xs text-[#9AA6B8]">
+                  <div className="mt-1 text-xs text-[#9DA3AE]">
                     {q.companyName || q.customerName} · {q.items.length} line item(s) · {q.email}
                   </div>
                 </div>
@@ -715,7 +728,7 @@ export function AdminDashboardPage() {
               </div>
             ))}
             {quotations.length === 0 && (
-              <div className="card-surface rounded-2xl p-10 text-center text-sm text-[#68758A]">
+              <div className="card-surface rounded-2xl p-10 text-center text-sm text-[#6E7685]">
                 No quotation requests yet.
               </div>
             )}
@@ -726,7 +739,7 @@ export function AdminDashboardPage() {
         {tab === 'customers' && (
           <div className="card-surface overflow-x-auto rounded-2xl">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-white/10 text-[10px] uppercase tracking-wider text-[#68758A]">
+              <thead className="border-b border-white/10 text-[10px] uppercase tracking-wider text-[#6E7685]">
                 <tr>
                   <th className="p-4">Name</th>
                   <th className="p-4">Email</th>
@@ -739,8 +752,8 @@ export function AdminDashboardPage() {
                 {customers.map((c) => (
                   <tr key={c._id || c.id}>
                     <td className="p-4 font-semibold text-white">{c.name}</td>
-                    <td className="p-4 text-[#9AA6B8]">{c.email}</td>
-                    <td className="p-4 text-[#D1D9E6]">{c.businessDetails?.companyName || '—'}</td>
+                    <td className="p-4 text-[#9DA3AE]">{c.email}</td>
+                    <td className="p-4 text-[#D1D5DC]">{c.businessDetails?.companyName || '—'}</td>
                     <td className="p-4">
                       <StatusBadge status={c.role === 'admin' ? 'admin' : c.wholesaleStatus} />
                     </td>
@@ -773,7 +786,7 @@ export function AdminDashboardPage() {
         {tab === 'inventory' && (
           <div className="card-surface overflow-x-auto rounded-2xl">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-white/10 text-[10px] uppercase tracking-wider text-[#68758A]">
+              <thead className="border-b border-white/10 text-[10px] uppercase tracking-wider text-[#6E7685]">
                 <tr>
                   <th className="p-4">Date</th>
                   <th className="p-4">Part</th>
@@ -786,17 +799,17 @@ export function AdminDashboardPage() {
               <tbody className="divide-y divide-white/[0.06]">
                 {inventoryLogs.map((l) => (
                   <tr key={l._id}>
-                    <td className="p-4 font-mono text-[#68758A]">{new Date(l.createdAt).toLocaleString()}</td>
+                    <td className="p-4 font-mono text-[#6E7685]">{new Date(l.createdAt).toLocaleString()}</td>
                     <td className="p-4 font-semibold text-white">{l.product?.partNumber} — {l.product?.name}</td>
-                    <td className="p-4 uppercase text-[#60A5FA]">{l.changeType}</td>
+                    <td className="p-4 uppercase text-[#E86D3F]">{l.changeType}</td>
                     <td className="p-4 font-mono text-white">{l.delta > 0 ? `+${l.delta}` : l.delta}</td>
-                    <td className="p-4 font-mono text-[#9AA6B8]">{l.previousQty} → {l.newQty}</td>
-                    <td className="p-4 text-[#9AA6B8]">{l.reason || '—'}</td>
+                    <td className="p-4 font-mono text-[#9DA3AE]">{l.previousQty} → {l.newQty}</td>
+                    <td className="p-4 text-[#9DA3AE]">{l.reason || '—'}</td>
                   </tr>
                 ))}
                 {inventoryLogs.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="p-10 text-center text-[#68758A]">
+                    <td colSpan={6} className="p-10 text-center text-[#6E7685]">
                       No stock movement logs yet.
                     </td>
                   </tr>
@@ -814,10 +827,10 @@ export function AdminDashboardPage() {
                 <div className="max-w-2xl">
                   <div className="flex items-center gap-2">
                     <span className="font-semibold text-white">{r.authorName}</span>
-                    <span className="text-xs text-[#3B82F6]">{'★'.repeat(r.rating)}</span>
+                    <span className="text-xs text-[#D95A2B]">{'★'.repeat(r.rating)}</span>
                     <StatusBadge status={r.isApproved ? 'approved' : 'pending'} />
                   </div>
-                  <p className="mt-1 text-xs text-[#D1D9E6]">{r.comment}</p>
+                  <p className="mt-1 text-xs text-[#D1D5DC]">{r.comment}</p>
                 </div>
                 <div className="flex gap-2">
                   <button
@@ -845,7 +858,7 @@ export function AdminDashboardPage() {
               </div>
             ))}
             {reviews.length === 0 && (
-              <div className="card-surface rounded-2xl p-10 text-center text-sm text-[#68758A]">
+              <div className="card-surface rounded-2xl p-10 text-center text-sm text-[#6E7685]">
                 No reviews or feedback submitted yet.
               </div>
             )}
@@ -859,14 +872,14 @@ export function AdminDashboardPage() {
               <h2 className="font-display text-2xl font-bold uppercase text-white">
                 Business Contact &amp; Site Settings
               </h2>
-              <div className="rounded-xl border border-slate-400/20 bg-[#0D1119] p-4">
+              <div className="rounded-xl border border-slate-400/20 bg-[#0E1015] p-4">
                 <label className="label-field">Main Brand Logo (PNG / JPG / WEBP)</label>
                 <div className="flex flex-wrap items-center gap-3">
                   {settingsForm.logoUrl && (
                     <img
                       src={settingsForm.logoUrl}
                       alt="Brand Logo"
-                      className="h-12 w-12 rounded-lg border border-white/15 bg-[#11161F] object-contain p-1"
+                      className="h-12 w-12 rounded-lg border border-white/15 bg-[#14161B] object-contain p-1"
                     />
                   )}
                   <label className="btn-secondary cursor-pointer py-2 text-xs">
@@ -1098,7 +1111,7 @@ export function AdminDashboardPage() {
                   </button>
                 </div>
                 {banners.map((b) => (
-                  <div key={b._id} className="flex items-center justify-between rounded-lg bg-[#0E131D] px-3 py-2 text-xs">
+                  <div key={b._id} className="flex items-center justify-between rounded-lg bg-[#0E1015] px-3 py-2 text-xs">
                     <span className="text-white">{b.title}</span>
                     <button
                       onClick={async () => {
@@ -1148,7 +1161,7 @@ export function AdminDashboardPage() {
                   Add Testimonial
                 </button>
                 {testimonials.map((t) => (
-                  <div key={t._id} className="flex items-center justify-between rounded-lg bg-[#0E131D] px-3 py-2 text-xs">
+                  <div key={t._id} className="flex items-center justify-between rounded-lg bg-[#0E1015] px-3 py-2 text-xs">
                     <span className="truncate text-white">{t.authorName}: “{t.quote}”</span>
                     <button
                       onClick={async () => {
@@ -1222,7 +1235,7 @@ export function AdminDashboardPage() {
               <input type="number" min="1" value={prodForm.minOrderQty} onChange={(e) => setProdForm({ ...prodForm, minOrderQty: Number(e.target.value) })} className="input-field font-mono" />
             </div>
           </div>
-          <div className="flex flex-wrap gap-4 text-xs text-[#D1D9E6]">
+          <div className="flex flex-wrap gap-4 text-xs text-[#D1D5DC]">
             <label className="flex items-center gap-2">
               <input type="checkbox" checked={prodForm.priceOnRequest} onChange={(e) => setProdForm({ ...prodForm, priceOnRequest: e.target.checked })} />
               Price on Request
@@ -1262,7 +1275,7 @@ export function AdminDashboardPage() {
                       }))
                     }
                     className={`rounded-lg border px-2.5 py-1 text-xs ${
-                      checked ? 'border-[#3B82F6] bg-[#3B82F6]/15 text-white' : 'border-white/10 text-[#9AA6B8]'
+                      checked ? 'border-[#D95A2B] bg-[#D95A2B]/15 text-white' : 'border-white/10 text-[#9DA3AE]'
                     }`}
                   >
                     {v.name}

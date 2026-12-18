@@ -44,11 +44,14 @@ describe('Commercial Automotive Spare Parts API', () => {
     expect(res.body.dbConnected).toBe(true);
   });
 
-  it('GET /api/v1/settings returns unconfigured settings by default', async () => {
+  it('GET /api/v1/settings returns configured Royal Manoj Agencies details', async () => {
     const res = await request(app).get('/api/v1/settings');
     expect(res.status).toBe(200);
-    expect(res.body.settings.isConfigured).toBe(false);
-    expect(res.body.settings.phone).toBe('');
+    expect(res.body.settings.isConfigured).toBe(true);
+    expect(res.body.settings.businessName).toBe('Royal Manoj Agencies');
+    expect(res.body.settings.ownerName).toBe('B. Manoj');
+    expect(res.body.settings.phone).toBe('+91 9392887883');
+    expect(res.body.settings.email).toBe('royalmanoj@gmail.com');
   });
 
   it('authenticates admin and protects admin routes from unauthenticated access', async () => {

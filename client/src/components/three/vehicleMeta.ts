@@ -39,7 +39,7 @@ export const SHOWCASE_VEHICLES: ShowcaseVehicleMeta[] = [
       { label: 'Part Coverage', value: 'Engine · Chassis · Body' },
       { label: 'Buyers', value: 'Retail · Workshop · Fleet' },
     ],
-    accentColor: '#3B82F6',
+    accentColor: '#D95A2B',
     hotspots: [
       { key: 'engine', label: 'Engine Assembly', categorySlug: 'engine-parts', position: [1.55, 0.95, 0.35], xPct: 68, yPct: 48, shortHint: 'Powertrain & overhaul kits' },
       { key: 'front-wheel', label: 'Front Wheel Assembly', categorySlug: 'wheel-hub', position: [1.45, 0.48, 0.98], xPct: 55, yPct: 73, shortHint: 'Hub, bearings & rim hardware' },

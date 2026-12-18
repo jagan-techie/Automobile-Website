@@ -9,7 +9,7 @@ interface PartProps {
   onSelect: (key: string) => void;
 }
 
-const ACCENT_HIGHLIGHT = new THREE.Color('#3B82F6');
+const ACCENT_HIGHLIGHT = new THREE.Color('#D95A2B');
 const BLACK = new THREE.Color('#000000');
 
 function useHighlightEmissive(partKey: string, activePart: string | null) {
@@ -115,7 +115,7 @@ function CommercialWheel({
             <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, sideSign * width * 0.14]}>
               <cylinderGeometry args={[radius * 0.22, radius * 0.26, width * 0.78, hubSeg]} />
               <meshStandardMaterial
-                color={activePart === partKey ? '#3B82F6' : '#262b34'}
+                color={activePart === partKey ? '#D95A2B' : '#262b34'}
                 metalness={0.7}
                 roughness={0.35}
               />
@@ -185,7 +185,7 @@ export function BoleroPickupModel({
         </mesh>
         <mesh position={[0.05, 0.34, 0]}>
           <boxGeometry args={[0.65, 0.12, 0.52]} />
-          <meshStandardMaterial color="#3B82F6" metalness={0.5} roughness={0.35} />
+          <meshStandardMaterial color="#D95A2B" metalness={0.5} roughness={0.35} />
         </mesh>
       </group>
 
@@ -240,11 +240,11 @@ export function BoleroPickupModel({
         {/* Accent stripe */}
         <mesh position={[0.92, 0.94, 0.87]}>
           <boxGeometry args={[2.25, 0.07, 0.02]} />
-          <meshStandardMaterial color="#3B82F6" emissive="#3B82F6" emissiveIntensity={0.45} />
+          <meshStandardMaterial color="#D95A2B" emissive="#D95A2B" emissiveIntensity={0.45} />
         </mesh>
         <mesh position={[0.92, 0.94, -0.87]}>
           <boxGeometry args={[2.25, 0.07, 0.02]} />
-          <meshStandardMaterial color="#3B82F6" emissive="#3B82F6" emissiveIntensity={0.45} />
+          <meshStandardMaterial color="#D95A2B" emissive="#D95A2B" emissiveIntensity={0.45} />
         </mesh>
         {/* Angled Windshield Glass (single-pass specular dark glass — zero mobile transmission stalls) */}
         <mesh position={[1.05, 1.56, 0]} rotation={[0, 0, -0.26]}>
@@ -269,7 +269,7 @@ export function BoleroPickupModel({
         {/* Heavy front steel bumper */}
         <mesh position={[2.28, 0.62, 0]} castShadow>
           <boxGeometry args={[0.24, 0.24, 1.82]} />
-          <meshStandardMaterial color="#151B27" metalness={0.75} roughness={0.38} />
+          <meshStandardMaterial color="#181B21" metalness={0.75} roughness={0.38} />
         </mesh>
         {/* Side Mirrors */}
         <mesh position={[0.92, 1.48, 1.0]}>
@@ -335,7 +335,7 @@ export function BoleroPickupModel({
             <boxGeometry args={[0.06, 0.18, 0.28]} />
             <meshStandardMaterial
               color="#FFF4DD"
-              emissive={activePart === 'electrical' ? '#3B82F6' : '#FFE8B6'}
+              emissive={activePart === 'electrical' ? '#D95A2B' : '#FFE8B6'}
               emissiveIntensity={activePart === 'electrical' ? 2.5 : 1.7}
             />
           </mesh>
@@ -439,11 +439,11 @@ export function EicherTruckModel({
         {/* Metallic orange livery band */}
         <mesh position={[1.96, 1.24, 1.02]}>
           <boxGeometry args={[1.62, 0.12, 0.02]} />
-          <meshStandardMaterial color="#3B82F6" emissive="#3B82F6" emissiveIntensity={0.6} />
+          <meshStandardMaterial color="#D95A2B" emissive="#D95A2B" emissiveIntensity={0.6} />
         </mesh>
         <mesh position={[1.96, 1.24, -1.02]}>
           <boxGeometry args={[1.62, 0.12, 0.02]} />
-          <meshStandardMaterial color="#3B82F6" emissive="#3B82F6" emissiveIntensity={0.6} />
+          <meshStandardMaterial color="#D95A2B" emissive="#D95A2B" emissiveIntensity={0.6} />
         </mesh>
         {/* Aerodynamic roof fairing */}
         <mesh position={[1.82, 2.86, 0]} rotation={[0, 0, -0.25]}>
@@ -551,7 +551,7 @@ export function EicherTruckModel({
         {/* Metallic orange corner rails */}
         <mesh position={[0, -1.1, 1.08]}>
           <boxGeometry args={[3.98, 0.08, 0.04]} />
-          <meshStandardMaterial color="#3B82F6" emissive="#3B82F6" emissiveIntensity={0.35} />
+          <meshStandardMaterial color="#D95A2B" emissive="#D95A2B" emissiveIntensity={0.35} />
         </mesh>
       </group>
 
@@ -669,7 +669,7 @@ export function HeavyLorryModel({
         {[1.14, -1.14].map((z) => (
           <mesh key={z} position={[1.28, 2.15, z]} castShadow>
             <cylinderGeometry args={[0.08, 0.08, 2.45, 16]} />
-            <meshStandardMaterial color="#D1D9E6" metalness={0.95} roughness={0.14} />
+            <meshStandardMaterial color="#D1D5DC" metalness={0.95} roughness={0.14} />
           </mesh>
         ))}
         {/* Heavy front steel bumper + bull bar */}
@@ -680,11 +680,11 @@ export function HeavyLorryModel({
         {/* Orange Accent trim */}
         <mesh position={[2.22, 1.32, 1.12]}>
           <boxGeometry args={[1.72, 0.14, 0.02]} />
-          <meshStandardMaterial color="#3B82F6" emissive="#3B82F6" emissiveIntensity={0.65} />
+          <meshStandardMaterial color="#D95A2B" emissive="#D95A2B" emissiveIntensity={0.65} />
         </mesh>
         <mesh position={[2.22, 1.32, -1.12]}>
           <boxGeometry args={[1.72, 0.14, 0.02]} />
-          <meshStandardMaterial color="#3B82F6" emissive="#3B82F6" emissiveIntensity={0.65} />
+          <meshStandardMaterial color="#D95A2B" emissive="#D95A2B" emissiveIntensity={0.65} />
         </mesh>
       </group>
 
@@ -758,7 +758,7 @@ export function HeavyLorryModel({
         {/* Top metallic orange safety rail */}
         <mesh position={[0, 0.76, 1.14]}>
           <boxGeometry args={[4.44, 0.08, 0.06]} />
-          <meshStandardMaterial color="#3B82F6" emissive="#3B82F6" emissiveIntensity={0.45} />
+          <meshStandardMaterial color="#D95A2B" emissive="#D95A2B" emissiveIntensity={0.45} />
         </mesh>
       </group>
 
@@ -785,7 +785,7 @@ export function HeavyLorryModel({
             <boxGeometry args={[0.06, 0.18, 0.36]} />
             <meshStandardMaterial
               color="#FFF4DD"
-              emissive={activePart === 'electrical' ? '#3B82F6' : '#FFE7BA'}
+              emissive={activePart === 'electrical' ? '#D95A2B' : '#FFE7BA'}
               emissiveIntensity={activePart === 'electrical' ? 2.6 : 1.9}
             />
           </mesh>
@@ -793,7 +793,7 @@ export function HeavyLorryModel({
         {[-0.6, -0.3, 0, 0.3, 0.6].map((z) => (
           <mesh key={`mk-${z}`} position={[2.86, 3.04, z]}>
             <boxGeometry args={[0.06, 0.06, 0.14]} />
-            <meshStandardMaterial color="#3B82F6" emissive="#3B82F6" emissiveIntensity={2.2} />
+            <meshStandardMaterial color="#D95A2B" emissive="#D95A2B" emissiveIntensity={2.2} />
           </mesh>
         ))}
       </group>

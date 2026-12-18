@@ -103,16 +103,16 @@ export function ContactPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B0E14] pb-20 pt-24">
+    <div className="min-h-screen bg-[#0D0E11] pb-20 pt-24">
       <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10">
         <div className="mb-10 border-b border-white/10 pb-6">
-          <span className="text-[12px] font-semibold text-[#2563EB]">
+          <span className="text-[12px] font-semibold text-[#D95A2B]">
             Direct Support &amp; Enquiries
           </span>
           <h1 className="mt-1 font-display text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl">
             Contact Royal Manoj Agencies
           </h1>
-          <p className="mt-2 max-w-2xl text-sm text-[#9AA6B8]">
+          <p className="mt-2 max-w-2xl text-sm text-[#9DA3AE]">
             Reach our spare-parts desk for Bolero, Eicher, and heavy lorry fitment confirmation, bulk quotations, or workshop feedback.
           </p>
         </div>
@@ -129,32 +129,32 @@ export function ContactPage() {
             <div className="card-surface space-y-5 rounded-2xl p-6">
               {settings.ownerName && (
                 <div className="flex items-start gap-3.5 border-b border-white/[0.07] pb-4">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#3B82F6]/15 text-[#60A5FA]">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#D95A2B]/15 text-[#E86D3F]">
                     <User className="h-5 w-5" />
                   </div>
                   <div>
-                    <div className="text-xs text-[#68758A]">Proprietor / Owner</div>
+                    <div className="text-xs text-[#6E7685]">Proprietor / Owner</div>
                     <div className="text-base font-semibold text-white">{settings.ownerName}</div>
-                    <div className="text-xs text-[#9AA6B8]">{settings.businessName}</div>
+                    <div className="text-xs text-[#9DA3AE]">{settings.businessName}</div>
                   </div>
                 </div>
               )}
 
               <div className="flex items-start gap-3.5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#3B82F6]/15 text-[#60A5FA]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#D95A2B]/15 text-[#E86D3F]">
                   <Phone className="h-5 w-5" />
                 </div>
                 <div>
-                  <div className="text-xs text-[#68758A]">Phone</div>
+                  <div className="text-xs text-[#6E7685]">Phone</div>
                   {settings.phone ? (
                     <a
                       href={`tel:${settings.phone.replace(/\s+/g, '')}`}
-                      className="font-mono text-base font-semibold text-white hover:text-[#60A5FA]"
+                      className="font-mono text-base font-semibold text-white hover:text-[#E86D3F]"
                     >
                       {settings.phone}
                     </a>
                   ) : (
-                    <span className="text-sm text-[#68758A]">Not configured</span>
+                    <span className="text-sm text-[#6E7685]">Not configured</span>
                   )}
                 </div>
               </div>
@@ -164,7 +164,7 @@ export function ContactPage() {
                   <MessageCircle className="h-5 w-5" />
                 </div>
                 <div>
-                  <div className="text-xs text-[#68758A]">WhatsApp</div>
+                  <div className="text-xs text-[#6E7685]">WhatsApp</div>
                   {waUrl ? (
                     <a
                       href={waUrl}
@@ -175,23 +175,23 @@ export function ContactPage() {
                       Chat on WhatsApp ({settings.phone || settings.whatsappNumber})
                     </a>
                   ) : (
-                    <span className="text-sm text-[#68758A]">Not configured</span>
+                    <span className="text-sm text-[#6E7685]">Not configured</span>
                   )}
                 </div>
               </div>
 
               <div className="flex items-start gap-3.5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#3B82F6]/15 text-[#60A5FA]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#D95A2B]/15 text-[#E86D3F]">
                   <Mail className="h-5 w-5" />
                 </div>
                 <div>
-                  <div className="text-xs text-[#68758A]">Email</div>
+                  <div className="text-xs text-[#6E7685]">Email</div>
                   {settings.email ? (
-                    <a href={`mailto:${settings.email}`} className="break-all text-sm font-semibold text-white hover:text-[#60A5FA]">
+                    <a href={`mailto:${settings.email}`} className="break-all text-sm font-semibold text-white hover:text-[#E86D3F]">
                       {settings.email}
                     </a>
                   ) : (
-                    <span className="text-sm text-[#68758A]">Not configured</span>
+                    <span className="text-sm text-[#6E7685]">Not configured</span>
                   )}
                 </div>
               </div>
@@ -203,22 +203,22 @@ export function ContactPage() {
                     target="_blank"
                     rel="noopener noreferrer"
                     title="Open shop location in Google Maps"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#3B82F6]/20 text-[#60A5FA] transition-transform hover:scale-105 hover:bg-[#3B82F6] hover:text-white"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#D95A2B]/20 text-[#E86D3F] transition-transform hover:scale-105 hover:bg-[#D95A2B] hover:text-white"
                   >
                     <MapPin className="h-5 w-5" />
                   </a>
                 ) : (
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#3B82F6]/15 text-[#60A5FA]">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#D95A2B]/15 text-[#E86D3F]">
                     <MapPin className="h-5 w-5" />
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs text-[#68758A]">Shop Location</div>
+                  <div className="text-xs text-[#6E7685]">Shop Location</div>
                   <div className="text-sm font-semibold text-white">{locationDisplay}</div>
                   {fullAddress ? (
-                    <p className="mt-0.5 text-xs text-[#9AA6B8]">{fullAddress}</p>
+                    <p className="mt-0.5 text-xs text-[#9DA3AE]">{fullAddress}</p>
                   ) : settings.latitude != null && settings.longitude != null ? (
-                    <p className="mt-0.5 font-mono text-xs text-[#9AA6B8]">
+                    <p className="mt-0.5 font-mono text-xs text-[#9DA3AE]">
                       {settings.latitude.toFixed(7)}, {settings.longitude.toFixed(7)}
                     </p>
                   ) : null}
@@ -227,7 +227,7 @@ export function ContactPage() {
                       href={mapsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-[#3B82F6]/35 bg-[#3B82F6]/12 px-3 py-1.5 text-xs font-semibold text-[#60A5FA] transition-colors hover:bg-[#3B82F6] hover:text-white"
+                      className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-[#D95A2B]/35 bg-[#D95A2B]/12 px-3 py-1.5 text-xs font-semibold text-[#E86D3F] transition-colors hover:bg-[#D95A2B] hover:text-white"
                     >
                       <MapPin className="h-3.5 w-3.5" />
                       Open in Google Maps
@@ -239,12 +239,12 @@ export function ContactPage() {
 
               {settings.workingHours && (
                 <div className="flex items-start gap-3.5">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#3B82F6]/15 text-[#60A5FA]">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#D95A2B]/15 text-[#E86D3F]">
                     <Clock className="h-5 w-5" />
                   </div>
                   <div>
-                    <div className="text-xs text-[#68758A]">Working Hours</div>
-                    <p className="text-sm text-[#D1D9E6]">{settings.workingHours}</p>
+                    <div className="text-xs text-[#6E7685]">Working Hours</div>
+                    <p className="text-sm text-[#D1D5DC]">{settings.workingHours}</p>
                   </div>
                 </div>
               )}
@@ -265,11 +265,11 @@ export function ContactPage() {
 
           {/* Enquiry & Feedback Tabs */}
           <div className="glass-panel rounded-2xl p-6 sm:p-8">
-            <div className="mb-6 grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-[#0E131D] p-1">
+            <div className="mb-6 grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-[#0E1015] p-1">
               <button
                 onClick={() => setTab('enquiry')}
                 className={`rounded-lg py-2.5 text-xs font-semibold uppercase tracking-wider ${
-                  tab === 'enquiry' ? 'bg-[#3B82F6] text-white' : 'text-[#9AA6B8]'
+                  tab === 'enquiry' ? 'bg-[#D95A2B] text-white' : 'text-[#9DA3AE]'
                 }`}
               >
                 Product / Wholesale Enquiry
@@ -277,7 +277,7 @@ export function ContactPage() {
               <button
                 onClick={() => setTab('feedback')}
                 className={`rounded-lg py-2.5 text-xs font-semibold uppercase tracking-wider ${
-                  tab === 'feedback' ? 'bg-[#3B82F6] text-white' : 'text-[#9AA6B8]'
+                  tab === 'feedback' ? 'bg-[#D95A2B] text-white' : 'text-[#9DA3AE]'
                 }`}
               >
                 Customer Feedback
@@ -291,9 +291,9 @@ export function ContactPage() {
                   <h3 className="font-display text-3xl font-bold uppercase text-white">
                     Enquiry Received
                   </h3>
-                  <p className="mt-2 text-sm text-[#9AA6B8]">
+                  <p className="mt-2 text-sm text-[#9DA3AE]">
                     Reference ID:{' '}
-                    <span className="font-mono font-bold text-[#60A5FA]">{submittedRef}</span>
+                    <span className="font-mono font-bold text-[#E86D3F]">{submittedRef}</span>
                   </p>
                   <button
                     onClick={() => setSubmittedRef('')}
@@ -432,8 +432,8 @@ export function ContactPage() {
                         onClick={() => setFb({ ...fb, rating: n })}
                         className={`inline-flex items-center gap-1 rounded-lg border px-3 py-2 text-xs font-semibold ${
                           fb.rating >= n
-                            ? 'border-[#3B82F6] bg-[#3B82F6]/15 text-[#60A5FA]'
-                            : 'border-white/10 text-[#68758A]'
+                            ? 'border-[#D95A2B] bg-[#D95A2B]/15 text-[#E86D3F]'
+                            : 'border-white/10 text-[#6E7685]'
                         }`}
                       >
                         <Star className="h-3.5 w-3.5 fill-current" />

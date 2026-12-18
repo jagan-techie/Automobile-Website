@@ -38,7 +38,7 @@ export function BrandLogo({ size = 'md', showTagline = true, centered = false }:
     >
       {/* Logo Emblem Frame */}
       <div
-        className={`relative ${sizes.box} shrink-0 overflow-hidden rounded-xl border border-[#60A5FA]/35 bg-gradient-to-br from-[#1C273A] via-[#121926] to-[#0B0E14] p-0.5 shadow-[0_6px_20px_-6px_rgba(37,99,235,0.45)]`}
+        className={`relative ${sizes.box} shrink-0 overflow-hidden rounded-xl border border-[#E86D3F]/35 bg-gradient-to-br from-[#22252D] via-[#15171D] to-[#0D0E11] p-0.5 shadow-[0_6px_20px_-6px_rgba(217,90,43,0.45)]`}
       >
         {!imgFailed ? (
           <img
@@ -48,7 +48,7 @@ export function BrandLogo({ size = 'md', showTagline = true, centered = false }:
             className="h-full w-full rounded-[10px] object-contain"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center rounded-[10px] border border-white/[0.06] bg-gradient-to-br from-[#1E3A8A]/35 to-[#0D131F]">
+          <div className="flex h-full w-full items-center justify-center rounded-[10px] border border-white/[0.06] bg-gradient-to-br from-[#7C2D12]/35 to-[#0D131F]">
             {/* Classic brushed-steel & sapphire crest monogram */}
             <svg viewBox="0 0 36 36" className="h-6 w-6" fill="none" aria-hidden="true">
               <path
@@ -71,8 +71,8 @@ export function BrandLogo({ size = 'md', showTagline = true, centered = false }:
               </text>
               <defs>
                 <linearGradient id="rma_grad" x1="5" y1="3" x2="31" y2="33" gradientUnits="userSpaceOnUse">
-                  <stop stopColor="#93C5FD" />
-                  <stop offset="1" stopColor="#2563EB" />
+                  <stop stopColor="#F08C63" />
+                  <stop offset="1" stopColor="#D95A2B" />
                 </linearGradient>
               </defs>
             </svg>
@@ -86,7 +86,7 @@ export function BrandLogo({ size = 'md', showTagline = true, centered = false }:
           {isRMA ? (
             <span className="inline-flex flex-wrap items-baseline gap-x-1.5">
               <span className="text-white">Royal Manoj</span>
-              <span className="font-semibold text-[#60A5FA]">Agencies</span>
+              <span className="font-semibold text-[#E86D3F]">Agencies</span>
             </span>
           ) : (
             <span className="text-white">{settings.businessName || 'Royal Manoj Agencies'}</span>

@@ -1,14 +1,17 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Search, SlidersHorizontal, LayoutGrid, List, X, RotateCcw } from 'lucide-react';
+import { Search, SlidersHorizontal, LayoutGrid, List, X, RotateCcw, BookmarkCheck } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { apiRequest } from '../lib/api';
 import { Product } from '../types';
 import { useSiteConfig } from '../context/SiteConfigContext';
+import { useMyVehicle } from '../context/VehicleContext';
 import { ProductCard } from '../components/product/ProductCard';
 import { ProductCardSkeleton, EmptyState, ErrorState } from '../components/ui/Primitives';
 
 export function CatalogPage() {
   const { categories, vehicles } = useSiteConfig();
+  const { myVehicle, clearMyVehicle } = useMyVehicle();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [products, setProducts] = useState<Product[]>([]);
@@ -32,10 +35,29 @@ export function CatalogPage() {
   const page = Number(searchParams.get('page') || 1);
 
   const [searchInput, setSearchInput] = useState(q);
+  const [suggestions, setSuggestions] = useState<Product[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
 
   useEffect(() => {
     setSearchInput(q);
   }, [q]);
+
+  // Live debounced search suggestions (name, part no., OEM ref, brand)
+  useEffect(() => {
+    const trimmed = searchInput.trim();
+    if (trimmed.length < 2) {
+      setSuggestions([]);
+      return;
+    }
+    const timer = setTimeout(() => {
+      apiRequest<{ success: boolean; products: Product[] }>('/products', {
+        params: { q: trimmed, limit: 5 },
+      })
+        .then((res) => setSuggestions(res.products || []))
+        .catch(() => setSuggestions([]));
+    }, 220);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
 
   useEffect(() => {
     apiRequest<{ success: boolean; brands: string[] }>('/products/brands')
@@ -110,7 +132,7 @@ export function CatalogPage() {
         {activeFilterCount > 0 && (
           <button
             onClick={resetFilters}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-[#3B82F6] hover:text-[#60A5FA]"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#D95A2B] hover:text-[#E86D3F]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Reset
@@ -209,32 +231,54 @@ export function CatalogPage() {
   );
 
   return (
-    <div className="min-h-screen bg-[#0B0E14] pb-20 pt-24">
+    <div className="min-h-screen bg-[#0D0E11] pb-20 pt-24">
       <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10">
         {/* Header */}
         <div className="mb-8 flex flex-col gap-4 border-b border-white/10 pb-6 md:flex-row md:items-end md:justify-between">
           <div>
-            <span className="text-[12px] font-semibold text-[#2563EB]">
+            <span className="text-[12px] font-semibold text-[#D95A2B]">
               Spare Parts Catalog
             </span>
             <h1 className="mt-1 font-display text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl">
               Commercial Vehicle Components
             </h1>
-            <p className="mt-1 text-sm text-[#9AA6B8]">
+            <p className="mt-1 text-sm text-[#9DA3AE]">
               {total} spare part{total === 1 ? '' : 's'} matching your filters. Search by name, part number, OEM reference, or vehicle model.
             </p>
           </div>
 
-          <form onSubmit={handleSearchSubmit} className="flex w-full gap-2 md:max-w-md">
+          <form onSubmit={handleSearchSubmit} className="relative flex w-full gap-2 md:max-w-md">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#68758A]" />
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E7685]" />
               <input
                 type="text"
                 value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Name, Part No., OEM Ref..."
+                onFocus={() => setShowSuggestions(true)}
+                onBlur={() => setTimeout(() => setShowSuggestions(false), 180)}
+                onChange={(e) => {
+                  setSearchInput(e.target.value);
+                  setShowSuggestions(true);
+                }}
+                placeholder="Name, Part No., OEM Ref, SKU..."
                 className="input-field pl-9"
               />
+              {showSuggestions && suggestions.length > 0 && (
+                <div className="absolute left-0 right-0 top-full z-40 mt-1.5 overflow-hidden rounded-xl border border-white/15 bg-[#14161B] shadow-2xl">
+                  {suggestions.map((s) => (
+                    <Link
+                      key={s._id}
+                      to={`/products/${s.slug}`}
+                      className="flex items-center justify-between gap-3 border-b border-white/[0.06] px-3.5 py-2.5 text-xs transition-colors last:border-b-0 hover:bg-white/[0.05]"
+                    >
+                      <div className="min-w-0">
+                        <div className="truncate font-semibold text-white">{s.name}</div>
+                        <div className="font-mono text-[10px] text-[#E86D3F]">{s.partNumber}</div>
+                      </div>
+                      <span className="shrink-0 text-[10px] text-[#9DA3AE]">{s.brand}</span>
+                    </Link>
+                  ))}
+                </div>
+              )}
             </div>
             <button type="submit" className="btn-primary px-5">
               Search
@@ -253,10 +297,39 @@ export function CatalogPage() {
               Filters {activeFilterCount > 0 && `(${activeFilterCount})`}
             </button>
 
+            {myVehicle && (
+              <div className="inline-flex items-center gap-2 rounded-lg border border-[#D95A2B]/40 bg-[#D95A2B]/10 px-3 py-1.5 text-xs text-white">
+                <BookmarkCheck className="h-3.5 w-3.5 text-[#E86D3F]" />
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateParam(
+                      'vehicle',
+                      vehicle === (myVehicle.slug || myVehicle.category || '')
+                        ? ''
+                        : myVehicle.slug || myVehicle.category || ''
+                    )
+                  }
+                  className="font-medium hover:underline"
+                >
+                  {vehicle === (myVehicle.slug || myVehicle.category)
+                    ? `Showing parts for ${myVehicle.name}`
+                    : `Filter for My Vehicle: ${myVehicle.name}`}
+                </button>
+                <button
+                  type="button"
+                  onClick={clearMyVehicle}
+                  className="text-[#9DA3AE] hover:text-white"
+                  aria-label="Clear My Vehicle"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </div>
+            )}
             {q && (
               <button
                 onClick={() => updateParam('q', '')}
-                className="inline-flex items-center gap-1 rounded-full border border-[#3B82F6]/40 bg-[#3B82F6]/10 px-3 py-1 text-xs text-[#60A5FA]"
+                className="inline-flex items-center gap-1 rounded-full border border-[#D95A2B]/40 bg-[#D95A2B]/10 px-3 py-1 text-xs text-[#E86D3F]"
               >
                 Query: “{q}” <X className="h-3 w-3" />
               </button>
@@ -293,17 +366,17 @@ export function CatalogPage() {
               <option value="name_asc">Name: A to Z</option>
             </select>
 
-            <div className="flex rounded-lg border border-white/10 bg-[#101520] p-0.5">
+            <div className="flex rounded-lg border border-white/10 bg-[#121419] p-0.5">
               <button
                 onClick={() => setView('grid')}
-                className={`rounded p-2 ${view === 'grid' ? 'bg-[#3B82F6] text-white' : 'text-[#9AA6B8]'}`}
+                className={`rounded p-2 ${view === 'grid' ? 'bg-[#D95A2B] text-white' : 'text-[#9DA3AE]'}`}
                 aria-label="Grid view"
               >
                 <LayoutGrid className="h-4 w-4" />
               </button>
               <button
                 onClick={() => setView('list')}
-                className={`rounded p-2 ${view === 'list' ? 'bg-[#3B82F6] text-white' : 'text-[#9AA6B8]'}`}
+                className={`rounded p-2 ${view === 'list' ? 'bg-[#D95A2B] text-white' : 'text-[#9DA3AE]'}`}
                 aria-label="List view"
               >
                 <List className="h-4 w-4" />
@@ -366,7 +439,7 @@ export function CatalogPage() {
                     >
                       Previous
                     </button>
-                    <span className="px-3 font-mono text-xs text-[#9AA6B8]">
+                    <span className="px-3 font-mono text-xs text-[#9DA3AE]">
                       Page {page} / {totalPages}
                     </span>
                     <button

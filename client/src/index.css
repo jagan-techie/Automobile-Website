@@ -3,18 +3,18 @@
 @tailwind utilities;
 
 :root {
-  --bg-void: #0b0e14;
-  --bg-surface: #11161f;
-  --bg-elevated: #171e2b;
-  --bg-glass: rgba(17, 22, 31, 0.84);
-  --accent-primary: #3b82f6;
-  --accent-hover: #60a5fa;
-  --accent-deep: #1d4ed8;
-  --text-primary: #edf1f7;
-  --text-secondary: #9aa6b8;
-  --text-muted: #647084;
-  --border-subtle: rgba(148, 163, 184, 0.14);
-  --border-strong: rgba(148, 163, 184, 0.26);
+  --bg-void: #0d0e11;
+  --bg-surface: #14161b;
+  --bg-elevated: #1b1e25;
+  --bg-glass: rgba(20, 22, 27, 0.86);
+  --accent-primary: #d95a2b;
+  --accent-hover: #e86d3f;
+  --accent-deep: #b5451d;
+  --text-primary: #f2f3f5;
+  --text-secondary: #9da3ae;
+  --text-muted: #6e7685;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
 }
 
 @layer base {
@@ -43,38 +43,37 @@
     letter-spacing: -0.025em;
   }
 
-  /* Refined thin slate scrollbar */
   ::-webkit-scrollbar {
     width: 7px;
     height: 7px;
   }
   ::-webkit-scrollbar-track {
-    background: #0b0e14;
+    background: #0d0e11;
   }
   ::-webkit-scrollbar-thumb {
-    background: #243044;
+    background: #2b2f38;
     border-radius: 99px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #3b4f6e;
+    background: #424854;
   }
 }
 
 @layer components {
   .glass-panel {
-    background: rgba(17, 22, 31, 0.94);
-    border: 1px solid rgba(148, 163, 184, 0.16);
-    box-shadow: 0 18px 42px -12px rgba(2, 6, 16, 0.7);
+    background: rgba(20, 22, 27, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.65);
   }
 
   @media (min-width: 768px) {
     .glass-panel {
-      background: rgba(17, 22, 31, 0.78);
+      background: rgba(20, 22, 27, 0.82);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       box-shadow:
-        0 20px 52px -16px rgba(2, 6, 16, 0.72),
-        inset 0 1px 0 rgba(226, 232, 240, 0.08);
+        0 20px 52px -16px rgba(0, 0, 0, 0.68),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
   }
 
@@ -88,66 +87,64 @@
   }
 
   .card-surface {
-    background: linear-gradient(180deg, #131924 0%, #10151f 100%);
-    border: 1px solid rgba(148, 163, 184, 0.13);
+    background: #14161b;
+    border: 1px solid rgba(255, 255, 255, 0.08);
   }
 
   .card-surface-hover {
     @apply transition-all duration-200 ease-out;
   }
   .card-surface-hover:hover {
-    background: linear-gradient(180deg, #171f2e 0%, #121824 100%);
-    border-color: rgba(96, 165, 250, 0.38);
-    box-shadow: 0 16px 34px -12px rgba(2, 6, 16, 0.78);
+    background: #181b21;
+    border-color: rgba(217, 90, 43, 0.38);
+    box-shadow: 0 16px 34px -14px rgba(0, 0, 0, 0.75);
   }
 
   .carbon-backdrop {
-    background-color: #0b0e14;
+    background-color: #0d0e11;
     background-image:
-      radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.07), transparent 55%),
-      linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
-    background-size: 100% 100%, 64px 64px, 64px 64px;
+      linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+    background-size: 64px 64px;
   }
 
   .text-gradient-metallic {
-    background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+    background: linear-gradient(180deg, #ffffff 0%, #c9ced6 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
   }
 
   .text-gradient-orange {
-    color: #60a5fa;
+    color: #e86d3f;
   }
 
-  /* Classic brushed steel & sapphire button styles */
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-[13px] font-semibold tracking-[-0.01em] text-white transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed;
-    background-color: #2563eb;
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.16) inset, 0 6px 18px -6px rgba(37, 99, 235, 0.55);
+    background-color: #d95a2b;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.14) inset, 0 6px 16px -6px rgba(217, 90, 43, 0.45);
   }
   .btn-primary:hover:not(:disabled) {
-    background-color: #3b82f6;
+    background-color: #e86d3f;
   }
   .btn-primary:active:not(:disabled) {
-    background-color: #1d4ed8;
+    background-color: #b5451d;
     transform: translateY(0.5px);
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-slate-400/20 bg-slate-200/[0.04] px-5 py-2.5 text-[13px] font-medium tracking-[-0.01em] text-[#EDF1F7] transition-colors duration-150 hover:border-slate-300/35 hover:bg-slate-200/[0.09] disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-white/[0.12] bg-white/[0.03] px-5 py-2.5 text-[13px] font-medium tracking-[-0.01em] text-[#F2F3F5] transition-colors duration-150 hover:border-white/25 hover:bg-white/[0.07] disabled:opacity-50;
   }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-[13px] font-medium text-[#9AA6B8] transition-colors hover:bg-slate-200/[0.06] hover:text-white;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-[13px] font-medium text-[#9DA3AE] transition-colors hover:bg-white/[0.05] hover:text-white;
   }
 
   .input-field {
-    @apply w-full rounded-lg border border-slate-400/20 bg-[#0D1119] px-3.5 py-2.5 text-base text-[#EDF1F7] placeholder:text-[#647084] transition-colors focus:border-[#3B82F6] focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/20 sm:text-[13px];
+    @apply w-full rounded-lg border border-white/[0.11] bg-[#0E1015] px-3.5 py-2.5 text-base text-[#F2F3F5] placeholder:text-[#6E7685] transition-colors focus:border-[#D95A2B] focus:outline-none focus:ring-2 focus:ring-[#D95A2B]/20 sm:text-[13px];
   }
 
   .label-field {
-    @apply mb-1.5 block text-[11px] font-medium text-[#9AA6B8];
+    @apply mb-1.5 block text-[11px] font-medium text-[#9DA3AE];
   }
 
   .tabular-nums {
@@ -158,7 +155,7 @@
 @keyframes hotspot-pulse {
   0% {
     transform: scale(1);
-    opacity: 0.7;
+    opacity: 0.72;
   }
   75% {
     transform: scale(1.95);

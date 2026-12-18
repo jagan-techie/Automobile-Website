@@ -1,18 +1,21 @@
 import { Link } from 'react-router-dom';
-import { ShoppingCart, ArrowUpRight, Wrench, Layers } from 'lucide-react';
+import { ShoppingCart, ArrowUpRight, Wrench, Layers, GitCompare, MessageSquare } from 'lucide-react';
 import { Product } from '../../types';
 import { getDisplayPrice } from '../../lib/format';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
+import { useCompare } from '../../context/CompareContext';
 import { useToast } from '../../context/ToastContext';
 import { StockBadge } from '../ui/Primitives';
 
 export function ProductCard({ product, view = 'grid' }: { product: Product; view?: 'grid' | 'list' }) {
   const { user } = useAuth();
   const { addItem } = useCart();
+  const { toggleCompare, isInCompare } = useCompare();
   const { showToast } = useToast();
   const price = getDisplayPrice(product, user);
   const imgUrl = product.images?.[0]?.url;
+  const comparing = isInCompare(product._id);
 
   const handleAdd = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -21,17 +24,30 @@ export function ProductCard({ product, view = 'grid' }: { product: Product; view
     showToast(`Added ${product.name} to cart`, 'success');
   };
 
+  const handleCompare = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const res = toggleCompare(product);
+    if (res.limitReached) showToast('Compare up to 3 spare parts at a time.', 'info');
+    else showToast(res.added ? 'Added to comparison tray' : 'Removed from comparison', 'info');
+  };
+
   if (view === 'list') {
     return (
-      <div className="card-surface card-surface-hover flex flex-col gap-4 rounded-2xl p-4 sm:flex-row sm:items-center">
+      <div className="card-surface card-surface-hover flex flex-col gap-4 rounded-xl p-4 sm:flex-row sm:items-center">
         <Link
           to={`/products/${product.slug}`}
-          className="relative flex h-28 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-[#0E131D] sm:w-40"
+          className="relative flex h-28 w-full shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-[#0E1015] sm:w-44"
         >
           {imgUrl ? (
-            <img src={imgUrl} alt={product.name} className="h-full w-full object-cover" loading="lazy" />
+            <img
+              src={imgUrl}
+              alt={product.name}
+              className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+              loading="lazy"
+            />
           ) : (
-            <div className="flex flex-col items-center gap-1 text-[#4E5564]">
+            <div className="flex flex-col items-center gap-1 text-[#5B6270]">
               <Wrench className="h-7 w-7" />
               <span className="font-mono text-[10px] uppercase">{product.partNumber}</span>
             </div>
@@ -40,29 +56,33 @@ export function ProductCard({ product, view = 'grid' }: { product: Product; view
 
         <div className="min-w-0 flex-1">
           <div className="mb-1 flex flex-wrap items-center gap-2">
-            <span className="font-mono text-[11px] font-semibold uppercase text-[#3B82F6]">
+            <span className="font-mono text-[11px] font-semibold text-[#E86D3F]">
               {product.partNumber}
             </span>
-            <span className="text-[11px] text-[#68758A]">•</span>
-            <span className="text-xs text-[#9AA6B8]">{product.brand}</span>
+            {product.oemReference && (
+              <span className="font-mono text-[10px] text-[#6E7685]">
+                OEM: {product.oemReference}
+              </span>
+            )}
+            <span className="text-[11px] text-[#9DA3AE]">· {product.brand}</span>
             <StockBadge status={product.stockStatus} stockQty={product.stockQty} />
           </div>
           <Link to={`/products/${product.slug}`}>
-            <h3 className="font-display text-lg font-semibold tracking-[-0.015em] text-white hover:text-[#60A5FA]">
+            <h3 className="font-display text-lg font-semibold tracking-[-0.015em] text-white hover:text-[#E86D3F]">
               {product.name}
             </h3>
           </Link>
           {product.shortDescription && (
-            <p className="mt-1 line-clamp-2 text-xs text-[#9AA6B8]">{product.shortDescription}</p>
+            <p className="mt-1 line-clamp-2 text-xs text-[#9DA3AE]">{product.shortDescription}</p>
           )}
           {product.compatibility && product.compatibility.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1.5">
               {product.compatibility.slice(0, 3).map((c, idx) => (
                 <span
                   key={idx}
-                  className="inline-flex items-center gap-1 rounded border border-white/10 bg-white/[0.03] px-2 py-0.5 text-[10px] text-[#D1D9E6]"
+                  className="inline-flex items-center gap-1 rounded border border-white/10 bg-white/[0.03] px-2 py-0.5 text-[10px] text-[#D1D5DC]"
                 >
-                  <Layers className="h-2.5 w-2.5 text-[#3B82F6]" />
+                  <Layers className="h-2.5 w-2.5 text-[#D95A2B]" />
                   {c.vehicleModel?.name || 'Commercial'}
                 </span>
               ))}
@@ -72,19 +92,31 @@ export function ProductCard({ product, view = 'grid' }: { product: Product; view
 
         <div className="flex shrink-0 items-center justify-between gap-4 border-t border-white/10 pt-3 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
           <div className="text-left sm:text-right">
-            <div className="text-[10px] uppercase tracking-wider text-[#68758A]">{price.label}</div>
-            <div className="font-mono text-lg font-bold text-white tabular-nums">{price.text}</div>
-            {product.minOrderQty > 1 && (
-              <div className="text-[10px] text-[#9AA6B8]">MOQ: {product.minOrderQty} units</div>
+            <div className="text-[10px] text-[#6E7685]">{price.label}</div>
+            <div className="font-mono text-base font-bold text-white tabular-nums">{price.text}</div>
+            {product.wholesalePrice != null && (
+              <div className="text-[10px] text-emerald-400">Wholesale pricing available</div>
             )}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={handleCompare}
+              className={`rounded-lg border p-2 text-xs transition-colors ${
+                comparing
+                  ? 'border-[#D95A2B] bg-[#D95A2B]/15 text-[#E86D3F]'
+                  : 'border-white/10 bg-white/[0.03] text-[#9DA3AE] hover:text-white'
+              }`}
+              title="Compare part"
+              aria-label={`Compare ${product.name}`}
+            >
+              <GitCompare className="h-3.5 w-3.5" />
+            </button>
             <button onClick={handleAdd} className="btn-primary py-2 text-xs">
               <ShoppingCart className="h-3.5 w-3.5" />
               Add
             </button>
             <Link to={`/products/${product.slug}`} className="btn-secondary py-2 px-3 text-xs">
-              View
+              Details
             </Link>
           </div>
         </div>
@@ -93,21 +125,21 @@ export function ProductCard({ product, view = 'grid' }: { product: Product; view
   }
 
   return (
-    <div className="card-surface card-surface-hover group flex h-full flex-col overflow-hidden rounded-2xl">
+    <div className="card-surface card-surface-hover group flex h-full flex-col overflow-hidden rounded-xl">
       <Link
         to={`/products/${product.slug}`}
-        className="relative flex aspect-[4/3] items-center justify-center overflow-hidden border-b border-white/[0.06] bg-[#0E131D]"
+        className="relative flex aspect-[4/3] items-center justify-center overflow-hidden border-b border-white/[0.06] bg-[#0E1015]"
       >
         {imgUrl ? (
           <img
             src={imgUrl}
             alt={product.name}
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
           />
         ) : (
           <div className="carbon-backdrop flex h-full w-full flex-col items-center justify-center gap-2 text-[#5B6270]">
-            <Wrench className="h-10 w-10 transition-colors group-hover:text-[#3B82F6]" />
+            <Wrench className="h-10 w-10 transition-colors group-hover:text-[#D95A2B]" />
             <span className="font-mono text-[11px] uppercase tracking-widest">
               {product.partNumber}
             </span>
@@ -116,52 +148,76 @@ export function ProductCard({ product, view = 'grid' }: { product: Product; view
         <div className="absolute left-3 top-3">
           <StockBadge status={product.stockStatus} />
         </div>
-        {product.isBestSeller && (
-          <span className="absolute right-3 top-3 rounded-full border border-[#3B82F6]/40 bg-[#3B82F6]/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#60A5FA] backdrop-blur-md">
-            Popular
-          </span>
-        )}
+        <button
+          onClick={handleCompare}
+          title={comparing ? 'Remove from comparison' : 'Compare this part'}
+          aria-label={comparing ? `Remove ${product.name} from compare` : `Compare ${product.name}`}
+          className={`absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-lg border backdrop-blur-md transition-colors ${
+            comparing
+              ? 'border-[#D95A2B] bg-[#D95A2B] text-white'
+              : 'border-white/15 bg-[#0D0E11]/75 text-[#D1D5DC] hover:border-[#D95A2B] hover:text-white'
+          }`}
+        >
+          <GitCompare className="h-3.5 w-3.5" />
+        </button>
       </Link>
 
       <div className="flex flex-1 flex-col p-4">
-        <div className="mb-1.5 flex items-center justify-between gap-2">
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-wide text-[#3B82F6]">
+        <div className="mb-1 flex items-center justify-between gap-2">
+          <span className="font-mono text-[11px] font-semibold text-[#E86D3F]">
             {product.partNumber}
           </span>
-          <span className="truncate text-[11px] text-[#68758A]">{product.brand}</span>
+          <span className="truncate text-[11px] text-[#6E7685]">{product.brand}</span>
         </div>
 
         <Link to={`/products/${product.slug}`}>
-          <h3 className="font-display text-[17px] font-semibold leading-snug tracking-[-0.015em] text-white transition-colors group-hover:text-[#60A5FA]">
+          <h3 className="font-display text-[16px] font-semibold leading-snug tracking-[-0.015em] text-white transition-colors group-hover:text-[#E86D3F]">
             {product.name}
           </h3>
         </Link>
 
-        <p className="mt-1.5 line-clamp-2 flex-1 text-xs leading-relaxed text-[#9AA6B8]">
+        <p className="mt-1.5 line-clamp-2 flex-1 text-xs leading-relaxed text-[#9DA3AE]">
           {product.shortDescription || product.category?.name || 'Commercial spare component.'}
         </p>
 
+        {product.compatibility && product.compatibility.length > 0 && (
+          <div className="mt-2.5 flex items-center gap-1.5 truncate text-[10px] text-[#8B92A0]">
+            <Layers className="h-3 w-3 shrink-0 text-[#D95A2B]" />
+            <span className="truncate">
+              {product.compatibility.map((c) => c.vehicleModel?.name).filter(Boolean).join(', ')}
+            </span>
+          </div>
+        )}
+
         <div className="mt-4 flex items-end justify-between gap-2 border-t border-white/[0.07] pt-3.5">
           <div>
-            <div className="text-[10px] uppercase tracking-wider text-[#68758A]">{price.label}</div>
-            <div className="font-mono text-base font-bold text-white tabular-nums">{price.text}</div>
+            <div className="text-[10px] text-[#6E7685]">{price.label}</div>
+            <div className="font-mono text-[15px] font-bold text-white tabular-nums">{price.text}</div>
           </div>
           <div className="flex items-center gap-1.5">
+            <Link
+              to={`/contact?part=${encodeURIComponent(product.name)}&partNo=${encodeURIComponent(product.partNumber)}`}
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-[#9DA3AE] transition-colors hover:border-white/25 hover:text-white"
+              title="Quick Enquiry"
+              aria-label={`Enquire about ${product.name}`}
+            >
+              <MessageSquare className="h-3.5 w-3.5" />
+            </Link>
             <button
               onClick={handleAdd}
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-white/[0.05] text-white transition-colors hover:border-[#3B82F6] hover:bg-[#3B82F6]"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#D95A2B]/40 bg-[#D95A2B]/15 text-[#E86D3F] transition-colors hover:bg-[#D95A2B] hover:text-white"
               title="Add to Cart"
               aria-label={`Add ${product.name} to cart`}
             >
-              <ShoppingCart className="h-4 w-4" />
+              <ShoppingCart className="h-3.5 w-3.5" />
             </button>
             <Link
               to={`/products/${product.slug}`}
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-[#D1D9E6] transition-colors hover:border-white/30 hover:text-white"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-[#D1D5DC] transition-colors hover:border-white/25 hover:text-white"
               title="View Details"
               aria-label={`View ${product.name}`}
             >
-              <ArrowUpRight className="h-4 w-4" />
+              <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
         </div>

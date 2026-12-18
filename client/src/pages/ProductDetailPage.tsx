@@ -11,6 +11,8 @@ import {
   Star,
   ZoomIn,
   ShieldCheck,
+  Share2,
+  FileText,
 } from 'lucide-react';
 import { apiRequest } from '../lib/api';
 import {
@@ -151,22 +153,45 @@ export function ProductDetailPage() {
     }
   };
 
+  const handleShare = async () => {
+    const shareUrl = window.location.href;
+    const shareData = {
+      title: `${product.name} (${product.partNumber}) — Royal Manoj Agencies`,
+      text: product.shortDescription || `Commercial spare part ${product.partNumber}`,
+      url: shareUrl,
+    };
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else {
+        await navigator.clipboard.writeText(shareUrl);
+        showToast('Product link copied to clipboard!', 'success');
+      }
+    } catch {
+      // user cancelled share sheet
+    }
+  };
+
+  const warrantySpec = product.specifications?.find((s) =>
+    s.label.toLowerCase().includes('warranty')
+  );
+
   const images = product.images || [];
   const currentImg = images[activeImg]?.url;
 
   return (
-    <div className="min-h-screen bg-[#0B0E14] pb-20 pt-24">
+    <div className="min-h-screen bg-[#0D0E11] pb-20 pt-24">
       <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10">
         {/* Breadcrumb */}
-        <div className="mb-6 flex flex-wrap items-center gap-2 text-xs text-[#9AA6B8]">
-          <Link to="/catalog" className="inline-flex items-center gap-1 hover:text-[#3B82F6]">
+        <div className="mb-6 flex flex-wrap items-center gap-2 text-xs text-[#9DA3AE]">
+          <Link to="/catalog" className="inline-flex items-center gap-1 hover:text-[#D95A2B]">
             <ArrowLeft className="h-3.5 w-3.5" />
             Catalog
           </Link>
           <span>/</span>
           <Link
             to={`/catalog?category=${product.category?.slug || ''}`}
-            className="hover:text-[#3B82F6]"
+            className="hover:text-[#D95A2B]"
           >
             {product.category?.name || 'Parts'}
           </Link>
@@ -178,7 +203,7 @@ export function ProductDetailPage() {
         <div className="grid gap-10 lg:grid-cols-2">
           {/* Gallery */}
           <div className="space-y-4">
-            <div className="card-surface relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl bg-[#0E131D]">
+            <div className="card-surface relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl bg-[#0E1015]">
               {currentImg ? (
                 <>
                   <img
@@ -189,7 +214,7 @@ export function ProductDetailPage() {
                   />
                   <button
                     onClick={() => setZoomOpen(true)}
-                    className="absolute bottom-3 right-3 rounded-lg border border-white/15 bg-black/70 p-2 text-white backdrop-blur-md hover:border-[#3B82F6]"
+                    className="absolute bottom-3 right-3 rounded-lg border border-white/15 bg-black/70 p-2 text-white backdrop-blur-md hover:border-[#D95A2B]"
                     aria-label="Zoom image"
                   >
                     <ZoomIn className="h-4 w-4" />
@@ -201,7 +226,7 @@ export function ProductDetailPage() {
                   <span className="font-mono text-xs uppercase tracking-widest">
                     {product.partNumber}
                   </span>
-                  <span className="text-[11px] text-[#68758A]">
+                  <span className="text-[11px] text-[#6E7685]">
                     Product photo can be uploaded in Admin Dashboard
                   </span>
                 </div>
@@ -215,7 +240,7 @@ export function ProductDetailPage() {
                     key={i}
                     onClick={() => setActiveImg(i)}
                     className={`h-20 w-24 shrink-0 overflow-hidden rounded-xl border ${
-                      activeImg === i ? 'border-[#3B82F6]' : 'border-white/10 opacity-70 hover:opacity-100'
+                      activeImg === i ? 'border-[#D95A2B]' : 'border-white/10 opacity-70 hover:opacity-100'
                     }`}
                   >
                     <img src={img.url} alt="" className="h-full w-full object-cover" />
@@ -230,7 +255,7 @@ export function ProductDetailPage() {
             <div>
               <div className="mb-2 flex flex-wrap items-center gap-2.5">
                 <StockBadge status={product.stockStatus} stockQty={product.stockQty} />
-                <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#D1D9E6]">
+                <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#D1D5DC]">
                   {product.brand}
                 </span>
                 {product.reviewCount > 0 && (
@@ -245,10 +270,10 @@ export function ProductDetailPage() {
                 {product.name}
               </h1>
 
-              <div className="mt-3 flex flex-wrap items-center gap-3 font-mono text-xs text-[#9AA6B8]">
+              <div className="mt-3 flex flex-wrap items-center gap-3 font-mono text-xs text-[#9DA3AE]">
                 <button
                   onClick={handleCopy}
-                  className="inline-flex items-center gap-1.5 rounded border border-white/15 bg-white/[0.04] px-2.5 py-1 text-white hover:border-[#3B82F6]"
+                  className="inline-flex items-center gap-1.5 rounded border border-white/15 bg-white/[0.04] px-2.5 py-1 text-white hover:border-[#D95A2B]"
                 >
                   <span>PART: {product.partNumber}</span>
                   {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
@@ -261,13 +286,13 @@ export function ProductDetailPage() {
               </div>
             </div>
 
-            <p className="text-sm leading-relaxed text-[#D1D9E6]">{product.description}</p>
+            <p className="text-sm leading-relaxed text-[#D1D5DC]">{product.description}</p>
 
             {/* Pricing & Tier Card */}
             <div className="glass-panel rounded-2xl p-5">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <div className="text-[11px] font-semibold uppercase tracking-widest text-[#3B82F6]">
+                  <div className="text-[11px] font-semibold uppercase tracking-widest text-[#D95A2B]">
                     {tier.label}
                   </div>
                   <div className="mt-0.5 font-mono text-3xl font-bold text-white tabular-nums">
@@ -282,10 +307,10 @@ export function ProductDetailPage() {
                 </div>
 
                 <div className="flex flex-col items-end">
-                  <span className="text-[10px] uppercase tracking-wider text-[#68758A]">
+                  <span className="text-[10px] uppercase tracking-wider text-[#6E7685]">
                     Quantity (MOQ: {product.minOrderQty || 1})
                   </span>
-                  <div className="mt-1.5 flex items-center rounded-lg border border-white/15 bg-[#101520]">
+                  <div className="mt-1.5 flex items-center rounded-lg border border-white/15 bg-[#121419]">
                     <button
                       onClick={() => setQty((q) => Math.max(product.minOrderQty || 1, q - 1))}
                       className="px-3 py-1.5 text-white hover:bg-white/10"
@@ -312,7 +337,7 @@ export function ProductDetailPage() {
               </div>
 
               {!tier.isQuote && tier.unitPrice != null && (
-                <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3 text-xs text-[#9AA6B8]">
+                <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3 text-xs text-[#9DA3AE]">
                   <span>Estimated Line Total ({qty} units)</span>
                   <span className="font-mono text-sm font-bold text-white tabular-nums">
                     {formatMoney(tier.unitPrice * qty, product.currency)}
@@ -326,9 +351,9 @@ export function ProductDetailPage() {
                   {product.pricingTiers.map((t, idx) => (
                     <div
                       key={idx}
-                      className="rounded-lg border border-white/10 bg-[#0E131D] p-2.5 text-center"
+                      className="rounded-lg border border-white/10 bg-[#0E1015] p-2.5 text-center"
                     >
-                      <div className="font-mono text-[10px] text-[#9AA6B8]">
+                      <div className="font-mono text-[10px] text-[#9DA3AE]">
                         {t.minQty}
                         {t.maxQty ? `–${t.maxQty}` : '+'} units
                       </div>
@@ -352,19 +377,39 @@ export function ProductDetailPage() {
                   to={`/contact?part=${encodeURIComponent(product.name)}&partNo=${encodeURIComponent(product.partNumber)}&qty=${qty}`}
                   className="btn-secondary py-3"
                 >
-                  Enquire Now
+                  <FileText className="h-4 w-4" />
+                  Request Quotation
                 </Link>
               </div>
-              {waUrl && (
-                <a
-                  href={waUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-emerald-500/35 bg-emerald-500/10 py-2.5 text-xs font-semibold text-emerald-400 transition-colors hover:bg-emerald-500/20"
+              <div className="mt-3 flex gap-2">
+                {waUrl && (
+                  <a
+                    href={waUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-emerald-500/35 bg-emerald-500/10 py-2.5 text-xs font-semibold text-emerald-400 transition-colors hover:bg-emerald-500/20"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    Enquire on WhatsApp
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={handleShare}
+                  className="btn-secondary px-4 py-2.5 text-xs"
+                  aria-label="Share product"
                 >
-                  <MessageCircle className="h-4 w-4" />
-                  Enquire on WhatsApp (Pre-filled Part Details)
-                </a>
+                  <Share2 className="h-3.5 w-3.5" />
+                  Share
+                </button>
+              </div>
+              {warrantySpec && (
+                <div className="mt-3 flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-[#D1D5DC]">
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-[#E86D3F]" />
+                  <span>
+                    <strong>{warrantySpec.label}:</strong> {warrantySpec.value}
+                  </span>
+                </div>
               )}
             </div>
           </div>
@@ -380,13 +425,13 @@ export function ProductDetailPage() {
               <dl className="divide-y divide-white/[0.07] text-sm">
                 {product.specifications.map((s, idx) => (
                   <div key={idx} className="flex items-center justify-between gap-4 py-3">
-                    <dt className="text-[#9AA6B8]">{s.label}</dt>
+                    <dt className="text-[#9DA3AE]">{s.label}</dt>
                     <dd className="text-right font-medium text-white">{s.value}</dd>
                   </div>
                 ))}
               </dl>
             ) : (
-              <p className="text-sm text-[#68758A]">
+              <p className="text-sm text-[#6E7685]">
                 No additional specifications recorded yet. Contact us to confirm exact dimensions and OEM fitment.
               </p>
             )}
@@ -401,27 +446,27 @@ export function ProductDetailPage() {
                 {product.compatibility.map((c, idx) => (
                   <div
                     key={idx}
-                    className="flex items-start gap-3 rounded-xl border border-white/10 bg-[#101520] p-3.5"
+                    className="flex items-start gap-3 rounded-xl border border-white/10 bg-[#121419] p-3.5"
                   >
-                    <Layers className="mt-0.5 h-4 w-4 shrink-0 text-[#3B82F6]" />
+                    <Layers className="mt-0.5 h-4 w-4 shrink-0 text-[#D95A2B]" />
                     <div>
                       <div className="text-sm font-semibold text-white">
                         {c.vehicleModel?.name || 'Commercial Vehicle'}
                       </div>
                       {c.variants?.length > 0 && (
-                        <div className="mt-0.5 text-xs text-[#9AA6B8]">
+                        <div className="mt-0.5 text-xs text-[#9DA3AE]">
                           Variants: {c.variants.join(', ')}
                         </div>
                       )}
                       {c.engineSpec && (
-                        <div className="text-xs text-[#68758A]">Engine: {c.engineSpec}</div>
+                        <div className="text-xs text-[#6E7685]">Engine: {c.engineSpec}</div>
                       )}
                     </div>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-[#68758A]">
+              <p className="text-sm text-[#6E7685]">
                 Universal or unlisted fitment — please confirm with your chassis/engine number.
               </p>
             )}
@@ -435,7 +480,7 @@ export function ProductDetailPage() {
               Customer Reviews ({reviews.length})
             </h2>
             {reviews.length === 0 ? (
-              <p className="text-sm text-[#68758A]">
+              <p className="text-sm text-[#6E7685]">
                 No approved reviews yet for this component. Be the first workshop or buyer to share feedback.
               </p>
             ) : (
@@ -444,13 +489,13 @@ export function ProductDetailPage() {
                   <div key={r._id} className="border-b border-white/[0.07] pb-4 last:border-b-0">
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-semibold text-white">{r.authorName}</span>
-                      <span className="flex gap-0.5 text-[#3B82F6]">
+                      <span className="flex gap-0.5 text-[#D95A2B]">
                         {Array.from({ length: r.rating }).map((_, i) => (
                           <Star key={i} className="h-3.5 w-3.5 fill-current" />
                         ))}
                       </span>
                     </div>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#9AA6B8]">{r.comment}</p>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#9DA3AE]">{r.comment}</p>
                   </div>
                 ))}
               </div>
@@ -484,8 +529,8 @@ export function ProductDetailPage() {
                     onClick={() => setRevRating(n)}
                     className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${
                       revRating >= n
-                        ? 'border-[#3B82F6] bg-[#3B82F6]/15 text-[#60A5FA]'
-                        : 'border-white/10 text-[#68758A]'
+                        ? 'border-[#D95A2B] bg-[#D95A2B]/15 text-[#E86D3F]'
+                        : 'border-white/10 text-[#6E7685]'
                     }`}
                   >
                     {n} ★

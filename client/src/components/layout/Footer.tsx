@@ -17,7 +17,7 @@ export function Footer() {
   const locationDisplay = settings.locationLabel || settings.businessName || 'Royal Manoj Agencies';
 
   return (
-    <footer className="border-t border-white/10 bg-[#080B10] text-[#9AA6B8]">
+    <footer className="border-t border-white/10 bg-[#0A0B0E] text-[#9DA3AE]">
       <div className="mx-auto max-w-[1360px] px-4 py-14 sm:px-6 lg:px-10">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           {/* Brand */}
@@ -25,8 +25,8 @@ export function Footer() {
             <div className="mb-4">
               <BrandLogo size="lg" showTagline />
             </div>
-            <p className="text-sm leading-relaxed text-[#9AA6B8]">{settings.tagline}</p>
-            <p className="mt-3 text-xs text-[#68758A]">{settings.footerNote}</p>
+            <p className="text-sm leading-relaxed text-[#9DA3AE]">{settings.tagline}</p>
+            <p className="mt-3 text-xs text-[#6E7685]">{settings.footerNote}</p>
           </div>
 
           {/* Quick Links */}
@@ -35,11 +35,11 @@ export function Footer() {
               Platform
             </h4>
             <ul className="space-y-2.5 text-sm">
-              <li><Link to="/" className="hover:text-[#3B82F6]">3D Vehicle Showroom</Link></li>
-              <li><Link to="/catalog" className="hover:text-[#3B82F6]">Spare Parts Catalog</Link></li>
-              <li><Link to="/wholesale" className="hover:text-[#3B82F6]">Wholesale Portal</Link></li>
-              <li><Link to="/track" className="hover:text-[#3B82F6]">Track Order / Quote</Link></li>
-              <li><Link to="/contact" className="hover:text-[#3B82F6]">Contact & Feedback</Link></li>
+              <li><Link to="/" className="hover:text-[#D95A2B]">3D Vehicle Showroom</Link></li>
+              <li><Link to="/catalog" className="hover:text-[#D95A2B]">Spare Parts Catalog</Link></li>
+              <li><Link to="/wholesale" className="hover:text-[#D95A2B]">Wholesale Portal</Link></li>
+              <li><Link to="/track" className="hover:text-[#D95A2B]">Track Order / Quote</Link></li>
+              <li><Link to="/contact" className="hover:text-[#D95A2B]">Contact & Feedback</Link></li>
             </ul>
           </div>
 
@@ -49,10 +49,10 @@ export function Footer() {
               Vehicle Lines
             </h4>
             <ul className="space-y-2.5 text-sm">
-              <li><Link to="/catalog?vehicle=bolero" className="hover:text-[#3B82F6]">Mahindra Bolero Pickup</Link></li>
-              <li><Link to="/catalog?vehicle=eicher" className="hover:text-[#3B82F6]">Eicher Commercial Trucks</Link></li>
-              <li><Link to="/catalog?vehicle=heavy-lorry" className="hover:text-[#3B82F6]">Heavy Duty Lorries</Link></li>
-              <li><Link to="/catalog?vehicle=commercial" className="hover:text-[#3B82F6]">Compatible Commercial Parts</Link></li>
+              <li><Link to="/catalog?vehicle=bolero" className="hover:text-[#D95A2B]">Mahindra Bolero Pickup</Link></li>
+              <li><Link to="/catalog?vehicle=eicher" className="hover:text-[#D95A2B]">Eicher Commercial Trucks</Link></li>
+              <li><Link to="/catalog?vehicle=heavy-lorry" className="hover:text-[#D95A2B]">Heavy Duty Lorries</Link></li>
+              <li><Link to="/catalog?vehicle=commercial" className="hover:text-[#D95A2B]">Compatible Commercial Parts</Link></li>
             </ul>
           </div>
 
@@ -64,30 +64,30 @@ export function Footer() {
             <ul className="space-y-3 text-sm">
               {settings.ownerName && (
                 <li className="flex items-start gap-2.5">
-                  <User className="mt-0.5 h-4 w-4 shrink-0 text-[#60A5FA]" />
-                  <span className="text-[#EDF1F7]">
+                  <User className="mt-0.5 h-4 w-4 shrink-0 text-[#E86D3F]" />
+                  <span className="text-[#F2F3F5]">
                     Proprietor: <strong className="font-semibold">{settings.ownerName}</strong>
                   </span>
                 </li>
               )}
               <li className="flex items-start gap-2.5">
-                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#60A5FA]" />
+                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#E86D3F]" />
                 {settings.phone ? (
                   <a href={`tel:${settings.phone.replace(/\s+/g, '')}`} className="hover:text-white tabular-nums">
                     {settings.phone}
                   </a>
                 ) : (
-                  <span className="text-[#68758A]">Phone not configured yet</span>
+                  <span className="text-[#6E7685]">Phone not configured yet</span>
                 )}
               </li>
               <li className="flex items-start gap-2.5">
-                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#60A5FA]" />
+                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#E86D3F]" />
                 {settings.email ? (
                   <a href={`mailto:${settings.email}`} className="hover:text-white break-all">
                     {settings.email}
                   </a>
                 ) : (
-                  <span className="text-[#68758A]">Email not configured yet</span>
+                  <span className="text-[#6E7685]">Email not configured yet</span>
                 )}
               </li>
               <li className="flex items-start gap-2.5">
@@ -97,25 +97,25 @@ export function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     title="Open shop location in Google Maps"
-                    className="group flex items-start gap-2.5 text-[#D1D9E6] transition-colors hover:text-white"
+                    className="group flex items-start gap-2.5 text-[#D1D5DC] transition-colors hover:text-white"
                   >
-                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#60A5FA] transition-transform group-hover:scale-110" />
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#E86D3F] transition-transform group-hover:scale-110" />
                     <span className="flex flex-col">
-                      <span className="inline-flex items-center gap-1 font-medium text-white group-hover:text-[#60A5FA]">
+                      <span className="inline-flex items-center gap-1 font-medium text-white group-hover:text-[#E86D3F]">
                         {locationDisplay}
                         <ExternalLink className="h-3 w-3 opacity-70" />
                       </span>
-                      {fullAddress && <span className="text-xs text-[#9AA6B8]">{fullAddress}</span>}
+                      {fullAddress && <span className="text-xs text-[#9DA3AE]">{fullAddress}</span>}
                     </span>
                   </a>
                 ) : (
                   <>
-                    <Link to="/contact#location" title="Shop location" className="mt-0.5 shrink-0 text-[#60A5FA] hover:text-white">
+                    <Link to="/contact#location" title="Shop location" className="mt-0.5 shrink-0 text-[#E86D3F] hover:text-white">
                       <MapPin className="h-4 w-4" />
                     </Link>
                     <span className="flex flex-col">
-                      <span className="font-medium text-[#D1D9E6]">{locationDisplay}</span>
-                      <span className="text-xs text-[#68758A]">
+                      <span className="font-medium text-[#D1D5DC]">{locationDisplay}</span>
+                      <span className="text-xs text-[#6E7685]">
                         {fullAddress || 'Add shop coordinates in Admin Settings'}
                       </span>
                     </span>
@@ -124,7 +124,7 @@ export function Footer() {
               </li>
               {settings.workingHours && (
                 <li className="flex items-start gap-2.5">
-                  <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#60A5FA]" />
+                  <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#E86D3F]" />
                   <span>{settings.workingHours}</span>
                 </li>
               )}
@@ -143,7 +143,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-[#68758A] sm:flex-row">
+        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-[#6E7685] sm:flex-row">
           <span>© {new Date().getFullYear()} {settings.businessName}. All rights reserved.</span>
           <span>Wholesale &amp; Retail Commercial Spare Parts Platform</span>
         </div>
