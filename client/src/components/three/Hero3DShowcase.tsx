@@ -7,17 +7,16 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   ArrowRight,
-  Rotate3D,
   Crosshair,
   ChevronLeft,
   ChevronRight,
-  Sparkles,
-  Box,
   Play,
   Pause,
 } from 'lucide-react';
 import { BoleroPickupModel, EicherTruckModel, HeavyLorryModel } from './VehicleModels';
 import { GltfVehicleModel } from './GltfVehicleModel';
+import { getVehicleTextures } from './vehicleTextures';
+import { useLanguage } from '../../context/LanguageContext';
 import { SHOWCASE_VEHICLES, VehicleHeroKey, HotspotDefinition } from './vehicleMeta';
 import { Product } from '../../types';
 import { apiRequest } from '../../lib/api';
@@ -59,11 +58,12 @@ function Live3DStage({
 }) {
   const groupRef = useRef<THREE.Group>(null);
   const current = SHOWCASE_VEHICLES[activeVehicleIdx];
+  const tex = React.useMemo(() => getVehicleTextures(), []);
 
   useFrame((_state, delta) => {
     const safeDelta = Math.min(delta, 0.05);
     if (groupRef.current && autoRotate) {
-      groupRef.current.rotation.y += safeDelta * 0.28;
+      groupRef.current.rotation.y += safeDelta * 0.24;
     }
   });
 
@@ -73,7 +73,13 @@ function Live3DStage({
     return pins.map((hs) => {
       const isActive = activePart === hs.key;
       return (
-        <Html key={hs.key} position={hs.position} center distanceFactor={isMobile ? 12 : 11} zIndexRange={[10, 0]}>
+        <Html
+          key={hs.key}
+          position={hs.position}
+          center
+          distanceFactor={isMobile ? 15 : 14}
+          zIndexRange={[10, 0]}
+        >
           <button
             type="button"
             onMouseEnter={() => {
@@ -87,16 +93,18 @@ function Live3DStage({
               onSelectPart(hs.key);
             }}
             aria-label={`Inspect ${hs.label}`}
-            className={`group relative flex items-center justify-center rounded-full border touch-manipulation transition-transform ${
-              isMobile ? 'h-8 w-8' : 'h-6 w-6'
+            className={`group relative flex items-center justify-center rounded-full border touch-manipulation transition-all ${
+              isMobile ? 'h-5 w-5' : 'h-3 w-3'
             } ${
               isActive
-                ? 'scale-125 border-white bg-[#F49B5A] shadow-glow-lg'
-                : 'border-[#F49B5A]/85 bg-[#0A1224]/85 hover:scale-110 hover:bg-[#F49B5A]'
+                ? 'scale-150 border-white bg-[#F49B5A] shadow-glow-lg opacity-100'
+                : 'border-[#F49B5A]/75 bg-[#0A1224]/55 opacity-75 hover:scale-150 hover:bg-[#F49B5A] hover:opacity-100'
             }`}
           >
-            {!isMobile && <span className="hotspot-ring absolute inset-0 rounded-full border border-[#F49B5A]" />}
-            <span className={`rounded-full bg-white ${isMobile ? 'h-2.5 w-2.5' : 'h-2 w-2'}`} />
+            {!isMobile && (
+              <span className="hotspot-ring absolute inset-0 rounded-full border border-[#F49B5A]/45" />
+            )}
+            <span className={`rounded-full bg-white ${isMobile ? 'h-1.5 w-1.5' : 'h-1 w-1'}`} />
             {!isMobile && (
               <span className="pointer-events-none absolute -top-7 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded border border-white/15 bg-[#0B1426]/95 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white shadow-lg group-hover:block">
                 {hs.label}
@@ -110,29 +118,96 @@ function Live3DStage({
 
   return (
     <>
-      <ambientLight intensity={isMobile ? 0.65 : 0.45} />
+      {/* High-contrast photographic studio rig (warm amber left-rear kicker vs cool white front key) */}
+      <hemisphereLight args={['#DDE6F5', '#232830', isMobile ? 0.92 : 0.78]} />
+      <ambientLight intensity={isMobile ? 0.36 : 0.24} />
+
+      {/* Main cool-white overhead studio softbox key */}
       <directionalLight
-        position={[8, 12, 8]}
-        intensity={2.4}
+        position={[6, 10, 8]}
+        intensity={2.95}
         castShadow={!isMobile}
         shadow-mapSize={[1024, 1024]}
-        color="#FFF5EB"
+        color="#F8FAFF"
       />
-      <directionalLight position={[-10, 6, -6]} intensity={1.55} color="#F8B17C" />
-      {!isMobile && <pointLight position={[0, 4.5, 4]} intensity={1.2} color="#CFD8EA" />}
+      {/* Signature dramatic warm amber-orange kicker glowing down left-rear edge (exact match to all 3 photos!) */}
+      <directionalLight position={[-10, 3.2, 4.8]} intensity={3.35} color="#F2843C" />
+      <pointLight position={[-5.2, 2.2, 2.2]} intensity={isMobile ? 1.8 : 2.6} distance={14} decay={2} color="#FF964A" />
+      {/* Cool studio rear-right separation fill so dark rear faces stay crisp */}
+      <directionalLight position={[-6, 6.5, -10]} intensity={1.95} color="#CBDDF8" />
+      {!isMobile && <pointLight position={[4.2, 1.8, 5.5]} intensity={1.25} color="#FFF0DC" />}
 
+      {/* 6-sided high-contrast studio softbox reflections */}
       <Environment resolution={isMobile ? 64 : 256} frames={1}>
-        <Lightformer form="rect" intensity={2.4} position={[0, 8, 2]} rotation={[Math.PI / 2, 0, 0]} scale={[14, 4, 1]} color="#ffffff" />
-        <Lightformer form="rect" intensity={2.0} position={[-8, 3, 2]} rotation={[0, Math.PI / 2, 0]} scale={[8, 3, 1]} color="#F8B17C" />
-        {!isMobile && (
-          <Lightformer form="ring" intensity={1.2} position={[8, 4, -4]} rotation={[0, -Math.PI / 2, 0]} scale={6} color="#9BB2D6" />
-        )}
+        <Lightformer
+          form="rect"
+          intensity={3.2}
+          position={[0, 8.2, 1.2]}
+          rotation={[Math.PI / 2, 0, 0]}
+          scale={[18, 6.5, 1]}
+          color="#FFFFFF"
+        />
+        <Lightformer
+          form="rect"
+          intensity={2.2}
+          position={[0, 2.2, 9.5]}
+          rotation={[0, Math.PI, 0]}
+          scale={[14, 3.2, 1]}
+          color="#F5F8FD"
+        />
+        <Lightformer
+          form="rect"
+          intensity={1.8}
+          position={[0, 2.6, -9.5]}
+          rotation={[0, 0, 0]}
+          scale={[14, 3.6, 1]}
+          color="#CFDDF4"
+        />
+        {/* Tall warm amber strip light wrapping left-rear quarter */}
+        <Lightformer
+          form="rect"
+          intensity={3.4}
+          position={[-9.5, 2.6, 2.2]}
+          rotation={[0, Math.PI / 2, 0]}
+          scale={[10, 4.5, 1]}
+          color="#F5883D"
+        />
+        <Lightformer
+          form="rect"
+          intensity={1.7}
+          position={[9.5, 3.2, 1]}
+          rotation={[0, -Math.PI / 2, 0]}
+          scale={[10, 3.5, 1]}
+          color="#C9D8EE"
+        />
       </Environment>
 
-      {/* Subtle translucent floor grid lets studio background shine through */}
-      <gridHelper args={[32, 32, '#F49B5A33', '#ffffff12']} position={[0, 0.004, 0]} />
+      {/* Deep obsidian-charcoal cyclorama fog fading floor cleanly to background */}
+      <fog attach="fog" args={['#05080F', 11, 23]} />
 
-      <group ref={groupRef} rotation={[0, -0.52, 0]}>
+      {/* Sleek satin-glossy dark showroom floor catching subtle warm rim reflections */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.006, 0]} receiveShadow>
+        <circleGeometry args={[18, 64]} />
+        <meshStandardMaterial
+          map={tex.studioFloorMap}
+          roughness={0.28}
+          metalness={0.48}
+          envMapIntensity={1.25}
+        />
+      </mesh>
+      {/* Subtle luxury turntable hairline ring */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.003, 0]}>
+        <planeGeometry args={[9.4, 9.4]} />
+        <meshBasicMaterial
+          map={tex.turntableRingMap}
+          transparent
+          opacity={0.48}
+          depthWrite={false}
+        />
+      </mesh>
+
+      {/* Initial rotation shows hero front ¾ angle right like the studio render */}
+      <group ref={groupRef} rotation={[0, -0.58, 0]}>
         {glbUrl ? (
           <Suspense fallback={null}>
             <GltfVehicleModel
@@ -174,22 +249,24 @@ function Live3DStage({
 
       {isMobile ? (
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]}>
-          <circleGeometry args={[3.4, 24]} />
-          <meshBasicMaterial color="#000000" transparent opacity={0.4} />
+          <circleGeometry args={[3.6, 24]} />
+          <meshBasicMaterial color="#000000" transparent opacity={0.38} />
         </mesh>
       ) : (
         <ContactShadows frames={1} position={[0, 0.01, 0]} opacity={0.62} scale={16} blur={2.4} far={5} />
       )}
 
-      {/* Full smooth 360° drag/touch orbit for ALL vehicles */}
+      {/* Wide-angle free ANY-direction 3D orbit (left, right, up, down & zoom) */}
       <OrbitControls
         enablePan={false}
-        enableZoom={false}
+        enableZoom={!isMobile}
+        minDistance={5.5}
+        maxDistance={16}
         enableDamping
         dampingFactor={0.07}
-        minPolarAngle={0.65}
-        maxPolarAngle={1.52}
-        target={[0, 1.05, 0]}
+        minPolarAngle={0.22}
+        maxPolarAngle={1.54}
+        target={[0, 1.0, 0]}
       />
     </>
   );
@@ -198,7 +275,9 @@ function Live3DStage({
 function checkWebGLSupport(): boolean {
   try {
     const canvas = document.createElement('canvas');
-    return Boolean(window.WebGLRenderingContext && (canvas.getContext('webgl') || canvas.getContext('experimental-webgl')));
+    return Boolean(
+      window.WebGLRenderingContext && (canvas.getContext('webgl') || canvas.getContext('experimental-webgl'))
+    );
   } catch {
     return false;
   }
@@ -206,22 +285,19 @@ function checkWebGLSupport(): boolean {
 
 export function Hero3DShowcase() {
   const navigate = useNavigate();
+  const { t } = useLanguage();
 
   const wrapperRef = useRef<HTMLDivElement>(null);
   const lastWidthRef = useRef(typeof window !== 'undefined' ? window.innerWidth : 1280);
-  const touchStartX = useRef<number | null>(null);
 
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
   );
-  // Start in 360° studio-backed interactive mode OR toggle smoothly between studio image & live 360° 3D!
-  const [viewMode, setViewMode] = useState<'studio' | 'live3d'>('studio');
   const [autoRotate, setAutoRotate] = useState(true);
   const [activeIdx, setActiveIdx] = useState(0);
   const [hoveredPart, setHoveredPart] = useState<string | null>(null);
   const [showHotspots, setShowHotspots] = useState(true);
   const [contextLost, setContextLost] = useState(false);
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
   const [hotspotData, setHotspotData] = useState<Record<VehicleHeroKey, Record<string, Product>>>({
     bolero: {},
     eicher: {},
@@ -234,7 +310,7 @@ export function Hero3DShowcase() {
   });
   const [webglReady] = useState(() => (typeof window !== 'undefined' ? checkWebGLSupport() : true));
 
-  // Automatically detect photorealistic .glb 3D models placed in client/public/models/
+  // Silently auto-detect optional photorealistic .glb 3D models placed in client/public/models/
   useEffect(() => {
     let active = true;
     const keys: VehicleHeroKey[] = ['bolero', 'eicher', 'lorry'];
@@ -243,15 +319,16 @@ export function Hero3DShowcase() {
         fetch(`/models/${k}.glb`, { method: 'HEAD' })
           .then((res) => {
             const ct = res.headers.get('content-type') || '';
-            const ok = res.ok && !ct.includes('text/html');
-            return [k, ok] as const;
+            return [k, res.ok && !ct.includes('text/html')] as const;
           })
           .catch(() => [k, false] as const)
       )
     ).then((results) => {
       if (!active) return;
       const next = { bolero: false, eicher: false, lorry: false };
-      for (const [k, ok] of results) next[k] = ok;
+      results.forEach(([k, ok]) => {
+        next[k] = ok;
+      });
       setGlbAvailable(next);
     });
     return () => {
@@ -262,226 +339,127 @@ export function Hero3DShowcase() {
   useEffect(() => {
     const onResize = () => {
       const w = window.innerWidth;
-      if (w === lastWidthRef.current) return;
-      lastWidthRef.current = w;
-      setIsMobile(w < 768);
+      if (w !== lastWidthRef.current) {
+        lastWidthRef.current = w;
+        setIsMobile(w < 768);
+      }
     };
     window.addEventListener('resize', onResize, { passive: true });
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  // Preload all 3 photorealistic vehicle renders for instant background switching
+  // Load live hotspot products from backend
   useEffect(() => {
-    SHOWCASE_VEHICLES.forEach((v) => {
-      const img = new Image();
-      img.src = v.image;
-    });
-  }, []);
-
-  // Fetch DB products mapped to each vehicle's hotspots
-  useEffect(() => {
-    let mounted = true;
-    const keys: VehicleHeroKey[] = ['bolero', 'eicher', 'lorry'];
+    let active = true;
     Promise.all(
-      keys.map((k) =>
-        apiRequest<{ success: boolean; hotspots: Record<string, Product> }>(`/vehicles/${k}/hotspots`)
-          .then((res) => [k, res.hotspots || {}] as const)
-          .catch(() => [k, {}] as const)
+      SHOWCASE_VEHICLES.map((v) =>
+        apiRequest<{ success: boolean; hotspots: Record<string, Product> }>(`/vehicles/${v.key}/hotspots`)
+          .then((res) => [v.key, res.hotspots || {}] as const)
+          .catch(() => [v.key, {}] as const)
       )
     ).then((entries) => {
-      if (!mounted) return;
-      const map = { bolero: {}, eicher: {}, lorry: {} } as Record<VehicleHeroKey, Record<string, Product>>;
-      for (const [k, data] of entries) map[k] = data;
-      setHotspotData(map);
+      if (!active) return;
+      const next: Record<VehicleHeroKey, Record<string, Product>> = {
+        bolero: {},
+        eicher: {},
+        lorry: {},
+      };
+      entries.forEach(([k, val]) => {
+        next[k] = val;
+      });
+      setHotspotData(next);
     });
     return () => {
-      mounted = false;
+      active = false;
     };
   }, []);
 
-  // GSAP ScrollTrigger horizontal storytelling on desktop
+  // Desktop vertical scroll gently advances across all 3 vehicles
   useEffect(() => {
-    if (isMobile || !wrapperRef.current || viewMode === 'live3d') return;
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
-
+    if (isMobile || !wrapperRef.current) return;
     const ctx = gsap.context(() => {
       ScrollTrigger.create({
         trigger: wrapperRef.current,
         start: 'top top',
-        end: '+=2000',
+        end: '+=200%',
         pin: true,
-        scrub: 0.65,
+        scrub: 0.6,
         onUpdate: (self) => {
-          const idx = Math.min(2, Math.max(0, Math.round(self.progress * 2)));
-          setActiveIdx((prev) => (prev !== idx ? idx : prev));
+          const idx = self.progress < 0.34 ? 0 : self.progress < 0.68 ? 1 : 2;
+          setActiveIdx((prev) => (prev === idx ? prev : idx));
         },
       });
     }, wrapperRef);
-
     return () => ctx.revert();
-  }, [isMobile, viewMode]);
+  }, [isMobile]);
+
+  const currentVehicle = SHOWCASE_VEHICLES[activeIdx];
+  const currentProducts = hotspotData[currentVehicle.key] || {};
+
+  const openComponent = (hotspotKey: string) => {
+    const product = currentProducts[hotspotKey];
+    if (product?.slug) {
+      navigate(`/products/${product.slug}`);
+      return;
+    }
+    const meta = currentVehicle.hotspots.find((h) => h.key === hotspotKey);
+    const sp = new URLSearchParams({ vehicle: currentVehicle.vehicleSlug });
+    if (meta?.categorySlug) sp.set('category', meta.categorySlug);
+    navigate(`/catalog?${sp.toString()}`);
+  };
 
   const jumpToVehicle = (idx: number) => {
     setActiveIdx(idx);
     setHoveredPart(null);
   };
 
-  const openComponent = (key: string) => {
-    const vehicle = SHOWCASE_VEHICLES[activeIdx];
-    const prod = hotspotData[vehicle.key]?.[key];
-    if (prod) {
-      navigate(`/products/${prod.slug}`);
-      return;
-    }
-    const hs = vehicle.hotspots.find((h) => h.key === key);
-    if (hs) {
-      navigate(
-        `/catalog?category=${encodeURIComponent(hs.categorySlug)}&vehicle=${encodeURIComponent(vehicle.vehicleSlug)}`
-      );
-    }
-  };
+  const vName =
+    currentVehicle.key === 'bolero'
+      ? t('hero.bolero.name')
+      : currentVehicle.key === 'eicher'
+        ? t('hero.eicher.name')
+        : t('hero.lorry.name');
+  const vCategory =
+    currentVehicle.key === 'bolero'
+      ? t('hero.bolero.category')
+      : currentVehicle.key === 'eicher'
+        ? t('hero.eicher.category')
+        : t('hero.lorry.category');
+  const vDesc =
+    currentVehicle.key === 'bolero'
+      ? t('hero.bolero.desc')
+      : currentVehicle.key === 'eicher'
+        ? t('hero.eicher.desc')
+        : t('hero.lorry.desc');
 
-  const handleStageMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (isMobile || viewMode !== 'studio') return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ rx: -ny * 4.5, ry: nx * 5.5 });
-  };
-
-  const onTouchStart = (e: React.TouchEvent) => {
-    if (viewMode === 'live3d') return;
-    touchStartX.current = e.touches[0]?.clientX ?? null;
-  };
-  const onTouchEnd = (e: React.TouchEvent) => {
-    if (viewMode === 'live3d' || touchStartX.current == null) return;
-    const dx = (e.changedTouches[0]?.clientX ?? 0) - touchStartX.current;
-    touchStartX.current = null;
-    if (Math.abs(dx) > 50) {
-      jumpToVehicle(dx < 0 ? (activeIdx + 1) % 3 : (activeIdx + 2) % 3);
-    }
-  };
-
-  const currentVehicle = SHOWCASE_VEHICLES[activeIdx];
-
-  // Atmospheric Photorealistic Vehicle Background (ALWAYS visible behind both Studio & 360° Live 3D modes!)
-  const renderBackgroundImage = (subtle: boolean) => (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden bg-[#060B16]">
-      {SHOWCASE_VEHICLES.map((v, idx) => (
-        <img
-          key={v.key}
-          src={v.image}
-          alt=""
-          aria-hidden="true"
-          decoding="async"
-          loading={idx === 0 ? 'eager' : 'lazy'}
-          className={`absolute inset-0 h-full w-full object-cover object-center transition-all duration-700 ${
-            idx === activeIdx
-              ? subtle
-                ? 'scale-105 opacity-28 blur-[2px]'
-                : 'scale-100 opacity-100'
-              : 'scale-105 opacity-0'
-          }`}
-        />
-      ))}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_62%_48%,rgba(244,155,90,0.18),rgba(22,42,84,0.22)_42%,transparent_70%)]" />
-      {subtle && <div className="pointer-events-none absolute inset-0 bg-[#060B16]/55" />}
+  const fallbackImage = (
+    <div className="relative flex h-full w-full items-center justify-center bg-[#060B16]">
+      <img
+        src={currentVehicle.image}
+        alt={vName}
+        className="h-full w-full object-contain object-center"
+      />
     </div>
   );
 
-  // Foreground Studio Showcase with interactive hotspots & parallax 3D tilt
-  const renderStudioStage = (compactMobile: boolean) => (
-    <div
-      className="relative h-full w-full overflow-hidden"
-      style={compactMobile ? undefined : { perspective: '1400px' }}
-      onMouseMove={handleStageMouseMove}
-      onMouseLeave={() => setTilt({ rx: 0, ry: 0 })}
-    >
-      <div
-        className="flex h-full w-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
-        style={{ transform: `translate3d(-${activeIdx * 100}%, 0, 0)` }}
-      >
-        {SHOWCASE_VEHICLES.map((v, idx) => (
-          <div key={v.key} className="relative flex h-full w-full shrink-0 items-center justify-center">
-            <div
-              className="relative aspect-[16/9] w-full max-w-[1160px] transition-transform duration-300 ease-out will-change-transform"
-              style={
-                !compactMobile && idx === activeIdx
-                  ? { transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translateZ(12px)` }
-                  : undefined
-              }
-            >
-              <img
-                src={v.image}
-                alt={`${v.name} — Royal Manoj Agencies 3D studio render`}
-                decoding="async"
-                loading={idx === 0 ? 'eager' : 'lazy'}
-                fetchPriority={idx === 0 ? 'high' : 'auto'}
-                draggable={false}
-                className="h-full w-full select-none object-contain"
-              />
-
-              {showHotspots && idx === activeIdx && (
-                <div className="absolute inset-0">
-                  {(compactMobile ? v.hotspots.slice(0, 5) : v.hotspots).map((hs) => {
-                    const isActive = hoveredPart === hs.key;
-                    return (
-                      <button
-                        key={hs.key}
-                        type="button"
-                        onMouseEnter={() => {
-                          if (!compactMobile) setHoveredPart(hs.key);
-                        }}
-                        onMouseLeave={() => {
-                          if (!compactMobile) setHoveredPart(null);
-                        }}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          openComponent(hs.key);
-                        }}
-                        style={{ left: `${hs.xPct}%`, top: `${hs.yPct}%` }}
-                        aria-label={`Inspect ${hs.label}`}
-                        className={`group absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border touch-manipulation transition-all ${
-                          compactMobile ? 'h-8 w-8' : 'h-7 w-7'
-                        } ${
-                          isActive
-                            ? 'z-20 scale-125 border-white bg-[#F49B5A] shadow-glow-lg'
-                            : 'z-10 border-[#F49B5A] bg-[#060B16]/80 hover:scale-110 hover:bg-[#F49B5A]'
-                        }`}
-                      >
-                        <span className="hotspot-ring absolute inset-0 rounded-full border border-[#F49B5A]" />
-                        <span className="h-2 w-2 rounded-full bg-white" />
-                        {!compactMobile && (
-                          <span className="pointer-events-none absolute -top-8 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-white/15 bg-[#0B1426]/95 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white shadow-xl group-hover:block">
-                            {hs.label}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-
-  // Live 360° Interactive Three.js Stage layered transparently over the photorealistic studio vehicle backdrop!
   const renderLive3DCanvas = () =>
     webglReady && !contextLost ? (
       <div className="relative h-full w-full">
-        {renderBackgroundImage(true)}
-        <CanvasErrorBoundary fallback={renderStudioStage(isMobile)}>
+        {/* Clean velvety studio ambient backdrop matching all 3 hero photos */}
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_54%_55%,rgba(242,132,60,0.12),rgba(16,24,42,0.32)_42%,#05080F_78%)]" />
+        <CanvasErrorBoundary fallback={fallbackImage}>
           <Canvas
             shadows={!isMobile}
             dpr={isMobile ? [1, 1.25] : [1, 1.75]}
-            camera={{ position: [0, isMobile ? 2.35 : 2.55, isMobile ? 9.2 : 7.8], fov: isMobile ? 42 : 36 }}
+            camera={{
+              position: [0, isMobile ? 2.05 : 2.1, isMobile ? 11.2 : 10.6],
+              fov: isMobile ? 36 : 31,
+            }}
             gl={{
               antialias: !isMobile,
               alpha: true,
+              toneMapping: THREE.ACESFilmicToneMapping,
+              toneMappingExposure: 1.2,
               powerPreference: isMobile ? 'default' : 'high-performance',
             }}
             onCreated={({ gl }) => {
@@ -509,72 +487,56 @@ export function Hero3DShowcase() {
         </CanvasErrorBoundary>
       </div>
     ) : (
-      renderStudioStage(isMobile)
+      fallbackImage
     );
 
-  // ---------------- MOBILE ZERO-OVERLAP LAYOUT ----------------
+  // ---------------- MOBILE ZERO-OVERLAP FREE 3D LAYOUT ----------------
   if (isMobile) {
     return (
       <section
-        className="relative flex w-full flex-col bg-[#060B16] pb-10 pt-[68px]"
-        aria-label="Royal Manoj Agencies — 360° Vehicle Showroom"
+        className="relative flex w-full flex-col overflow-x-hidden bg-[#060B16] pb-10 pt-[68px]"
+        aria-label="Royal Manoj Agencies — Interactive 3D Vehicle Showroom"
       >
-        <div
-          className={`relative aspect-[16/10] w-full overflow-hidden bg-[#060B16] ${
-            viewMode === 'live3d' ? 'touch-none' : 'touch-pan-y'
-          }`}
-          onTouchStart={onTouchStart}
-          onTouchEnd={onTouchEnd}
-        >
-          {viewMode === 'studio' ? renderStudioStage(true) : renderLive3DCanvas()}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#060B16] to-transparent" />
+        <div className="relative aspect-[16/10] w-full touch-none overflow-hidden bg-[#060B16]">
+          {renderLive3DCanvas()}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#060B16] to-transparent" />
 
-          {/* Mobile 360° & Controls */}
+          {/* Clean Free 3D Controls: Play/Pause & Hotspot Pins */}
           <div className="absolute right-3 top-3 z-20 flex items-center gap-1.5">
-            {viewMode === 'live3d' && (
-              <button
-                type="button"
-                onClick={() => setAutoRotate((a) => !a)}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-[#0B1426]/85 text-[#F8B17C] touch-manipulation"
-                aria-label={autoRotate ? 'Pause rotation' : 'Resume rotation'}
-              >
-                {autoRotate ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-              </button>
-            )}
             <button
               type="button"
-              onClick={() => setViewMode((m) => (m === 'studio' ? 'live3d' : 'studio'))}
-              className={`inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider touch-manipulation ${
-                viewMode === 'live3d'
-                  ? 'border-[#F49B5A] bg-[#F49B5A] font-semibold text-[#060B16] shadow-glow'
-                  : 'border-[#F49B5A]/50 bg-[#0B1426]/85 text-white'
-              }`}
+              onClick={() => setAutoRotate((a) => !a)}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#F49B5A]/45 bg-[#0B1426]/88 text-[#F8B17C] touch-manipulation backdrop-blur-sm"
+              aria-label={autoRotate ? 'Pause rotation' : 'Resume rotation'}
             >
-              {viewMode === 'studio' ? <Box className="h-3.5 w-3.5 text-[#F49B5A]" /> : <Sparkles className="h-3.5 w-3.5" />}
-              {viewMode === 'studio' ? '360° View' : 'Studio View'}
+              {autoRotate ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
             </button>
             <button
               type="button"
               onClick={() => setShowHotspots((v) => !v)}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-[#0B1426]/85 text-[#CCD5E3] touch-manipulation"
+              className={`inline-flex h-9 w-9 items-center justify-center rounded-full border touch-manipulation backdrop-blur-sm ${
+                showHotspots
+                  ? 'border-[#F49B5A]/60 bg-[#F49B5A]/15 text-[#FCD0AD]'
+                  : 'border-white/15 bg-[#0B1426]/88 text-[#96A5BD]'
+              }`}
               aria-label="Toggle hotspot pins"
             >
-              <Crosshair className="h-3.5 w-3.5" />
+              <Crosshair className="h-4 w-4" />
             </button>
           </div>
 
-          <div className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full border border-white/10 bg-[#060B16]/75 px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-widest text-[#CCD5E3]">
-            {viewMode === 'live3d' ? 'Drag to rotate 360°' : 'Swipe or tap 360° View'}
+          <div className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/10 bg-[#060B16]/75 px-3 py-0.5 text-[10px] font-semibold text-[#CCD5E3]">
+            {t('hero.dragToRotate')}
           </div>
         </div>
 
         <div className="flex flex-col gap-4 px-4 pt-2">
-          {/* All 3 Vehicles Switcher */}
+          {/* 3-Vehicle Switcher */}
           <div className="flex items-center justify-between gap-2">
             <button
               type="button"
               onClick={() => jumpToVehicle((activeIdx + 2) % 3)}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#0E172B] text-white touch-manipulation"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#0E172B] text-white touch-manipulation"
               aria-label="Previous vehicle"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -585,18 +547,22 @@ export function Hero3DShowcase() {
                   key={v.key}
                   type="button"
                   onClick={() => jumpToVehicle(i)}
-                  className={`flex-1 rounded-lg px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider touch-manipulation transition-colors ${
+                  className={`flex-1 rounded-lg px-2 py-2 text-[10px] font-bold uppercase tracking-wider touch-manipulation transition-colors ${
                     activeIdx === i ? 'bg-[#F49B5A] font-semibold text-[#060B16]' : 'text-[#96A5BD]'
                   }`}
                 >
-                  {v.key === 'bolero' ? 'Bolero' : v.key === 'eicher' ? 'Eicher' : 'Lorry'}
+                  {v.key === 'bolero'
+                    ? t('hero.tabBolero')
+                    : v.key === 'eicher'
+                      ? t('hero.tabEicher')
+                      : t('hero.tabLorry')}
                 </button>
               ))}
             </div>
             <button
               type="button"
               onClick={() => jumpToVehicle((activeIdx + 1) % 3)}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#0E172B] text-white touch-manipulation"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#0E172B] text-white touch-manipulation"
               aria-label="Next vehicle"
             >
               <ChevronRight className="h-4 w-4" />
@@ -609,31 +575,29 @@ export function Hero3DShowcase() {
                 {currentVehicle.indexLabel} / 03
               </span>
               <span className="h-px w-5 bg-white/20" />
-              <span>{currentVehicle.category}</span>
+              <span>{vCategory}</span>
             </div>
-            <h1 className="mt-2 font-display text-[32px] font-bold leading-[1.08] tracking-[-0.03em] text-white">
-              {currentVehicle.name.split(' ').slice(0, 2).join(' ')}
-              {currentVehicle.name.split(' ').length > 2 && (
+            <h1 className="mt-2 font-display text-[28px] font-bold leading-[1.12] tracking-[-0.025em] text-white sm:text-[32px]">
+              {vName.split(' ').slice(0, 2).join(' ')}
+              {vName.split(' ').length > 2 && (
                 <span className="block font-medium text-[#BCC8DA]">
-                  {currentVehicle.name.split(' ').slice(2).join(' ')}
+                  {vName.split(' ').slice(2).join(' ')}
                 </span>
               )}
             </h1>
-            <p className="mt-2 text-[13px] leading-relaxed text-[#96A5BD]">
-              {currentVehicle.description}
-            </p>
+            <p className="mt-2 text-[13px] leading-relaxed text-[#96A5BD]">{vDesc}</p>
             <Link
               to={`/catalog?vehicle=${encodeURIComponent(currentVehicle.vehicleSlug)}`}
-              className="btn-primary mt-3.5 w-full py-3"
+              className="btn-primary mt-3.5 min-h-[44px] w-full py-3"
             >
-              Explore Spare Parts
+              {t('hero.exploreParts')}
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
           <div>
             <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#6C7D99]">
-              Quick Component Links
+              {t('hero.quickLinks')}
             </div>
             <div className="mobile-scroll-x flex items-center gap-1.5 pb-1">
               {currentVehicle.hotspots.map((hs) => (
@@ -653,93 +617,71 @@ export function Hero3DShowcase() {
     );
   }
 
-  // ---------------- DESKTOP FULL-SCREEN CINEMATIC SHOWROOM ----------------
+  // ---------------- DESKTOP FULL-SCREEN FREE 3D SHOWROOM ----------------
   return (
     <section
       ref={wrapperRef}
-      className="relative h-[100dvh] min-h-[680px] w-full overflow-hidden bg-[#060B16]"
-      aria-label="Royal Manoj Agencies — Interactive 360° Showroom"
+      className="relative h-[100dvh] min-h-[600px] w-full overflow-hidden bg-[#060B16]"
+      aria-label="Royal Manoj Agencies — Free 3D Vehicle Showroom"
     >
-      {/* Visual Stage: Full spacious framing with atmospheric background image in both modes */}
-      <div
-        className={`absolute inset-0 flex items-center justify-center ${
-          viewMode === 'studio' ? 'lg:pl-52' : ''
-        } ${viewMode === 'live3d' ? 'touch-none cursor-grab active:cursor-grabbing' : 'touch-pan-y'}`}
-      >
-        {viewMode === 'studio' ? renderStudioStage(false) : renderLive3DCanvas()}
+      {/* Full-screen Free 3D Canvas — drag in ANY direction, scroll to zoom */}
+      <div className="absolute inset-0 flex cursor-grab touch-none items-center justify-center active:cursor-grabbing lg:pl-64">
+        {renderLive3DCanvas()}
       </div>
 
-      {/* Refined velvet-navy editorial scrim so typography stays razor-sharp against studio renders */}
-      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,#060B16_0%,rgba(6,11,22,0.92)_31%,rgba(10,18,36,0.38)_58%,rgba(6,11,22,0.48)_100%)]" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#060B16] via-[#060B16]/70 to-transparent" />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#060B16]/90 to-transparent" />
+      {/* Subtle velvet-navy editorial scrim behind left typography */}
+      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,#060B16_0%,rgba(6,11,22,0.92)_26%,rgba(6,11,22,0.28)_48%,transparent_72%)]" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#060B16] via-[#060B16]/60 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#060B16]/88 to-transparent" />
 
-      <div className="pointer-events-none relative z-20 mx-auto flex h-full max-w-[1360px] flex-col justify-between px-6 pb-8 pt-24 lg:px-10">
-        <div className="flex flex-1 flex-col justify-center lg:max-w-[440px]">
-          {/* Clean Architectural Index Line — no redundant duplicate logo box */}
+      <div className="pointer-events-none relative z-20 mx-auto flex h-full max-w-[1360px] flex-col justify-between gap-4 px-6 pb-5 pt-20 lg:px-10">
+        <div className="flex min-h-0 flex-1 flex-col justify-center lg:max-w-[500px]">
           <div className="flex items-center gap-3 text-[12px] font-medium text-[#96A5BD]">
             <span className="font-mono font-semibold tracking-wider text-[#F8B17C]">
               {currentVehicle.indexLabel} / 03
             </span>
             <span className="h-px w-8 bg-slate-400/35" />
-            <span>{currentVehicle.category}</span>
+            <span>{vCategory}</span>
           </div>
 
-          {/* Two-tone Editorial Automotive Headline */}
-          <h1 className="mt-4 font-display text-[3.1rem] font-bold leading-[1.03] tracking-[-0.035em] text-white lg:text-[3.5rem]">
-            {currentVehicle.name.split(' ').slice(0, 2).join(' ')}
-            {currentVehicle.name.split(' ').length > 2 && (
+          <h1 className="mt-4 font-display text-[2.8rem] font-bold leading-[1.08] tracking-[-0.03em] text-white lg:text-[3.35rem]">
+            {vName.split(' ').slice(0, 2).join(' ')}
+            {vName.split(' ').length > 2 && (
               <span className="block font-semibold text-[#B0BED2]">
-                {currentVehicle.name.split(' ').slice(2).join(' ')}
+                {vName.split(' ').slice(2).join(' ')}
               </span>
             )}
           </h1>
 
-          <p className="mt-4 max-w-[380px] text-[14px] leading-[1.68] text-[#96A5BD]">
-            {currentVehicle.description}
-          </p>
+          <p className="mt-4 max-w-[380px] text-[14px] leading-[1.68] text-[#96A5BD]">{vDesc}</p>
 
-          {/* Unified Baseline CTA Group (consistent Title Case) */}
+          {/* Clean CTA + Free 3D Controls (Studio & 360° Video removed!) */}
           <div className="pointer-events-auto mt-7 flex flex-wrap items-center gap-2.5">
             <Link
               to={`/catalog?vehicle=${encodeURIComponent(currentVehicle.vehicleSlug)}`}
               className="btn-primary h-[42px] px-5"
             >
-              Explore Spare Parts
+              {t('hero.exploreParts')}
               <ArrowRight className="h-4 w-4" />
             </Link>
             <button
               type="button"
-              onClick={() => setViewMode((m) => (m === 'studio' ? 'live3d' : 'studio'))}
-              className={`btn-secondary h-[42px] px-4 text-[13px] font-medium ${
-                viewMode === 'live3d'
-                  ? 'border-[#F49B5A]/60 bg-[#F49B5A]/15 text-white'
-                  : ''
-              }`}
+              onClick={() => setAutoRotate((a) => !a)}
+              className="btn-secondary h-[42px] px-4 text-[13px] font-medium"
+              title={autoRotate ? 'Pause auto-rotate' : 'Auto-rotate 360°'}
             >
-              <Rotate3D className="h-4 w-4 text-[#F8B17C]" />
-              {viewMode === 'studio' ? '360° View' : 'Studio View'}
+              {autoRotate ? (
+                <Pause className="h-4 w-4 text-[#F8B17C]" />
+              ) : (
+                <Play className="h-4 w-4 text-[#F8B17C]" />
+              )}
+              {autoRotate ? t('hero.pauseSpin') : t('hero.autoSpin')}
             </button>
-            {viewMode === 'live3d' && (
-              <button
-                type="button"
-                onClick={() => setAutoRotate((a) => !a)}
-                className="btn-secondary h-[42px] w-[42px] p-0"
-                title={autoRotate ? 'Pause auto-rotate' : 'Auto-rotate 360°'}
-                aria-label={autoRotate ? 'Pause auto-rotate' : 'Auto-rotate 360°'}
-              >
-                {autoRotate ? (
-                  <Pause className="h-4 w-4 text-[#F8B17C]" />
-                ) : (
-                  <Play className="h-4 w-4 text-[#F8B17C]" />
-                )}
-              </button>
-            )}
             <button
               type="button"
               onClick={() => setShowHotspots((v) => !v)}
               className={`btn-secondary h-[42px] w-[42px] p-0 ${
-                showHotspots ? 'text-[#CCD5E3]' : 'text-[#6C7D99]'
+                showHotspots ? 'border-[#F49B5A]/50 text-[#FCD0AD]' : 'text-[#6C7D99]'
               }`}
               title={showHotspots ? 'Hide component pins' : 'Show component pins'}
               aria-label={showHotspots ? 'Hide component pins' : 'Show component pins'}
@@ -748,18 +690,23 @@ export function Hero3DShowcase() {
             </button>
           </div>
 
-          {viewMode === 'live3d' && (
-            <p className="mt-3 text-[11px] font-medium text-[#F8B17C]/90">
-              Drag anywhere on screen to rotate 360°
-            </p>
-          )}
+          <p className="mt-3 text-[11px] font-medium text-[#F8B17C]/90">
+            {t('hero.dragAnyDir')}
+          </p>
 
-          {/* Clean Architectural Specs Row — zero cramped wrapping */}
-          <div className="mt-9 flex flex-wrap items-start gap-x-8 gap-y-3 border-t border-white/[0.08] pt-5">
+          <div className="mt-5 grid grid-cols-3 gap-x-5 gap-y-2 border-t border-white/[0.08] pt-3.5">
             {currentVehicle.specs.map((s) => (
               <div key={s.label} className="min-w-0">
-                <div className="text-[11px] font-medium text-[#6C7D99]">{s.label}</div>
-                <div className="mt-1 whitespace-nowrap text-[13px] font-semibold text-[#E5EBF5]">
+                <div className="text-[10px] font-medium uppercase tracking-wider text-[#6C7D99]">
+                  {s.label === 'Vehicle Class'
+                    ? t('hero.specClass')
+                    : s.label === 'Part Coverage'
+                      ? t('hero.specCoverage')
+                      : s.label === 'Buyers'
+                        ? t('hero.specBuyers')
+                        : s.label}
+                </div>
+                <div className="mt-1 text-[12px] font-semibold leading-snug text-[#E5EBF5]">
                   {s.value}
                 </div>
               </div>
@@ -767,9 +714,9 @@ export function Hero3DShowcase() {
           </div>
         </div>
 
-        {/* Bottom Switcher & Hotspot Strip */}
-        <div className="pointer-events-auto flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-          <div className="flex items-center gap-2">
+        {/* Bottom 3-Vehicle Switcher & Component Links */}
+        <div className="pointer-events-auto flex flex-col gap-3 border-t border-white/[0.08] pt-4 xl:flex-row xl:items-center xl:justify-between xl:gap-6">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={() => jumpToVehicle((activeIdx + 2) % 3)}
@@ -792,7 +739,11 @@ export function Hero3DShowcase() {
                 >
                   <span className="font-mono">{v.indexLabel}</span>
                   <span className="ml-1.5">
-                    {v.key === 'bolero' ? 'Bolero' : v.key === 'eicher' ? 'Eicher' : 'Lorry'}
+                    {v.key === 'bolero'
+                      ? t('hero.tabBolero')
+                      : v.key === 'eicher'
+                        ? t('hero.tabEicher')
+                        : t('hero.tabLorry')}
                   </span>
                 </button>
               ))}
@@ -807,7 +758,7 @@ export function Hero3DShowcase() {
             </button>
           </div>
 
-          <div className="mobile-scroll-x flex items-center gap-1.5 pb-1">
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5 xl:justify-end">
             {currentVehicle.hotspots.map((hs) => {
               const isActive = hoveredPart === hs.key;
               return (
@@ -817,10 +768,10 @@ export function Hero3DShowcase() {
                   onMouseEnter={() => setHoveredPart(hs.key)}
                   onMouseLeave={() => setHoveredPart(null)}
                   onClick={() => openComponent(hs.key)}
-                  className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-all ${
+                  className={`shrink-0 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-medium transition-all ${
                     isActive
                       ? 'border-[#F49B5A] bg-[#F49B5A]/20 text-white'
-                      : 'border-white/10 bg-[#0E172B]/80 text-[#96A5BD] hover:border-white/30 hover:text-white'
+                      : 'border-white/10 bg-[#0E172B]/85 text-[#B4C1D4] hover:border-white/30 hover:text-white'
                   }`}
                 >
                   {hs.label}

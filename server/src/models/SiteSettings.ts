@@ -8,6 +8,7 @@ export interface ISiteSettings extends Document {
   tagline: string;
   phone: string;
   whatsappNumber: string;
+  whatsappCommunityUrl: string;
   email: string;
   address: string;
   city: string;
@@ -45,6 +46,7 @@ const siteSettingsSchema = new Schema<ISiteSettings>(
     tagline: { type: String, default: 'Mahindra Bolero, Eicher & Heavy Commercial Vehicle Spare Parts' },
     phone: { type: String, default: '+91 9392887883' },
     whatsappNumber: { type: String, default: '919392887883' },
+    whatsappCommunityUrl: { type: String, default: '' },
     email: { type: String, default: 'manojagencies.9392@gmail.com' },
     address: { type: String, default: '' },
     city: { type: String, default: '' },

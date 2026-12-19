@@ -28,6 +28,13 @@ export const env = {
     from: process.env.EMAIL_FROM || '',
     adminTo: process.env.ADMIN_NOTIFICATION_EMAIL || '',
   },
+  openai: {
+    apiKey: process.env.OPENAI_API_KEY || '',
+    model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
+    embeddingModel: process.env.OPENAI_EMBEDDING_MODEL || 'text-embedding-3-small',
+    timeoutMs: Number(process.env.OPENAI_TIMEOUT_MS || 20000),
+    baseUrl: process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1',
+  },
 };
 
 if (env.isProd && !env.jwtSecret) {

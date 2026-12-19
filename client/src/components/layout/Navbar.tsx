@@ -10,6 +10,7 @@ import {
   LogOut,
   Building2,
   BookmarkCheck,
+  Globe,
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { BrandLogo } from '../ui/BrandLogo';
@@ -17,13 +18,17 @@ import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useMyVehicle } from '../../context/VehicleContext';
 import { useSiteConfig } from '../../context/SiteConfigContext';
+import { useLanguage } from '../../context/LanguageContext';
+import { LANGUAGE_OPTIONS } from '../../i18n/translations';
 
 export function Navbar() {
   const { user, isAdmin, logout } = useAuth();
   const { totalItems } = useCart();
   const { myVehicle } = useMyVehicle();
   const { settings } = useSiteConfig();
+  const { lang, setLang, openLanguagePicker, t } = useLanguage();
   const navigate = useNavigate();
+  const activeLangMeta = LANGUAGE_OPTIONS.find((o) => o.code === lang) || LANGUAGE_OPTIONS[0];
 
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -45,12 +50,12 @@ export function Navbar() {
   };
 
   const navLinks = [
-    { to: '/', label: 'Showroom', end: true },
-    { to: '/explorer', label: 'Assemblies' },
-    { to: '/catalog', label: 'Spare Parts' },
-    { to: '/wholesale', label: 'Wholesale' },
-    { to: '/track', label: 'Track' },
-    { to: '/contact', label: 'Contact' },
+    { to: '/', label: t('nav.showroom'), end: true },
+    { to: '/catalog', label: t('nav.parts') },
+    { to: '/wholesale', label: t('nav.wholesale') },
+    { to: '/track', label: t('nav.track') },
+    { to: '/about', label: t('nav.about') },
+    { to: '/contact', label: t('nav.contact') },
   ];
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>
@@ -67,9 +72,9 @@ export function Navbar() {
             : 'bg-gradient-to-b from-[#060B16]/92 to-transparent'
         }`}
       >
-        <div className="mx-auto flex h-18 max-w-[1360px] items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-10">
+        <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-2.5 px-3.5 py-3 sm:gap-4 sm:px-6 lg:px-10">
           {/* Brand Wordmark — Stylish Royal Manoj Agencies Crest */}
-          <Link to="/" className="group transition-opacity hover:opacity-95">
+          <Link to="/" className="group min-w-0 shrink transition-opacity hover:opacity-95">
             <BrandLogo size="md" showTagline />
           </Link>
 
@@ -94,32 +99,42 @@ export function Navbar() {
           </nav>
 
           {/* Right Actions */}
-          <div className="flex items-center gap-2 sm:gap-2.5">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             {myVehicle && (
               <Link
                 to={`/catalog?vehicle=${encodeURIComponent(myVehicle.slug || myVehicle.category || '')}`}
-                title={`My Vehicle: ${myVehicle.name}`}
-                className="hidden h-9 items-center gap-1.5 rounded-lg border border-[#F49B5A]/35 bg-[#F49B5A]/10 px-2.5 text-[11px] font-medium text-[#F4F5F7] transition-colors hover:border-[#F49B5A] xl:flex"
+                title={`${t('nav.myVehicle')}: ${myVehicle.name}`}
+                className="hidden h-9 items-center gap-1.5 rounded-lg border border-[#F49B5A]/35 bg-[#F49B5A]/10 px-2.5 text-[11px] font-medium text-[#F7F5EF] transition-colors hover:border-[#F49B5A] xl:flex"
               >
                 <BookmarkCheck className="h-3.5 w-3.5 text-[#F8B17C]" />
                 <span className="max-w-[110px] truncate">{myVehicle.name}</span>
               </Link>
             )}
             <button
+              type="button"
+              onClick={openLanguagePicker}
+              className="flex h-10 items-center gap-1 rounded-lg border border-[#F49B5A]/30 bg-[#F49B5A]/10 px-2.5 text-xs font-semibold text-[#FCD0AD] touch-manipulation transition-colors hover:border-[#F49B5A] hover:bg-[#F49B5A]/20 sm:h-9"
+              aria-label={t('lang.chooseTitle')}
+              title={t('lang.changeAnytime')}
+            >
+              <Globe className="h-3.5 w-3.5" />
+              <span>{activeLangMeta.shortLabel}</span>
+            </button>
+            <button
               onClick={() => setSearchOpen((v) => !v)}
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-[#CCD5E3] transition-colors hover:border-[#F49B5A]/50 hover:text-white"
-              aria-label="Search spare parts"
+              className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-[#CCD5E3] touch-manipulation transition-colors hover:border-[#F49B5A]/50 hover:text-white sm:h-9 sm:w-9"
+              aria-label={t('nav.search')}
             >
               <Search className="h-4 w-4" />
             </button>
 
             <Link
               to="/cart"
-              className="relative flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 text-xs font-semibold text-[#F4F5F7] transition-colors hover:border-[#F49B5A]/50 hover:text-white"
-              aria-label="Shopping cart"
+              className="relative flex h-10 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 text-xs font-semibold text-[#F7F5EF] touch-manipulation transition-colors hover:border-[#F49B5A]/50 hover:text-white sm:h-9 sm:px-3"
+              aria-label={t('nav.cart')}
             >
               <ShoppingCart className="h-4 w-4" />
-              <span className="hidden sm:inline">Cart</span>
+              <span className="hidden sm:inline">{t('nav.cart')}</span>
               {totalItems > 0 && (
                 <span className="ml-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#F49B5A] px-1 text-[10px] font-bold text-[#060B16] tabular-nums">
                   {totalItems}
@@ -135,12 +150,12 @@ export function Navbar() {
                     className="flex h-9 items-center gap-1.5 rounded-lg border border-[#F49B5A]/40 bg-[#F49B5A]/15 px-3 text-xs font-semibold text-[#F8B17C] transition-colors hover:bg-[#F49B5A]/25"
                   >
                     <ShieldCheck className="h-3.5 w-3.5" />
-                    Admin
+                    {t('nav.admin')}
                   </Link>
                 )}
                 <Link
                   to="/wholesale"
-                  className="flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 text-xs font-semibold text-[#F4F5F7] hover:border-white/25"
+                  className="flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 text-xs font-semibold text-[#F7F5EF] hover:border-white/25"
                 >
                   <Building2 className="h-3.5 w-3.5 text-[#F49B5A]" />
                   <span className="max-w-[96px] truncate">{user.name.split(' ')[0]}</span>
@@ -151,8 +166,8 @@ export function Navbar() {
                     navigate('/');
                   }}
                   className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-[#96A5BD] hover:border-red-500/40 hover:text-red-400"
-                  title="Sign Out"
-                  aria-label="Sign Out"
+                  title={t('nav.signOut')}
+                  aria-label={t('nav.signOut')}
                 >
                   <LogOut className="h-4 w-4" />
                 </button>
@@ -163,13 +178,13 @@ export function Navbar() {
                 className="hidden h-9 items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3.5 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:border-[#F49B5A]/60 hover:bg-[#F49B5A]/15 sm:flex"
               >
                 <UserIcon className="h-3.5 w-3.5" />
-                Sign In
+                {t('nav.signIn')}
               </Link>
             )}
 
             <button
               onClick={() => setMobileOpen((v) => !v)}
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-white lg:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-white touch-manipulation lg:hidden"
               aria-label="Toggle navigation menu"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -181,17 +196,17 @@ export function Navbar() {
         {searchOpen && (
           <div className="border-t border-white/10 bg-[#0B1426]/95 px-4 py-3 backdrop-blur-xl">
             <form onSubmit={handleSearch} className="mx-auto flex max-w-2xl items-center gap-2">
-              <Search className="h-4 w-4 text-[#96A5BD]" />
+              <Search className="h-4 w-4 shrink-0 text-[#96A5BD]" />
               <input
                 autoFocus
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search by part name, OEM number, part number, or brand..."
-                className="flex-1 bg-transparent text-sm text-white placeholder:text-[#6C7D99] focus:outline-none"
+                placeholder={t('nav.searchPlaceholder')}
+                className="flex-1 bg-transparent text-base text-white placeholder:text-[#6C7D99] focus:outline-none sm:text-sm"
               />
-              <button type="submit" className="btn-primary py-1.5 text-xs">
-                Search
+              <button type="submit" className="btn-primary shrink-0 py-2 text-xs">
+                {t('nav.search')}
               </button>
             </form>
           </div>
@@ -200,30 +215,55 @@ export function Navbar() {
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-40 bg-[#060B16]/98 px-6 pt-24 backdrop-blur-xl lg:hidden">
-          <nav className="flex flex-col gap-5">
+        <div className="fixed inset-0 z-40 overflow-y-auto bg-[#060B16]/98 px-6 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-24 backdrop-blur-xl lg:hidden">
+          <nav className="flex flex-col gap-4">
             {navLinks.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 end={item.end}
                 onClick={() => setMobileOpen(false)}
-                className="font-display text-3xl font-bold uppercase tracking-wider text-white hover:text-[#F49B5A]"
+                className="py-1 font-display text-2xl font-bold text-white hover:text-[#F49B5A]"
               >
                 {item.label}
               </NavLink>
             ))}
-            <div className="my-2 h-px bg-white/10" />
+
+            {/* Inline Language Settings inside Mobile Menu */}
+            <div className="mt-2 rounded-2xl border border-[#F49B5A]/20 bg-[#0E172B] p-4">
+              <div className="mb-2.5 flex items-center gap-2 text-xs font-semibold text-[#FCD0AD]">
+                <Globe className="h-3.5 w-3.5" />
+                {t('lang.button')} / భాష / भाषा
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                {LANGUAGE_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.code}
+                    type="button"
+                    onClick={() => setLang(opt.code, false)}
+                    className={`rounded-xl border px-2 py-2.5 text-xs font-bold touch-manipulation transition-colors ${
+                      lang === opt.code
+                        ? 'border-[#F49B5A] bg-[#F49B5A] text-[#060B16]'
+                        : 'border-white/10 bg-[#060B16]/60 text-[#CCD5E3] hover:border-[#F49B5A]/50'
+                    }`}
+                  >
+                    {opt.nativeLabel}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="my-1 h-px bg-white/10" />
             {user ? (
               <>
                 {isAdmin && (
                   <Link
                     to="/admin"
                     onClick={() => setMobileOpen(false)}
-                    className="flex items-center gap-2 font-display text-2xl font-bold uppercase text-[#F49B5A]"
+                    className="flex items-center gap-2 font-display text-xl font-bold text-[#F49B5A]"
                   >
                     <ShieldCheck className="h-5 w-5" />
-                    Admin Dashboard
+                    {t('nav.adminDashboard')}
                   </Link>
                 )}
                 <button
@@ -232,19 +272,19 @@ export function Navbar() {
                     setMobileOpen(false);
                     navigate('/');
                   }}
-                  className="flex items-center gap-2 text-left text-sm font-semibold uppercase tracking-wider text-red-400"
+                  className="flex items-center gap-2 text-left text-sm font-semibold text-red-400"
                 >
                   <LogOut className="h-4 w-4" />
-                  Sign Out ({user.name})
+                  {t('nav.signOut')} ({user.name})
                 </button>
               </>
             ) : (
               <Link
                 to="/auth"
                 onClick={() => setMobileOpen(false)}
-                className="btn-primary w-full py-3"
+                className="btn-primary w-full py-3.5 text-sm"
               >
-                Sign In / Register Wholesale
+                {t('nav.signInRegister')}
               </Link>
             )}
           </nav>

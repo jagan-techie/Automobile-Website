@@ -18,7 +18,11 @@ import {
   AlertTriangle,
   ShieldAlert,
   Bell,
+  Bot,
+  Building2,
 } from 'lucide-react';
+import { PanduAdminPanel } from '../components/pandu/PanduAdminPanel';
+import { AboutAdminPanel } from '../components/about/AboutAdminPanel';
 import { useAuth } from '../context/AuthContext';
 import { useSiteConfig } from '../context/SiteConfigContext';
 import { useToast } from '../context/ToastContext';
@@ -46,6 +50,8 @@ type AdminTab =
   | 'customers'
   | 'inventory'
   | 'reviews'
+  | 'pandu'
+  | 'about'
   | 'settings';
 
 interface AnalyticsPayload {
@@ -396,6 +402,8 @@ export function AdminDashboardPage() {
     { id: 'customers', label: 'Customers', icon: Users },
     { id: 'inventory', label: 'Inventory', icon: Boxes },
     { id: 'reviews', label: 'Reviews', icon: Star },
+    { id: 'pandu', label: 'PANDU AI', icon: Bot },
+    { id: 'about', label: 'About Us', icon: Building2 },
     { id: 'settings', label: 'CMS & Settings', icon: Settings },
   ];
 
@@ -865,6 +873,12 @@ export function AdminDashboardPage() {
           </div>
         )}
 
+        {/* PANDU AI MANAGEMENT */}
+        {tab === 'pandu' && <PanduAdminPanel />}
+
+        {/* ABOUT US MANAGEMENT */}
+        {tab === 'about' && <AboutAdminPanel />}
+
         {/* CMS & SETTINGS */}
         {tab === 'settings' && (
           <div className="grid gap-8 lg:grid-cols-2">
@@ -1015,6 +1029,18 @@ export function AdminDashboardPage() {
                     className="input-field"
                   />
                 </div>
+              </div>
+              <div>
+                <label className="label-field">WhatsApp Community Group Invite Link (Optional)</label>
+                <input
+                  placeholder="https://chat.whatsapp.com/..."
+                  value={settingsForm.whatsappCommunityUrl || ''}
+                  onChange={(e) => setSettingsForm({ ...settingsForm, whatsappCommunityUrl: e.target.value })}
+                  className="input-field"
+                />
+                <p className="mt-1 text-[11px] text-[#6C7D99]">
+                  Paste your WhatsApp Group or Channel invite URL so visitors can join directly. Leave blank to let them request an invite from your WhatsApp number.
+                </p>
               </div>
               <div>
                 <label className="label-field">Business Email</label>

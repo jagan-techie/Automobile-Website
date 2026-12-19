@@ -35,6 +35,14 @@ const updateSettingsSchema = z.object({
   tagline: z.string().max(240).optional(),
   phone: z.string().max(40).optional(),
   whatsappNumber: z.string().max(40).optional(),
+  whatsappCommunityUrl: z
+    .string()
+    .max(600)
+    .refine(
+      (v) => !v || /^https:\/\/(chat\.whatsapp\.com|whatsapp\.com\/channel)\//i.test(v.trim()),
+      'Please enter a valid https://chat.whatsapp.com/... or WhatsApp Channel invite link.'
+    )
+    .optional(),
   email: z.string().max(140).optional(),
   address: z.string().max(300).optional(),
   city: z.string().max(100).optional(),

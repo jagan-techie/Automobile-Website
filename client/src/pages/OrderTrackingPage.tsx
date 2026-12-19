@@ -5,8 +5,10 @@ import { apiRequest } from '../lib/api';
 import { formatMoney } from '../lib/format';
 import { OrderRecord, QuotationRecord } from '../types';
 import { StatusBadge, ErrorState } from '../components/ui/Primitives';
+import { useLanguage } from '../context/LanguageContext';
 
 export function OrderTrackingPage() {
+  const { t } = useLanguage();
   const [searchParams] = useSearchParams();
   const [ref, setRef] = useState(searchParams.get('ref') || '');
   const [contact, setContact] = useState('');
@@ -54,38 +56,38 @@ export function OrderTrackingPage() {
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
         <div className="text-center">
           <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#F49B5A]">
-            Live Status Lookup
+            {t('track.eyebrow')}
           </span>
-          <h1 className="mt-2 font-display text-5xl font-extrabold uppercase text-white">
-            Track Order or Quotation
+          <h1 className="mt-2 font-display text-3xl font-bold text-white sm:text-5xl">
+            {t('track.title')}
           </h1>
           <p className="mt-2 text-sm text-[#96A5BD]">
-            Enter your reference number (`ORD-...` or `QTN-...`) together with the email or phone used on your request.
+            {t('track.subtitle')}
           </p>
         </div>
 
         <form onSubmit={handleTrack} className="glass-panel mt-8 grid gap-4 rounded-2xl p-6 sm:grid-cols-[1fr_1fr_auto]">
           <input
             required
-            placeholder="Reference (e.g. ORD-261218-AB12C)"
+            placeholder={t('track.refPlaceholder')}
             value={ref}
             onChange={(e) => setRef(e.target.value)}
             className="input-field font-mono uppercase"
           />
           <input
             required
-            placeholder="Email or Phone Number"
+            placeholder={t('track.contactPlaceholder')}
             value={contact}
             onChange={(e) => setContact(e.target.value)}
             className="input-field"
           />
           <button disabled={loading} type="submit" className="btn-primary px-6">
             <Search className="h-4 w-4" />
-            {loading ? 'Checking...' : 'Track'}
+            {loading ? t('track.checking') : t('track.cta')}
           </button>
         </form>
 
-        {error && <div className="mt-6"><ErrorState title="Not Found" description={error} /></div>}
+        {error && <div className="mt-6"><ErrorState title={t('track.notFound')} description={error} /></div>}
 
         {order && (
           <div className="card-surface mt-8 space-y-5 rounded-2xl p-6">
@@ -118,7 +120,7 @@ export function OrderTrackingPage() {
 
             <div>
               <h3 className="mb-3 text-xs font-bold uppercase tracking-widest text-[#96A5BD]">
-                Status History
+                {t('track.history')}
               </h3>
               <div className="space-y-2">
                 {order.statusHistory.map((h, i) => (

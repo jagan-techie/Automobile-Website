@@ -120,6 +120,7 @@ export interface SiteSettings {
   tagline: string;
   phone: string;
   whatsappNumber: string;
+  whatsappCommunityUrl?: string;
   email: string;
   address: string;
   city: string;

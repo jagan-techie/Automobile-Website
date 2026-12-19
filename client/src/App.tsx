@@ -7,11 +7,14 @@ import { SiteConfigProvider } from './context/SiteConfigContext';
 import { ToastProvider } from './context/ToastContext';
 import { VehicleProvider } from './context/VehicleContext';
 import { CompareProvider } from './context/CompareContext';
+import { LanguageProvider } from './context/LanguageContext';
 import { ErrorBoundary } from './components/layout/ErrorBoundary';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { StickyWhatsApp } from './components/layout/StickyWhatsApp';
+import { PanduWidget } from './components/pandu/PanduWidget';
 import { CompareBar } from './components/product/CompareBar';
+import { LanguagePickerModal } from './components/ui/LanguagePickerModal';
 
 import { HomePage } from './pages/HomePage';
 import { CatalogPage } from './pages/CatalogPage';
@@ -19,6 +22,7 @@ import { ProductDetailPage } from './pages/ProductDetailPage';
 import { CartPage } from './pages/CartPage';
 import { OrderTrackingPage } from './pages/OrderTrackingPage';
 import { ContactPage } from './pages/ContactPage';
+import { AboutUsPage } from './pages/AboutUsPage';
 import { AuthPage } from './pages/AuthPage';
 import { WholesalePortalPage } from './pages/WholesalePortalPage';
 import { ComponentExplorerPage } from './pages/ComponentExplorerPage';
@@ -29,10 +33,19 @@ const AdminDashboardPage = lazy(() =>
 );
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   useEffect(() => {
+    if (hash) {
+      const id = hash.slice(1);
+      const timer = window.setTimeout(() => {
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 80);
+      return () => window.clearTimeout(timer);
+    }
     window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [pathname]);
+    return undefined;
+  }, [pathname, hash]);
   return null;
 }
 
@@ -54,49 +67,54 @@ function PageShell({ children }: { children: React.ReactNode }) {
 export function App() {
   return (
     <ErrorBoundary>
-      <BrowserRouter>
-        <ToastProvider>
-          <AuthProvider>
-            <SiteConfigProvider>
-              <VehicleProvider>
-                <CompareProvider>
-                  <CartProvider>
-                    <ScrollToTop />
-                    <div className="flex min-h-screen flex-col bg-[#060B16] text-[#F7F5EF]">
-                      <Navbar />
-                      <PageShell>
-                        <Suspense
-                          fallback={
-                            <div className="flex min-h-[60vh] items-center justify-center pt-20 text-sm text-[#96A5BD]">
-                              Loading module...
-                            </div>
-                          }
-                        >
-                          <Routes>
-                            <Route path="/" element={<HomePage />} />
-                            <Route path="/explorer" element={<ComponentExplorerPage />} />
-                            <Route path="/catalog" element={<CatalogPage />} />
-                            <Route path="/products/:slug" element={<ProductDetailPage />} />
-                            <Route path="/cart" element={<CartPage />} />
-                            <Route path="/wholesale" element={<WholesalePortalPage />} />
-                            <Route path="/track" element={<OrderTrackingPage />} />
-                            <Route path="/contact" element={<ContactPage />} />
-                            <Route path="/auth" element={<AuthPage />} />
-                            <Route path="/admin" element={<AdminDashboardPage />} />
-                            <Route path="*" element={<NotFoundPage />} />
-                          </Routes>
-                        </Suspense>
-                      </PageShell>
-                      <Footer />
-                      <CompareBar />
-                      <StickyWhatsApp />
-                    </div>
-                  </CartProvider>
-                </CompareProvider>
-              </VehicleProvider>
-            </SiteConfigProvider>
-          </AuthProvider>
-        </ToastProvider>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
+        <LanguageProvider>
+          <ToastProvider>
+            <AuthProvider>
+              <SiteConfigProvider>
+                <VehicleProvider>
+                  <CompareProvider>
+                    <CartProvider>
+                      <ScrollToTop />
+                      <div className="flex min-h-screen flex-col overflow-x-clip bg-[#060B16] text-[#F7F5EF]">
+                        <Navbar />
+                        <PageShell>
+                          <Suspense
+                            fallback={
+                              <div className="flex min-h-[60vh] items-center justify-center pt-20 text-sm text-[#96A5BD]">
+                                Loading module...
+                              </div>
+                            }
+                          >
+                            <Routes>
+                              <Route path="/" element={<HomePage />} />
+                              <Route path="/explorer" element={<ComponentExplorerPage />} />
+                              <Route path="/catalog" element={<CatalogPage />} />
+                              <Route path="/products/:slug" element={<ProductDetailPage />} />
+                              <Route path="/cart" element={<CartPage />} />
+                              <Route path="/wholesale" element={<WholesalePortalPage />} />
+                              <Route path="/track" element={<OrderTrackingPage />} />
+                              <Route path="/about" element={<AboutUsPage />} />
+                              <Route path="/contact" element={<ContactPage />} />
+                              <Route path="/auth" element={<AuthPage />} />
+                              <Route path="/admin" element={<AdminDashboardPage />} />
+                              <Route path="*" element={<NotFoundPage />} />
+                            </Routes>
+                          </Suspense>
+                        </PageShell>
+                        <Footer />
+                        <CompareBar />
+                        <StickyWhatsApp />
+                        <PanduWidget />
+                        <LanguagePickerModal />
+                      </div>
+                    </CartProvider>
+                  </CompareProvider>
+                </VehicleProvider>
+              </SiteConfigProvider>
+            </AuthProvider>
+          </ToastProvider>
+        </LanguageProvider>
       </BrowserRouter>
     </ErrorBoundary>
   );

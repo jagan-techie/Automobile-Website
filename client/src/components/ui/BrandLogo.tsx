@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useSiteConfig } from '../../context/SiteConfigContext';
+import { useLanguage } from '../../context/LanguageContext';
 
 interface BrandLogoProps {
   size?: 'sm' | 'md' | 'lg' | 'hero';
@@ -15,6 +16,7 @@ interface BrandLogoProps {
  */
 export function BrandLogo({ size = 'md', showTagline = true, centered = false }: BrandLogoProps) {
   const { settings } = useSiteConfig();
+  const { t } = useLanguage();
   const [imgFailed, setImgFailed] = useState(false);
 
   const logoSrc = settings.logoUrl || '/images/logo.png';
@@ -95,9 +97,9 @@ export function BrandLogo({ size = 'md', showTagline = true, centered = false }:
         </div>
         {showTagline && (
           <span
-            className={`mt-1 ${sizes.tag} font-medium tracking-[0.03em] text-[#96A5BD]`}
+            className={`mt-1 hidden ${sizes.tag} font-medium tracking-[0.03em] text-[#96A5BD] min-[400px]:block`}
           >
-            Commercial Vehicle Spare Parts
+            {t('brand.tagline')}
           </span>
         )}
       </div>

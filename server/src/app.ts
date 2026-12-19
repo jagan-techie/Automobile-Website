@@ -20,6 +20,8 @@ import enquiryRoutes from './routes/enquiryRoutes.js';
 import quotationRoutes from './routes/quotationRoutes.js';
 import reviewRoutes from './routes/reviewRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
+import panduRoutes from './pandu/pandu.routes.js';
+import aboutRoutes from './routes/aboutRoutes.js';
 
 export function createApp() {
   const app = express();
@@ -85,6 +87,8 @@ export function createApp() {
   app.use('/api/v1/quotations', quotationRoutes);
   app.use('/api/v1/reviews', reviewRoutes);
   app.use('/api/v1/admin', adminRoutes);
+  app.use('/api/v1/pandu', panduRoutes);
+  app.use('/api/v1/about', aboutRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

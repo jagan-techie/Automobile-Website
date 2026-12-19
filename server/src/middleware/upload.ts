@@ -19,3 +19,18 @@ export const uploadImage = multer({
     cb(null, true);
   },
 });
+
+export const uploadMultipleImages = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5MB each
+    files: 10,
+  },
+  fileFilter: (_req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (!ALLOWED_MIME.has(file.mimetype) || !ALLOWED_EXT.has(ext)) {
+      return cb(new AppError('Only JPG, PNG, and WEBP image files up to 5MB each are allowed.', 400));
+    }
+    cb(null, true);
+  },
+});

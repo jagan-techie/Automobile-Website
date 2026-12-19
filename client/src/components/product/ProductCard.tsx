@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useCompare } from '../../context/CompareContext';
 import { useToast } from '../../context/ToastContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { StockBadge } from '../ui/Primitives';
 
 export function ProductCard({ product, view = 'grid' }: { product: Product; view?: 'grid' | 'list' }) {
@@ -13,6 +14,7 @@ export function ProductCard({ product, view = 'grid' }: { product: Product; view
   const { addItem } = useCart();
   const { toggleCompare, isInCompare } = useCompare();
   const { showToast } = useToast();
+  const { t } = useLanguage();
   const price = getDisplayPrice(product, user);
   const imgUrl = product.images?.[0]?.url;
   const comparing = isInCompare(product._id);
@@ -95,7 +97,7 @@ export function ProductCard({ product, view = 'grid' }: { product: Product; view
             <div className="text-[10px] text-[#6C7D99]">{price.label}</div>
             <div className="font-mono text-base font-bold text-white tabular-nums">{price.text}</div>
             {product.wholesalePrice != null && (
-              <div className="text-[10px] text-emerald-400">Wholesale pricing available</div>
+              <div className="text-[10px] text-emerald-400">{t('card.wholesaleAvail')}</div>
             )}
           </div>
           <div className="flex items-center gap-1.5">
@@ -106,17 +108,17 @@ export function ProductCard({ product, view = 'grid' }: { product: Product; view
                   ? 'border-[#F49B5A] bg-[#F49B5A]/15 text-[#F8B17C]'
                   : 'border-white/10 bg-white/[0.03] text-[#96A5BD] hover:text-white'
               }`}
-              title="Compare part"
+              title={t('card.compare')}
               aria-label={`Compare ${product.name}`}
             >
               <GitCompare className="h-3.5 w-3.5" />
             </button>
             <button onClick={handleAdd} className="btn-primary py-2 text-xs">
               <ShoppingCart className="h-3.5 w-3.5" />
-              Add
+              {t('card.add')}
             </button>
             <Link to={`/products/${product.slug}`} className="btn-secondary py-2 px-3 text-xs">
-              Details
+              {t('card.details')}
             </Link>
           </div>
         </div>
@@ -198,7 +200,7 @@ export function ProductCard({ product, view = 'grid' }: { product: Product; view
             <Link
               to={`/contact?part=${encodeURIComponent(product.name)}&partNo=${encodeURIComponent(product.partNumber)}`}
               className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-[#96A5BD] transition-colors hover:border-white/25 hover:text-white"
-              title="Quick Enquiry"
+              title={t('card.quickEnquiry')}
               aria-label={`Enquire about ${product.name}`}
             >
               <MessageSquare className="h-3.5 w-3.5" />
@@ -206,7 +208,7 @@ export function ProductCard({ product, view = 'grid' }: { product: Product; view
             <button
               onClick={handleAdd}
               className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#F49B5A]/40 bg-[#F49B5A]/15 text-[#F8B17C] transition-colors hover:bg-[#F49B5A] hover:text-[#060B16]"
-              title="Add to Cart"
+              title={t('card.addCart')}
               aria-label={`Add ${product.name} to cart`}
             >
               <ShoppingCart className="h-3.5 w-3.5" />
@@ -214,7 +216,7 @@ export function ProductCard({ product, view = 'grid' }: { product: Product; view
             <Link
               to={`/products/${product.slug}`}
               className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-[#CCD5E3] transition-colors hover:border-white/25 hover:text-white"
-              title="View Details"
+              title={t('card.viewDetails')}
               aria-label={`View ${product.name}`}
             >
               <ArrowUpRight className="h-3.5 w-3.5" />

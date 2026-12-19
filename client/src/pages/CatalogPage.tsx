@@ -6,12 +6,14 @@ import { apiRequest } from '../lib/api';
 import { Product } from '../types';
 import { useSiteConfig } from '../context/SiteConfigContext';
 import { useMyVehicle } from '../context/VehicleContext';
+import { useLanguage } from '../context/LanguageContext';
 import { ProductCard } from '../components/product/ProductCard';
 import { ProductCardSkeleton, EmptyState, ErrorState } from '../components/ui/Primitives';
 
 export function CatalogPage() {
   const { categories, vehicles } = useSiteConfig();
   const { myVehicle, clearMyVehicle } = useMyVehicle();
+  const { t } = useLanguage();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [products, setProducts] = useState<Product[]>([]);
@@ -237,10 +239,10 @@ export function CatalogPage() {
         <div className="mb-8 flex flex-col gap-4 border-b border-white/10 pb-6 md:flex-row md:items-end md:justify-between">
           <div>
             <span className="text-[12px] font-semibold text-[#F49B5A]">
-              Spare Parts Catalog
+              {t('catalog.eyebrow')}
             </span>
             <h1 className="mt-1 font-display text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl">
-              Commercial Vehicle Components
+              {t('catalog.title')}
             </h1>
             <p className="mt-1 text-sm text-[#96A5BD]">
               {total} spare part{total === 1 ? '' : 's'} matching your filters. Search by name, part number, OEM reference, or vehicle model.
@@ -259,7 +261,7 @@ export function CatalogPage() {
                   setSearchInput(e.target.value);
                   setShowSuggestions(true);
                 }}
-                placeholder="Name, Part No., OEM Ref, SKU..."
+                placeholder={t('catalog.searchPlaceholder')}
                 className="input-field pl-9"
               />
               {showSuggestions && suggestions.length > 0 && (
@@ -281,7 +283,7 @@ export function CatalogPage() {
               )}
             </div>
             <button type="submit" className="btn-primary px-5">
-              Search
+              {t('nav.search')}
             </button>
           </form>
         </div>
@@ -294,7 +296,7 @@ export function CatalogPage() {
               className="btn-secondary py-2 text-xs lg:hidden"
             >
               <SlidersHorizontal className="h-4 w-4" />
-              Filters {activeFilterCount > 0 && `(${activeFilterCount})`}
+              {t('catalog.filters')} {activeFilterCount > 0 && `(${activeFilterCount})`}
             </button>
 
             {myVehicle && (
@@ -359,11 +361,11 @@ export function CatalogPage() {
               className="input-field py-2 text-xs"
               aria-label="Sort products"
             >
-              <option value="newest">Newest Arrivals</option>
-              <option value="popular">Most Popular</option>
-              <option value="price_asc">Price: Low to High</option>
-              <option value="price_desc">Price: High to Low</option>
-              <option value="name_asc">Name: A to Z</option>
+              <option value="newest">{t('catalog.sortNewest')}</option>
+              <option value="popular">{t('catalog.sortPopular')}</option>
+              <option value="price_asc">{t('catalog.sortPriceAsc')}</option>
+              <option value="price_desc">{t('catalog.sortPriceDesc')}</option>
+              <option value="name_asc">{t('catalog.sortNameAsc')}</option>
             </select>
 
             <div className="flex rounded-lg border border-white/10 bg-[#0B1426] p-0.5">
@@ -408,11 +410,11 @@ export function CatalogPage() {
               </div>
             ) : products.length === 0 ? (
               <EmptyState
-                title="No Matching Spare Parts"
-                description="Try clearing some filters or searching with a broader part name or OEM reference."
+                title={t('catalog.emptyTitle')}
+                description={t('catalog.emptyDesc')}
                 action={
                   <button onClick={resetFilters} className="btn-primary">
-                    Reset All Filters
+                    {t('catalog.resetAll')}
                   </button>
                 }
               />

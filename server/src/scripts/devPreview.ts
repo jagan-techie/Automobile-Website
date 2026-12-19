@@ -10,6 +10,8 @@ import { VehicleModel } from '../models/VehicleModel.js';
 import { Product } from '../models/Product.js';
 import { VehicleCompatibility } from '../models/VehicleCompatibility.js';
 import { SiteSettings } from '../models/SiteSettings.js';
+import { ensureStarterKnowledgeBase } from '../pandu/pandu.retrieval.js';
+import { ensureAboutDefaults } from '../services/aboutSeedService.js';
 
 dotenv.config();
 
@@ -114,6 +116,8 @@ async function startDevPreview() {
   }
 
   const app = createApp();
+  await ensureStarterKnowledgeBase();
+  await ensureAboutDefaults();
   app.listen(env.port, () => {
     logger.info(`DEV PREVIEW API (in-memory MongoDB) ready on http://localhost:${env.port}`);
   });

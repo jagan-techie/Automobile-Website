@@ -7,6 +7,8 @@ import { Product } from '../models/Product.js';
 import { VehicleCompatibility } from '../models/VehicleCompatibility.js';
 import { SiteSettings } from '../models/SiteSettings.js';
 import { logger } from '../config/logger.js';
+import { ensureStarterKnowledgeBase } from '../pandu/pandu.retrieval.js';
+import { ensureAboutDefaults } from '../services/aboutSeedService.js';
 
 dotenv.config();
 
@@ -397,6 +399,8 @@ async function runSeed() {
     }
   }
 
+  await ensureStarterKnowledgeBase();
+  await ensureAboutDefaults();
   logger.info('Seed completed successfully (no fabricated prices, stock, or contact details).');
   await disconnectDB();
 }

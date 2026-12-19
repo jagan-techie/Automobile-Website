@@ -19,7 +19,6 @@ import {
   PackageCheck,
   Clock,
   MessageCircle,
-  Star,
   PhoneCall,
   Mail,
   MapPin,
@@ -29,8 +28,11 @@ import {
 import { Hero3DShowcase } from '../components/three/Hero3DShowcase';
 import { VehicleFinder } from '../components/product/VehicleFinder';
 import { ProductCard } from '../components/product/ProductCard';
+import { FeedbackStoriesSection } from '../components/community/FeedbackStoriesSection';
+import { WhatsAppCommunityCard } from '../components/community/WhatsAppCommunityCard';
 import { SectionHeading, ProductCardSkeleton, EmptyState } from '../components/ui/Primitives';
 import { useSiteConfig } from '../context/SiteConfigContext';
+import { useLanguage } from '../context/LanguageContext';
 import { apiRequest } from '../lib/api';
 import { buildWhatsAppUrl, buildGoogleMapsUrl } from '../lib/format';
 import { Product } from '../types';
@@ -51,7 +53,8 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
 };
 
 export function HomePage() {
-  const { settings, categories, vehicles, testimonials, banners } = useSiteConfig();
+  const { settings, categories, vehicles, banners } = useSiteConfig();
+  const { t } = useLanguage();
   const [featured, setFeatured] = useState<Product[]>([]);
   const [bestSellers, setBestSellers] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -89,59 +92,59 @@ export function HomePage() {
 
   const vehicleShowcaseCards = [
     {
-      title: 'Mahindra Bolero & Pickup',
+      title: t('home.vcat.bolero.title'),
       subtitle: 'Bolero Pik-Up · MaxiTruck · Camper · Goods Vehicles',
       slug: 'bolero',
       tag: 'LCV Series',
       image: '/images/vehicles/bolero-hero.jpg',
-      desc: 'Engine, clutch, suspension, wheel hubs, electricals, and body spares built for pickup utility fleets.',
+      desc: t('home.vcat.bolero.desc'),
     },
     {
-      title: 'Eicher Commercial Vehicles',
+      title: t('home.vcat.eicher.title'),
       subtitle: 'Pro 2049 · Pro 2059XP · Pro 3015 · 10.59 / 11.10',
       slug: 'eicher',
       tag: 'MDV Freight',
       image: '/images/vehicles/eicher-hero.jpg',
-      desc: 'Cab-over drivetrain assemblies, air brake components, filtration kits, steering, and cooling systems.',
+      desc: t('home.vcat.eicher.desc'),
     },
     {
-      title: 'Heavy Trucks & Lorries',
+      title: t('home.vcat.lorry.title'),
       subtitle: '6-Wheeler · 10-Wheeler · Tipper · Multi-Axle',
       slug: 'heavy-lorry',
       tag: 'HCV Haulage',
       image: '/images/vehicles/lorry-hero.jpg',
-      desc: 'Tandem bogie suspension, heavy torque clutches, 24V electrical assemblies, and brake drums.',
+      desc: t('home.vcat.lorry.desc'),
     },
     {
-      title: 'Other Compatible Vehicles',
+      title: t('home.vcat.commercial.title'),
       subtitle: 'Cross-Compatible LCV, MDV & HCV Spares',
       slug: 'commercial',
       tag: 'Universal',
       image: '/images/vehicles/eicher-hero.jpg',
-      desc: 'OEM-reference components serving workshops, dealers, and mixed commercial fleets.',
+      desc: t('home.vcat.commercial.desc'),
     },
   ];
 
   const benefits = [
     {
       icon: ShieldCheck,
-      title: 'Right Part, First Time',
-      desc: 'We double-check OEM numbers, chassis variants, and old-sample fitment before your order leaves our counter.',
+      title: t('home.benefit1.title'),
+      desc: t('home.benefit1.desc'),
     },
     {
       icon: Building2,
-      title: 'Fair Trade & Fleet Pricing',
-      desc: 'Clear pricing tiers for walk-in drivers, regular garages, spare-parts retailers, and bulk fleet purchases.',
+      title: t('home.benefit2.title'),
+      desc: t('home.benefit2.desc'),
     },
     {
       icon: PackageCheck,
-      title: 'Straightforward Bulk Quotes',
-      desc: 'Send us your parts list or submit an RFQ online — we reply promptly with live stock and trade rates.',
+      title: t('home.benefit3.title'),
+      desc: t('home.benefit3.desc'),
     },
     {
       icon: Clock,
-      title: 'Talk Directly To Our Desk',
-      desc: 'No call centres or automated loops. Speak straight with our shop team on phone or WhatsApp for quick help.',
+      title: t('home.benefit4.title'),
+      desc: t('home.benefit4.desc'),
     },
   ];
 
@@ -151,29 +154,8 @@ export function HomePage() {
       <Hero3DShowcase />
 
       {/* 2. Vehicle Compatibility Finder */}
-      <section className="relative z-20 mx-auto max-w-[1360px] px-4 sm:px-6 md:-mt-8 lg:px-10">
+      <section className="relative z-30 mx-auto max-w-[1360px] px-4 pt-6 sm:px-6 md:pt-12 lg:px-10">
         <VehicleFinder />
-      </section>
-
-      {/* Assembly Explorer Entry Strip */}
-      <section className="mx-auto max-w-[1360px] px-4 pt-12 sm:px-6 lg:px-10">
-        <div className="flex flex-col items-start justify-between gap-5 rounded-xl border border-[#F49B5A]/25 bg-[linear-gradient(110deg,#11203D_0%,#0B1426_65%,#091020_100%)] p-6 shadow-[0_18px_40px_-20px_rgba(2,6,18,0.85),inset_0_1px_0_rgba(252,208,173,0.12)] sm:flex-row sm:items-center sm:p-7">
-          <div>
-            <span className="text-[12px] font-semibold text-[#F8B17C]">
-              Technical Assembly Explorer
-            </span>
-            <h3 className="mt-1 font-display text-2xl font-bold text-white">
-              Inspect Engine, Brake, Clutch, Hub, Suspension &amp; Steering Systems
-            </h3>
-            <p className="mt-1 text-xs text-[#96A5BD]">
-              Tap numbered assembly callouts to identify sub-components, part numbers, and live availability.
-            </p>
-          </div>
-          <Link to="/explorer" className="btn-primary shrink-0 px-5 py-2.5">
-            Open Explorer
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
       </section>
 
       {/* Active Admin Banners (only when configured) */}
@@ -207,12 +189,12 @@ export function HomePage() {
       {/* 3. Vehicle Categories */}
       <section className="mx-auto max-w-[1360px] px-4 py-20 sm:px-6 lg:px-10">
         <SectionHeading
-          eyebrow="Commercial Platforms"
-          title="Vehicle Categories"
-          subtitle="Dedicated spare-parts coverage across light goods pickups, medium-duty freight trucks, and heavy multi-axle lorries."
+          eyebrow={t('home.vehicles.eyebrow')}
+          title={t('home.vehicles.title')}
+          subtitle={t('home.vehicles.subtitle')}
           action={
             <Link to="/catalog" className="btn-secondary">
-              View All Parts <ArrowRight className="h-4 w-4" />
+              {t('home.vehicles.viewAll')} <ArrowRight className="h-4 w-4" />
             </Link>
           }
         />
@@ -247,7 +229,7 @@ export function HomePage() {
                 </div>
               </div>
               <div className="mt-5 flex items-center gap-1.5 px-5 pb-5 text-xs font-semibold uppercase tracking-wider text-white group-hover:text-[#F8B17C]">
-                Explore Spares <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                {t('home.vehicles.explore')} <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
               </div>
             </Link>
           ))}
@@ -258,9 +240,9 @@ export function HomePage() {
       <section className="border-y border-white/[0.06] bg-[#0A1224]">
         <div className="mx-auto max-w-[1360px] px-4 py-20 sm:px-6 lg:px-10">
           <SectionHeading
-            eyebrow="Spare Part Systems"
-            title="Shop By Component"
-            subtitle="From engine overhaul assemblies to air brake drums, filtration kits, and electrical components."
+            eyebrow={t('home.comp.eyebrow')}
+            title={t('home.comp.title')}
+            subtitle={t('home.comp.subtitle')}
           />
 
           <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
@@ -291,12 +273,12 @@ export function HomePage() {
       {/* 5. Featured Spare Parts */}
       <section className="mx-auto max-w-[1360px] px-4 py-20 sm:px-6 lg:px-10">
         <SectionHeading
-          eyebrow="Curated Selection"
-          title="Featured Spare Parts"
-          subtitle="Live catalog items pulled directly from our database. Pricing and availability reflect current administrator configuration."
+          eyebrow={t('home.featured.eyebrow')}
+          title={t('home.featured.title')}
+          subtitle={t('home.featured.subtitle')}
           action={
             <Link to="/catalog" className="btn-secondary">
-              Browse Full Catalog <ArrowRight className="h-4 w-4" />
+              {t('home.featured.browseAll')} <ArrowRight className="h-4 w-4" />
             </Link>
           }
         />
@@ -315,11 +297,11 @@ export function HomePage() {
           </div>
         ) : (
           <EmptyState
-            title="Catalog Ready for Inventory"
-            description="No featured spare parts have been published yet. Sign in to the Admin Dashboard to add products, prices, and stock quantities."
+            title={t('home.featured.emptyTitle')}
+            description={t('home.featured.emptyDesc')}
             action={
               <Link to="/admin" className="btn-primary">
-                Open Admin Dashboard
+                {t('home.featured.emptyCta')}
               </Link>
             }
           />
@@ -331,9 +313,9 @@ export function HomePage() {
         <section className="border-t border-white/[0.06] bg-[#0A1224]">
           <div className="mx-auto max-w-[1360px] px-4 py-20 sm:px-6 lg:px-10">
             <SectionHeading
-              eyebrow="High Demand"
-              title="Popular Workshop Parts"
-              subtitle="Frequently requested assemblies for routine maintenance and fleet overhauls."
+              eyebrow={t('home.popular.eyebrow')}
+              title={t('home.popular.title')}
+              subtitle={t('home.popular.subtitle')}
             />
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {bestSellers.map((p) => (
@@ -350,40 +332,39 @@ export function HomePage() {
           <div className="grid items-center gap-12 lg:grid-cols-2">
             <div>
               <span className="mb-2 inline-block text-[12px] font-semibold text-[#F8B17C]">
-                For Workshops &amp; Trade Buyers
+                {t('home.b2b.eyebrow')}
               </span>
-              <h2 className="font-display text-3xl font-bold leading-[1.12] tracking-[-0.03em] text-[#F7F5EF] sm:text-4xl">
-                Run a workshop, parts shop, or fleet?
+              <h2 className="font-display text-3xl font-bold leading-[1.15] tracking-[-0.025em] text-[#F7F5EF] sm:text-4xl">
+                {t('home.b2b.title')}
               </h2>
               <p className="mt-4 text-sm leading-relaxed text-[#96A5BD] sm:text-base">
-                We work closely with local mechanics, transport owners, and spare-parts counters every day.
-                {settings.wholesaleNote ? ` ${settings.wholesaleNote}` : ' Tell us what vehicles you service and we will help set up dependable, fairly priced supply.'}
+                {t('home.b2b.desc')}
               </p>
 
               <div className="mt-8 grid gap-4 sm:grid-cols-3">
                 {[
-                  { tier: 'Tier 01', range: '1–5 Units', label: 'Retail Rate', note: 'Standard single-unit supply' },
-                  { tier: 'Tier 02', range: '6–20 Units', label: 'Wholesale Rate', note: 'Approved buyer pricing' },
-                  { tier: 'Tier 03', range: '21+ Units', label: 'Bulk Quotation', note: 'Custom negotiated RFQ' },
-                ].map((t) => (
-                  <div key={t.tier} className="glass-panel rounded-xl p-4">
+                  { tier: 'Tier 01', range: t('home.b2b.tier1Range'), label: t('home.b2b.tier1Label'), note: t('home.b2b.tier1Note') },
+                  { tier: 'Tier 02', range: t('home.b2b.tier2Range'), label: t('home.b2b.tier2Label'), note: t('home.b2b.tier2Note') },
+                  { tier: 'Tier 03', range: t('home.b2b.tier3Range'), label: t('home.b2b.tier3Label'), note: t('home.b2b.tier3Note') },
+                ].map((tItem) => (
+                  <div key={tItem.tier} className="glass-panel rounded-xl p-4">
                     <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#F49B5A]">
-                      {t.tier}
+                      {tItem.tier}
                     </div>
-                    <div className="mt-1 font-display text-2xl font-bold text-white">{t.range}</div>
-                    <div className="text-xs font-semibold text-[#CCD5E3]">{t.label}</div>
-                    <div className="mt-1 text-[11px] text-[#6C7D99]">{t.note}</div>
+                    <div className="mt-1 font-display text-xl font-bold text-white sm:text-2xl">{tItem.range}</div>
+                    <div className="text-xs font-semibold text-[#CCD5E3]">{tItem.label}</div>
+                    <div className="mt-1 text-[11px] text-[#6C7D99]">{tItem.note}</div>
                   </div>
                 ))}
               </div>
 
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link to="/wholesale" className="btn-primary px-6 py-3">
-                  Apply for Wholesale Account
+                  {t('home.b2b.applyCta')}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link to="/contact" className="btn-secondary px-6 py-3">
-                  Request Bulk Quote
+                  {t('home.b2b.quoteCta')}
                 </Link>
               </div>
             </div>
@@ -405,40 +386,17 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 8. Testimonials (shown only when admin configures real testimonials) */}
-      {testimonials.length > 0 && (
-        <section className="mx-auto max-w-[1360px] px-4 py-20 sm:px-6 lg:px-10">
-          <SectionHeading
-            eyebrow="Trusted Partners"
-            title="Customer Testimonials"
-            subtitle="Feedback from workshops, spare-parts dealers, and commercial vehicle operators."
-          />
-          <div className="grid gap-5 md:grid-cols-3">
-            {testimonials.map((t) => (
-              <div key={t._id} className="card-surface rounded-2xl p-6">
-                <div className="mb-3 flex gap-1 text-[#F49B5A]">
-                  {Array.from({ length: t.rating }).map((_, idx) => (
-                    <Star key={idx} className="h-4 w-4 fill-current" />
-                  ))}
-                </div>
-                <p className="text-sm leading-relaxed text-[#CCD5E3]">“{t.quote}”</p>
-                <div className="mt-5 border-t border-white/10 pt-3">
-                  <div className="text-sm font-semibold text-white">{t.authorName}</div>
-                  {t.roleOrCompany && (
-                    <div className="text-xs text-[#6C7D99]">{t.roleOrCompany}</div>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+      {/* 8. Customer Feedback Stories (live approved reviews + testimonials + Share Your Story modal) */}
+      <FeedbackStoriesSection />
 
-      {/* 9. Brands & Vehicle Compatibility Strip */}
+      {/* 9. Join Our WhatsApp Community */}
+      <WhatsAppCommunityCard />
+
+      {/* 10. Brands & Vehicle Compatibility Strip */}
       <section className="mx-auto max-w-[1360px] px-4 py-16 sm:px-6 lg:px-10">
         <div className="text-center">
           <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#6C7D99]">
-            Supported Commercial Vehicle Lines
+            {t('home.brands.eyebrow')}
           </span>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-6 sm:gap-12">
             {(vehicles.length > 0
@@ -458,56 +416,95 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 10. Direct Proprietor Desk & Shop Contact CTA */}
-      <section className="mx-auto max-w-[1360px] px-4 pb-20 sm:px-6 lg:px-10">
-        <div className="relative overflow-hidden rounded-3xl border border-[#F49B5A]/35 bg-[radial-gradient(ellipse_at_85%_15%,rgba(244,155,90,0.14),transparent_52%),linear-gradient(135deg,#132342_0%,#0C162B_52%,#060B16_100%)] p-7 shadow-[0_26px_64px_-22px_rgba(2,6,18,0.85),inset_0_1px_0_rgba(252,208,173,0.18)] sm:p-10 lg:p-12">
-          <div className="grid items-center gap-8 lg:grid-cols-12">
-            {/* Warm Human Message */}
-            <div className="lg:col-span-7">
-              <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#F8B17C]">
-                Need Help Finding a Part?
-              </span>
-              <h2 className="mt-2 font-display text-3xl font-bold leading-[1.14] tracking-[-0.03em] text-[#F7F5EF] sm:text-4xl">
-                Just call or message us — we will check the shelf for you.
-              </h2>
-              <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#CCD5E3]">
-                Not sure about the exact part number? Share a quick photo of your old part, vehicle model, or OEM code for Mahindra Bolero, Eicher, or heavy lorries. We will confirm fitment, price, and stock personally.
-              </p>
+      {/* 10. About Us & Contact (Side-by-Side) */}
+      <section id="about-us" className="scroll-mt-24 mx-auto max-w-[1360px] px-4 pb-20 sm:px-6 lg:px-10">
+        <div className="relative overflow-hidden rounded-3xl border border-[#F49B5A]/35 bg-[radial-gradient(ellipse_at_85%_15%,rgba(244,155,90,0.14),transparent_52%),linear-gradient(135deg,#132342_0%,#0C162B_52%,#060B16_100%)] p-6 shadow-[0_26px_64px_-22px_rgba(2,6,18,0.85),inset_0_1px_0_rgba(252,208,173,0.18)] sm:p-9 lg:p-11">
+          <div className="grid items-stretch gap-8 lg:grid-cols-12">
+            {/* ABOUT US — Left Column */}
+            <div className="flex flex-col justify-between lg:col-span-7">
+              <div>
+                <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#F8B17C]">
+                  {t('home.about.eyebrow')}
+                </span>
+                <h2 className="mt-2 font-display text-2xl font-bold leading-[1.16] tracking-[-0.025em] text-[#F7F5EF] sm:text-4xl">
+                  {t('home.about.title')}
+                </h2>
+                <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#CCD5E3]">
+                  {t('home.about.p1')}
+                </p>
+                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#96A5BD]">
+                  {t('home.about.p2')}
+                </p>
+
+                <div className="mt-6 grid gap-3 sm:grid-cols-3">
+                  <div className="rounded-xl border border-white/[0.08] bg-[#060B16]/55 p-3.5">
+                    <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F8B17C]">
+                      {t('home.about.vehiclesLabel')}
+                    </div>
+                    <div className="mt-1 text-xs font-medium leading-snug text-[#E5EBF5]">
+                      {t('home.about.vehiclesValue')}
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-white/[0.08] bg-[#060B16]/55 p-3.5">
+                    <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F8B17C]">
+                      {t('home.about.serveLabel')}
+                    </div>
+                    <div className="mt-1 text-xs font-medium leading-snug text-[#E5EBF5]">
+                      {t('home.about.serveValue')}
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-white/[0.08] bg-[#060B16]/55 p-3.5">
+                    <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F8B17C]">
+                      {t('home.about.buyersLabel')}
+                    </div>
+                    <div className="mt-1 text-xs font-medium leading-snug text-[#E5EBF5]">
+                      {t('home.about.buyersValue')}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               <div className="mt-6 flex flex-wrap gap-3">
+                <Link to="/about" className="btn-primary min-h-[44px] px-5 py-2.5">
+                  {t('nav.about')}
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link to="/catalog" className="btn-secondary min-h-[44px] px-5 py-2.5">
+                  {t('home.about.catalogBtn')}
+                </Link>
                 {waUrl && (
                   <a
                     href={waUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-emerald-500"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-emerald-600 px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-emerald-500"
                   >
                     <MessageCircle className="h-4 w-4" />
-                    Message on WhatsApp
+                    {t('home.desk.whatsappBtn')}
                   </a>
                 )}
-                <Link to="/contact" className="btn-primary px-5 py-2.5">
-                  Send Enquiry
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
               </div>
             </div>
 
-            {/* Direct Proprietor Card */}
-            <div className="lg:col-span-5">
-              <div className="rounded-2xl border border-[#F49B5A]/30 bg-[#060B16]/82 p-5 shadow-[inset_0_1px_0_rgba(252,208,173,0.1)] backdrop-blur-md sm:p-6">
+            {/* CONTACT US — Right Column */}
+            <div className="flex flex-col justify-between rounded-2xl border border-[#F49B5A]/30 bg-[#060B16]/82 p-5 shadow-[inset_0_1px_0_rgba(252,208,173,0.1)] backdrop-blur-md sm:p-6 lg:col-span-5">
+              <div>
+                <div className="flex items-center justify-between gap-2 pb-3">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#F8B17C]">
+                    {t('nav.contact')}
+                  </span>
+                  <span className="text-[11px] text-[#96A5BD]">{t('home.desk.cardLabel')}</span>
+                </div>
                 <div className="flex items-center gap-3 border-b border-white/[0.08] pb-4">
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#F49B5A]/40 bg-[#F49B5A]/15 text-[#F8B17C]">
                     <UserCheck className="h-5 w-5" />
                   </div>
                   <div>
-                    <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#96A5BD]">
-                      Direct Shop Desk
-                    </div>
                     <div className="font-display text-lg font-bold text-[#F7F5EF]">
                       {settings.ownerName || 'B. Manoj'}
                     </div>
                     <div className="text-xs text-[#F8B17C]">
-                      Proprietor · {settings.businessName || 'Royal Manoj Agencies'}
+                      {t('home.desk.proprietor')} · {settings.businessName || 'Royal Manoj Agencies'}
                     </div>
                   </div>
                 </div>
@@ -516,25 +513,25 @@ export function HomePage() {
                   {settings.phone && (
                     <a
                       href={`tel:${settings.phone.replace(/\s+/g, '')}`}
-                      className="flex items-center justify-between rounded-lg border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5 text-[#F7F5EF] transition-colors hover:border-[#F49B5A]/40 hover:bg-[#F49B5A]/[0.07]"
+                      className="flex min-h-[44px] items-center justify-between rounded-lg border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5 text-[#F7F5EF] transition-colors hover:border-[#F49B5A]/40 hover:bg-[#F49B5A]/[0.07]"
                     >
                       <span className="inline-flex items-center gap-2.5">
                         <PhoneCall className="h-4 w-4 text-[#F8B17C]" />
                         <span className="font-medium tabular-nums">{settings.phone}</span>
                       </span>
-                      <span className="text-[11px] text-[#96A5BD]">Call</span>
+                      <span className="text-[11px] text-[#96A5BD]">{t('home.desk.call')}</span>
                     </a>
                   )}
                   {settings.email && (
                     <a
                       href={`mailto:${settings.email}`}
-                      className="flex items-center justify-between gap-2 rounded-lg border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5 text-[#F7F5EF] transition-colors hover:border-[#F49B5A]/40 hover:bg-[#F49B5A]/[0.07]"
+                      className="flex min-h-[44px] items-center justify-between gap-2 rounded-lg border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5 text-[#F7F5EF] transition-colors hover:border-[#F49B5A]/40 hover:bg-[#F49B5A]/[0.07]"
                     >
                       <span className="inline-flex min-w-0 items-center gap-2.5">
                         <Mail className="h-4 w-4 shrink-0 text-[#F8B17C]" />
                         <span className="truncate text-[13px]">{settings.email}</span>
                       </span>
-                      <span className="shrink-0 text-[11px] text-[#96A5BD]">Email</span>
+                      <span className="shrink-0 text-[11px] text-[#96A5BD]">{t('home.desk.email')}</span>
                     </a>
                   )}
                   {mapsUrl ? (
@@ -542,28 +539,36 @@ export function HomePage() {
                       href={mapsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-between rounded-lg border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5 text-[#F7F5EF] transition-colors hover:border-[#F49B5A]/40 hover:bg-[#F49B5A]/[0.07]"
+                      className="flex min-h-[44px] items-center justify-between rounded-lg border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5 text-[#F7F5EF] transition-colors hover:border-[#F49B5A]/40 hover:bg-[#F49B5A]/[0.07]"
                     >
                       <span className="inline-flex items-center gap-2.5">
                         <MapPin className="h-4 w-4 text-[#F8B17C]" />
-                        <span className="text-[13px]">Visit Shop Location</span>
+                        <span className="text-[13px]">{t('home.desk.visit')}</span>
                       </span>
                       <ExternalLink className="h-3.5 w-3.5 text-[#96A5BD]" />
                     </a>
                   ) : (
                     <Link
                       to="/contact#location"
-                      className="flex items-center justify-between rounded-lg border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5 text-[#F7F5EF] transition-colors hover:border-[#F49B5A]/40 hover:bg-[#F49B5A]/[0.07]"
+                      className="flex min-h-[44px] items-center justify-between rounded-lg border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5 text-[#F7F5EF] transition-colors hover:border-[#F49B5A]/40 hover:bg-[#F49B5A]/[0.07]"
                     >
                       <span className="inline-flex items-center gap-2.5">
                         <MapPin className="h-4 w-4 text-[#F8B17C]" />
-                        <span className="text-[13px]">View Shop Location</span>
+                        <span className="text-[13px]">{t('home.desk.visit')}</span>
                       </span>
                       <ArrowRight className="h-3.5 w-3.5 text-[#96A5BD]" />
                     </Link>
                   )}
                 </div>
               </div>
+
+              <Link
+                to="/contact"
+                className="btn-secondary mt-5 min-h-[42px] w-full justify-center text-[13px]"
+              >
+                {t('home.desk.enquiryBtn')}
+                <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
           </div>
         </div>

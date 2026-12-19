@@ -21,9 +21,27 @@
   html {
     background-color: var(--bg-void);
     color: var(--text-primary);
-    font-family: Inter, system-ui, -apple-system, sans-serif;
+    font-family: Inter, 'Noto Sans Telugu', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
     scroll-behavior: smooth;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  html:lang(te),
+  html:lang(te) .font-display,
+  html:lang(te) h1,
+  html:lang(te) h2,
+  html:lang(te) h3 {
+    font-family: 'Noto Sans Telugu', 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+    letter-spacing: 0;
+  }
+
+  html:lang(hi),
+  html:lang(hi) .font-display,
+  html:lang(hi) h1,
+  html:lang(hi) h2,
+  html:lang(hi) h3 {
+    font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+    letter-spacing: 0;
   }
 
   body {

@@ -3,26 +3,31 @@ import { Link } from 'react-router-dom';
 import { GitCompare, X, Trash2 } from 'lucide-react';
 import { useCompare } from '../../context/CompareContext';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { getDisplayPrice } from '../../lib/format';
 import { Modal, StockBadge } from '../ui/Primitives';
 
 export function CompareBar() {
   const { compareItems, removeCompare, clearCompare } = useCompare();
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
 
   if (compareItems.length === 0) return null;
 
   return (
     <>
-      <div className="fixed bottom-4 left-1/2 z-40 flex w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 items-center justify-between gap-3 rounded-xl border border-[#F49B5A]/40 bg-[#0E172B]/95 px-4 py-3 shadow-2xl backdrop-blur-md">
+      <div
+        className="fixed left-4 right-4 z-40 flex max-w-xl items-center justify-between gap-3 rounded-xl border border-[#F49B5A]/40 bg-[#0E172B]/96 px-4 py-3 shadow-2xl backdrop-blur-md sm:bottom-5 sm:left-5 sm:right-auto sm:w-[440px]"
+        style={{ bottom: 'max(9rem, calc(env(safe-area-inset-bottom) + 8rem))' }}
+      >
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F49B5A]/15 text-[#F8B17C]">
             <GitCompare className="h-4 w-4" />
           </div>
           <div className="min-w-0">
             <div className="text-xs font-semibold text-white">
-              Compare Parts ({compareItems.length} / 3)
+              {t('compare.title')} ({compareItems.length} / 3)
             </div>
             <div className="truncate text-[11px] text-[#96A5BD]">
               {compareItems.map((i) => i.partNumber).join(' · ')}
@@ -31,7 +36,7 @@ export function CompareBar() {
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <button onClick={() => setOpen(true)} className="btn-primary py-1.5 text-xs">
-            Compare
+            {t('compare.btn')}
           </button>
           <button
             onClick={clearCompare}
