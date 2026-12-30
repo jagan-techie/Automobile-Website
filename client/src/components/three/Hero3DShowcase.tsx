@@ -1,7 +1,9 @@
 import React, { useRef, useState, useEffect, Suspense } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { ContactShadows, Environment, Lightformer, Html, OrbitControls } from '@react-three/drei';
+import { ContactShadows, Environment, Lightformer, Html, OrbitControls, useProgress } from '@react-three/drei';
+import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import * as THREE from 'three';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -12,29 +14,91 @@ import {
   ChevronRight,
   Play,
   Pause,
+  RotateCcw,
+  Image as ImageIcon,
+  Box,
+  X,
+  MessageCircle,
 } from 'lucide-react';
 import { BoleroPickupModel, EicherTruckModel, HeavyLorryModel } from './VehicleModels';
 import { GltfVehicleModel } from './GltfVehicleModel';
 import { getVehicleTextures } from './vehicleTextures';
 import { useLanguage } from '../../context/LanguageContext';
+import { useAuth } from '../../context/AuthContext';
+import { useSiteConfig } from '../../context/SiteConfigContext';
+import { useTheme } from '../../context/ThemeContext';
 import { SHOWCASE_VEHICLES, VehicleHeroKey, HotspotDefinition } from './vehicleMeta';
 import { Product } from '../../types';
 import { apiRequest } from '../../lib/api';
+import {
+  assetUrl,
+  getDisplayPrice,
+  getStockMeta,
+  buildWhatsAppUrl,
+  buildProductWhatsAppMessage,
+} from '../../lib/format';
 
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
 
 class CanvasErrorBoundary extends React.Component<
-  { fallback: React.ReactNode; children: React.ReactNode },
-  { hasError: boolean }
+  { fallback: React.ReactNode; onReset?: () => void; children: React.ReactNode },
+  { hasError: boolean; errorMsg: string }
 > {
-  state = { hasError: false };
-  static getDerivedStateFromError() {
-    return { hasError: true };
+  state = { hasError: false, errorMsg: '' };
+  static getDerivedStateFromError(err: Error) {
+    return { hasError: true, errorMsg: err?.message || '3D rendering error' };
+  }
+  componentDidCatch(err: Error) {
+    console.error('[Hero3DShowcase] 3D render error:', err);
   }
   render() {
-    return this.state.hasError ? this.props.fallback : this.props.children;
+    if (!this.state.hasError) return this.props.children;
+    return (
+      <div className="relative h-full w-full">
+        {this.props.fallback}
+        <div className="absolute bottom-4 left-1/2 z-30 flex -translate-x-1/2 items-center gap-3 rounded-full border border-[#F49B5A]/45 bg-[#0B1426]/92 px-4 py-1.5 text-xs text-white shadow-xl backdrop-blur-md">
+          <span className="truncate max-w-[220px]">3D unavailable ({this.state.errorMsg})</span>
+          <button
+            type="button"
+            onClick={() => {
+              this.setState({ hasError: false, errorMsg: '' });
+              this.props.onReset?.();
+            }}
+            className="rounded-full bg-[#F49B5A] px-2.5 py-0.5 text-[11px] font-bold text-[#060B16]"
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+    );
   }
+}
+
+function VehicleLoadingOverlay({ vehicleName, isLight }: { vehicleName: string; isLight: boolean }) {
+  const { active, progress } = useProgress();
+  if (!active && progress >= 100) return null;
+  return (
+    <div
+      className={`pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center backdrop-blur-sm transition-opacity ${
+        isLight ? 'bg-[#DDE3EA]/70 text-[#111C2D]' : 'bg-[#05080F]/65 text-white'
+      }`}
+    >
+      <div className="flex flex-col items-center gap-3 rounded-2xl border border-[#F49B5A]/35 bg-[#0E172B]/85 px-6 py-4 text-center shadow-2xl">
+        <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#F49B5A]/30 border-t-[#F49B5A]" />
+        <div className="font-display text-xs font-bold uppercase tracking-[0.16em] text-white">
+          Loading {vehicleName}
+        </div>
+        <div className="h-1.5 w-44 overflow-hidden rounded-full bg-white/15">
+          <div
+            className="h-full rounded-full bg-[#F49B5A] transition-all duration-200"
+            style={{ width: `${Math.max(8, Math.round(progress))}%` }}
+          />
+        </div>
+        <span className="font-mono text-[10px] text-[#FCD0AD]">{Math.round(progress)}%</span>
+      </div>
+    </div>
+  );
 }
 
 function Live3DStage({
@@ -45,6 +109,9 @@ function Live3DStage({
   showHotspots,
   autoRotate,
   isMobile,
+  isLight,
+  resetSignal,
+  onUserInteract,
   glbUrl,
 }: {
   activeVehicleIdx: number;
@@ -54,11 +121,27 @@ function Live3DStage({
   showHotspots: boolean;
   autoRotate: boolean;
   isMobile: boolean;
+  isLight: boolean;
+  resetSignal: number;
+  onUserInteract: () => void;
   glbUrl: string | null;
 }) {
   const groupRef = useRef<THREE.Group>(null);
+  const controlsRef = useRef<OrbitControlsImpl | null>(null);
   const current = SHOWCASE_VEHICLES[activeVehicleIdx];
   const tex = React.useMemo(() => getVehicleTextures(), []);
+
+  useEffect(() => {
+    if (resetSignal === 0) return;
+    if (groupRef.current) {
+      groupRef.current.rotation.y = -0.50;
+    }
+    if (controlsRef.current) {
+      controlsRef.current.object.position.set(0, isMobile ? 2.15 : 2.35, isMobile ? 11.4 : 11.0);
+      controlsRef.current.target.set(0, 1.15, 0);
+      controlsRef.current.update();
+    }
+  }, [resetSignal, isMobile]);
 
   useFrame((_state, delta) => {
     const safeDelta = Math.min(delta, 0.05);
@@ -182,17 +265,18 @@ function Live3DStage({
         />
       </Environment>
 
-      {/* Deep obsidian-charcoal cyclorama fog fading floor cleanly to background */}
-      <fog attach="fog" args={['#05080F', 11, 23]} />
+      {/* Deep charcoal (dark theme) or soft silver studio (light theme) — vehicle PBR materials stay untouched! */}
+      <fog attach="fog" args={[isLight ? '#DDE3EA' : '#05080F', 12, 24]} />
 
-      {/* Sleek satin-glossy dark showroom floor catching subtle warm rim reflections */}
+      {/* Sleek satin studio floor */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.006, 0]} receiveShadow>
         <circleGeometry args={[18, 64]} />
         <meshStandardMaterial
-          map={tex.studioFloorMap}
-          roughness={0.28}
-          metalness={0.48}
-          envMapIntensity={1.25}
+          map={isLight ? undefined : tex.studioFloorMap}
+          color={isLight ? '#CFD7E2' : undefined}
+          roughness={isLight ? 0.62 : 0.28}
+          metalness={isLight ? 0.08 : 0.48}
+          envMapIntensity={isLight ? 0.7 : 1.25}
         />
       </mesh>
       {/* Subtle luxury turntable hairline ring */}
@@ -201,18 +285,18 @@ function Live3DStage({
         <meshBasicMaterial
           map={tex.turntableRingMap}
           transparent
-          opacity={0.48}
+          opacity={isLight ? 0.24 : 0.48}
           depthWrite={false}
         />
       </mesh>
 
       {/* Initial rotation shows hero front ¾ angle right like the studio render */}
-      <group ref={groupRef} rotation={[0, -0.58, 0]}>
+      <group ref={groupRef} rotation={[0, -0.50, 0]}>
         {glbUrl ? (
           <Suspense fallback={null}>
             <GltfVehicleModel
               url={glbUrl}
-              targetSize={activeVehicleIdx === 2 ? 6.4 : activeVehicleIdx === 1 ? 5.8 : 5.0}
+              targetSize={activeVehicleIdx === 2 ? 6.5 : activeVehicleIdx === 1 ? 6.0 : 5.0}
               lowDetail={isMobile}
             />
           </Suspense>
@@ -250,14 +334,16 @@ function Live3DStage({
       {isMobile ? (
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]}>
           <circleGeometry args={[3.6, 24]} />
-          <meshBasicMaterial color="#000000" transparent opacity={0.38} />
+          <meshBasicMaterial color="#000000" transparent opacity={0.34} />
         </mesh>
       ) : (
-        <ContactShadows frames={1} position={[0, 0.01, 0]} opacity={0.62} scale={16} blur={2.4} far={5} />
+        <ContactShadows frames={1} position={[0, 0.01, 0]} opacity={isLight ? 0.42 : 0.62} scale={16} blur={2.4} far={5} />
       )}
 
-      {/* Wide-angle free ANY-direction 3D orbit (left, right, up, down & zoom) */}
+      {/* Wide-angle free ANY-direction 3D orbit (auto-pauses on manual drag!) */}
       <OrbitControls
+        ref={controlsRef}
+        onStart={onUserInteract}
         enablePan={false}
         enableZoom={!isMobile}
         minDistance={5.5}
@@ -266,7 +352,7 @@ function Live3DStage({
         dampingFactor={0.07}
         minPolarAngle={0.22}
         maxPolarAngle={1.54}
-        target={[0, 1.0, 0]}
+        target={[0, 1.15, 0]}
       />
     </>
   );
@@ -286,6 +372,9 @@ function checkWebGLSupport(): boolean {
 export function Hero3DShowcase() {
   const navigate = useNavigate();
   const { t } = useLanguage();
+  const { user } = useAuth();
+  const { settings } = useSiteConfig();
+  const { isLight } = useTheme();
 
   const wrapperRef = useRef<HTMLDivElement>(null);
   const lastWidthRef = useRef(typeof window !== 'undefined' ? window.innerWidth : 1280);
@@ -293,10 +382,13 @@ export function Hero3DShowcase() {
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
   );
+  const [viewMode, setViewMode] = useState<'studio' | '3d'>('studio');
   const [autoRotate, setAutoRotate] = useState(true);
+  const [resetSignal, setResetSignal] = useState(0);
   const [activeIdx, setActiveIdx] = useState(0);
   const [hoveredPart, setHoveredPart] = useState<string | null>(null);
-  const [showHotspots, setShowHotspots] = useState(true);
+  const [selectedPart, setSelectedPart] = useState<string | null>(null);
+  const [showHotspots, setShowHotspots] = useState(false);
   const [contextLost, setContextLost] = useState(false);
   const [hotspotData, setHotspotData] = useState<Record<VehicleHeroKey, Record<string, Product>>>({
     bolero: {},
@@ -310,18 +402,17 @@ export function Hero3DShowcase() {
   });
   const [webglReady] = useState(() => (typeof window !== 'undefined' ? checkWebGLSupport() : true));
 
-  // Silently auto-detect optional photorealistic .glb 3D models placed in client/public/models/
+  // Auto-detect real exported .glb 3D models (bolero-pickup.glb, eicher-container-truck.glb, heavy-lorry.glb)
   useEffect(() => {
     let active = true;
-    const keys: VehicleHeroKey[] = ['bolero', 'eicher', 'lorry'];
     Promise.all(
-      keys.map((k) =>
-        fetch(`/models/${k}.glb`, { method: 'HEAD' })
+      SHOWCASE_VEHICLES.map((v) =>
+        fetch(v.glbUrl, { method: 'HEAD' })
           .then((res) => {
             const ct = res.headers.get('content-type') || '';
-            return [k, res.ok && !ct.includes('text/html')] as const;
+            return [v.key, res.ok && !ct.includes('text/html')] as const;
           })
-          .catch(() => [k, false] as const)
+          .catch(() => [v.key, false] as const)
       )
     ).then((results) => {
       if (!active) return;
@@ -411,6 +502,198 @@ export function Hero3DShowcase() {
   const jumpToVehicle = (idx: number) => {
     setActiveIdx(idx);
     setHoveredPart(null);
+    setSelectedPart(null);
+  };
+
+  const activeHotspotKey = selectedPart || hoveredPart;
+  const activeHotspotMeta = activeHotspotKey
+    ? currentVehicle.hotspots.find((h) => h.key === activeHotspotKey) || null
+    : null;
+  const activeProduct = activeHotspotKey ? currentProducts[activeHotspotKey] : undefined;
+
+  const renderInfoCard = (compact = false) => {
+    if (!activeHotspotMeta) return null;
+    const priceInfo = activeProduct
+      ? getDisplayPrice(activeProduct, user)
+      : { text: 'Price on Request', label: 'Check with shop', isQuote: true };
+    const stockMeta = activeProduct
+      ? getStockMeta(activeProduct.stockStatus, activeProduct.stockQty)
+      : getStockMeta('on_request');
+    const waHref = buildWhatsAppUrl(
+      settings.whatsappNumber,
+      buildProductWhatsAppMessage({
+        name: activeProduct?.name || activeHotspotMeta.label,
+        partNumber: activeProduct?.partNumber,
+        vehicle: vName,
+      })
+    );
+
+    return (
+      <motion.div
+        key={`${currentVehicle.key}-${activeHotspotMeta.key}`}
+        initial={{ opacity: 0, y: 8, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 6, scale: 0.98 }}
+        transition={{ duration: 0.18 }}
+        className={`pointer-events-auto rounded-2xl border border-[#F49B5A]/35 bg-[#0A1326]/95 p-4 shadow-[0_20px_50px_rgba(0,0,0,0.65)] backdrop-blur-xl ${
+          compact ? 'w-full' : 'w-[280px]'
+        }`}
+      >
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#F8B17C]">
+              Selected Component
+            </div>
+            <h3 className="mt-0.5 font-display text-sm font-bold leading-snug text-white">
+              {activeProduct?.name || activeHotspotMeta.label}
+            </h3>
+            {activeProduct?.partNumber && (
+              <div className="mt-0.5 font-mono text-[10px] text-[#96A5BD]">
+                PART: {activeProduct.partNumber}
+              </div>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedPart(null);
+              setHoveredPart(null);
+            }}
+            aria-label="Close component details"
+            className="rounded-lg p-1 text-[#96A5BD] hover:bg-white/10 hover:text-white"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+
+        <p className="mt-2 text-[11px] leading-relaxed text-[#BCC8DA]">
+          {activeProduct?.shortDescription || activeHotspotMeta.shortHint}
+        </p>
+
+        <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/10 pt-2.5">
+          <div>
+            <div className="text-[9px] uppercase tracking-wider text-[#6C7D99]">Price</div>
+            <div className="text-xs font-bold text-white">{priceInfo.text}</div>
+          </div>
+          <span
+            className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${stockMeta.className}`}
+          >
+            <span className={`h-1.5 w-1.5 rounded-full ${stockMeta.dot}`} />
+            {stockMeta.label}
+          </span>
+        </div>
+
+        <div className="mt-3 flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => openComponent(activeHotspotMeta.key)}
+            className="btn-primary flex-1 justify-center py-2 text-xs"
+          >
+            View Details <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+          {waHref && (
+            <a
+              href={waHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-[34px] items-center justify-center rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 text-emerald-300 hover:bg-emerald-500/25"
+              title="Enquire on WhatsApp"
+              aria-label="Enquire on WhatsApp"
+            >
+              <MessageCircle className="h-3.5 w-3.5" />
+            </a>
+          )}
+        </div>
+      </motion.div>
+    );
+  };
+
+  const renderStudioStage = (mobile: boolean) => {
+    const pins = mobile ? currentVehicle.hotspots.slice(0, 5) : currentVehicle.hotspots;
+    return (
+      <div
+        className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#050609]"
+        onClick={() => setSelectedPart(null)}
+      >
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentVehicle.key}
+            initial={{ opacity: 0, scale: 1.02 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.99 }}
+            transition={{ duration: 0.35, ease: 'easeOut' }}
+            className={`relative aspect-[16/9] ${mobile ? 'w-full' : 'w-full max-w-[1180px]'}`}
+          >
+            <img
+              src={currentVehicle.image}
+              alt={vName}
+              draggable={false}
+              className="h-full w-full select-none object-contain"
+              style={
+                mobile
+                  ? {
+                      maskImage:
+                        'linear-gradient(to bottom, transparent 0%, black 12%, black 86%, transparent 100%)',
+                      WebkitMaskImage:
+                        'linear-gradient(to bottom, transparent 0%, black 12%, black 86%, transparent 100%)',
+                    }
+                  : {
+                      maskImage:
+                        'radial-gradient(ellipse 68% 72% at 52% 52%, black 52%, transparent 98%)',
+                      WebkitMaskImage:
+                        'radial-gradient(ellipse 68% 72% at 52% 52%, black 52%, transparent 98%)',
+                    }
+              }
+            />
+
+            {/* Seamless 4-edge gradient feathering matching exact studio black */}
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_52%_52%,transparent_48%,rgba(5,6,9,0.7)_76%,#050609_96%)]" />
+            <div className="pointer-events-none absolute inset-y-0 left-0 w-[18%] bg-gradient-to-r from-[#050609] to-transparent" />
+            <div className="pointer-events-none absolute inset-y-0 right-0 w-[18%] bg-gradient-to-l from-[#050609] to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-[14%] bg-gradient-to-b from-[#050609] to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[16%] bg-gradient-to-t from-[#050609] to-transparent" />
+
+            {/* Calibrated interactive component pins */}
+            {showHotspots &&
+              pins.map((hs) => {
+                const isActive = activeHotspotKey === hs.key;
+                return (
+                  <button
+                    key={hs.key}
+                    type="button"
+                    style={{ left: `${hs.xPct}%`, top: `${hs.yPct}%` }}
+                    onMouseEnter={() => {
+                      if (!mobile) setHoveredPart(hs.key);
+                    }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedPart((prev) => (prev === hs.key ? null : hs.key));
+                    }}
+                    aria-label={`Inspect ${hs.label}`}
+                    className={`group absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-full border touch-manipulation transition-all ${
+                      mobile ? 'flex h-6 w-6 items-center justify-center' : 'flex h-4 w-4 items-center justify-center'
+                    } ${
+                      isActive
+                        ? 'scale-125 border-white bg-[#F49B5A] shadow-[0_0_20px_rgba(244,155,90,0.85)]'
+                        : 'border-[#F8B17C]/80 bg-[#060B16]/70 hover:scale-125 hover:border-white hover:bg-[#F49B5A]'
+                    }`}
+                  >
+                    <span className="hotspot-ring absolute inset-0 rounded-full border border-[#F49B5A]/55" />
+                    <span
+                      className={`rounded-full bg-white ${mobile ? 'h-1.5 w-1.5' : 'h-1.5 w-1.5'}`}
+                    />
+                    {!mobile && !isActive && (
+                      <span className="pointer-events-none absolute -top-7 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded border border-white/15 bg-[#0B1426]/95 px-2 py-0.5 text-[10px] font-semibold text-white shadow-lg group-hover:block">
+                        {hs.label}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    );
   };
 
   const vName =
@@ -445,21 +728,28 @@ export function Hero3DShowcase() {
   const renderLive3DCanvas = () =>
     webglReady && !contextLost ? (
       <div className="relative h-full w-full">
-        {/* Clean velvety studio ambient backdrop matching all 3 hero photos */}
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_54%_55%,rgba(242,132,60,0.12),rgba(16,24,42,0.32)_42%,#05080F_78%)]" />
-        <CanvasErrorBoundary fallback={fallbackImage}>
+        {/* Theme-aware studio backdrop (Dark: velvety obsidian + amber rim; Light: soft brushed silver studio) */}
+        <div
+          className={`pointer-events-none absolute inset-0 ${
+            isLight
+              ? 'bg-transparent'
+              : 'bg-[radial-gradient(ellipse_at_54%_55%,rgba(242,132,60,0.12),rgba(16,24,42,0.32)_42%,#05080F_78%)]'
+          }`}
+        />
+        <VehicleLoadingOverlay vehicleName={vName} isLight={isLight} />
+        <CanvasErrorBoundary fallback={fallbackImage} onReset={() => setResetSignal((n) => n + 1)}>
           <Canvas
             shadows={!isMobile}
             dpr={isMobile ? [1, 1.25] : [1, 1.75]}
             camera={{
-              position: [0, isMobile ? 2.05 : 2.1, isMobile ? 11.2 : 10.6],
-              fov: isMobile ? 36 : 31,
+              position: [0, isMobile ? 2.15 : 2.35, isMobile ? 11.4 : 11.0],
+              fov: isMobile ? 36 : 34,
             }}
             gl={{
               antialias: !isMobile,
               alpha: true,
               toneMapping: THREE.ACESFilmicToneMapping,
-              toneMappingExposure: 1.2,
+              toneMappingExposure: isLight ? 1.06 : 1.2,
               powerPreference: isMobile ? 'default' : 'high-performance',
             }}
             onCreated={({ gl }) => {
@@ -474,13 +764,16 @@ export function Hero3DShowcase() {
             <Suspense fallback={null}>
               <Live3DStage
                 activeVehicleIdx={activeIdx}
-                activePart={hoveredPart}
+                activePart={activeHotspotKey}
                 setHoveredPart={setHoveredPart}
-                onSelectPart={openComponent}
+                onSelectPart={(k) => setSelectedPart((prev) => (prev === k ? null : k))}
                 showHotspots={showHotspots}
                 autoRotate={autoRotate}
                 isMobile={isMobile}
-                glbUrl={glbAvailable[currentVehicle.key] ? `/models/${currentVehicle.key}.glb` : null}
+                isLight={isLight}
+                resetSignal={resetSignal}
+                onUserInteract={() => setAutoRotate(false)}
+                glbUrl={glbAvailable[currentVehicle.key] ? currentVehicle.glbUrl : null}
               />
             </Suspense>
           </Canvas>
@@ -490,45 +783,98 @@ export function Hero3DShowcase() {
       fallbackImage
     );
 
-  // ---------------- MOBILE ZERO-OVERLAP FREE 3D LAYOUT ----------------
+  // ---------------- MOBILE ZERO-OVERLAP STUDIO & 3D LAYOUT ----------------
   if (isMobile) {
     return (
       <section
-        className="relative flex w-full flex-col overflow-x-hidden bg-[#060B16] pb-10 pt-[68px]"
-        aria-label="Royal Manoj Agencies — Interactive 3D Vehicle Showroom"
+        className="preserve-dark relative flex w-full flex-col overflow-x-hidden bg-[#060B16] pb-10 pt-[64px]"
+        aria-label="Royal Manoj Agencies — Interactive Vehicle Showroom"
       >
-        <div className="relative aspect-[16/10] w-full touch-none overflow-hidden bg-[#060B16]">
-          {renderLive3DCanvas()}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#060B16] to-transparent" />
+        <div
+          className={`relative aspect-[16/9] w-full overflow-hidden bg-[#060B16] ${
+            viewMode === '3d' ? 'touch-none' : ''
+          }`}
+        >
+          {viewMode === 'studio' ? renderStudioStage(true) : renderLive3DCanvas()}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#060B16] to-transparent" />
 
-          {/* Clean Free 3D Controls: Play/Pause & Hotspot Pins */}
-          <div className="absolute right-3 top-3 z-20 flex items-center gap-1.5">
+          {/* Clean View Mode Switcher (Top-Left) */}
+          <div className="absolute left-3 top-3 z-20 inline-flex items-center rounded-full border border-white/15 bg-[#0B1426]/90 p-0.5 backdrop-blur-md">
             <button
               type="button"
-              onClick={() => setAutoRotate((a) => !a)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#F49B5A]/45 bg-[#0B1426]/88 text-[#F8B17C] touch-manipulation backdrop-blur-sm"
-              aria-label={autoRotate ? 'Pause rotation' : 'Resume rotation'}
+              onClick={() => {
+                setViewMode('studio');
+                setSelectedPart(null);
+              }}
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold touch-manipulation transition-colors ${
+                viewMode === 'studio' ? 'bg-[#F49B5A] text-[#060B16]' : 'text-[#CCD5E3]'
+              }`}
             >
-              {autoRotate ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+              <ImageIcon className="h-3 w-3" /> Studio
             </button>
             <button
               type="button"
-              onClick={() => setShowHotspots((v) => !v)}
-              className={`inline-flex h-9 w-9 items-center justify-center rounded-full border touch-manipulation backdrop-blur-sm ${
+              onClick={() => {
+                setViewMode('3d');
+                setSelectedPart(null);
+              }}
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold touch-manipulation transition-colors ${
+                viewMode === '3d' ? 'bg-[#F49B5A] text-[#060B16]' : 'text-[#CCD5E3]'
+              }`}
+            >
+              <Box className="h-3 w-3" /> Free 3D
+            </button>
+          </div>
+
+          {/* Right Icon Controls */}
+          <div className="absolute right-3 top-3 z-20 flex items-center gap-1.5">
+            {viewMode === '3d' && (
+              <button
+                type="button"
+                onClick={() => setAutoRotate((a) => !a)}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#F49B5A]/45 bg-[#0B1426]/88 text-[#F8B17C] touch-manipulation backdrop-blur-sm"
+                aria-label={autoRotate ? 'Pause rotation' : 'Resume rotation'}
+              >
+                {autoRotate ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() =>
+                setShowHotspots((v) => {
+                  if (v) {
+                    setSelectedPart(null);
+                    setHoveredPart(null);
+                  }
+                  return !v;
+                })
+              }
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-full border touch-manipulation backdrop-blur-sm ${
                 showHotspots
                   ? 'border-[#F49B5A]/60 bg-[#F49B5A]/15 text-[#FCD0AD]'
                   : 'border-white/15 bg-[#0B1426]/88 text-[#96A5BD]'
               }`}
               aria-label="Toggle hotspot pins"
             >
-              <Crosshair className="h-4 w-4" />
+              <Crosshair className="h-3.5 w-3.5" />
             </button>
           </div>
 
           <div className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/10 bg-[#060B16]/75 px-3 py-0.5 text-[10px] font-semibold text-[#CCD5E3]">
-            {t('hero.dragToRotate')}
+            {viewMode === 'studio'
+              ? showHotspots
+                ? 'Tap pins to inspect parts'
+                : 'Tap target icon for part pins'
+              : t('hero.dragToRotate')}
           </div>
         </div>
+
+        {/* Inline Mobile Component Info Card when tapped (works in Studio View & Free 3D) */}
+        <AnimatePresence>
+          {activeHotspotMeta && (
+            <div className="px-4 pt-3">{renderInfoCard(true)}</div>
+          )}
+        </AnimatePresence>
 
         <div className="flex flex-col gap-4 px-4 pt-2">
           {/* 3-Vehicle Switcher */}
@@ -617,22 +963,48 @@ export function Hero3DShowcase() {
     );
   }
 
-  // ---------------- DESKTOP FULL-SCREEN FREE 3D SHOWROOM ----------------
+  // ---------------- DESKTOP FULL-SCREEN STUDIO & 3D SHOWROOM ----------------
   return (
     <section
       ref={wrapperRef}
-      className="relative h-[100dvh] min-h-[600px] w-full overflow-hidden bg-[#060B16]"
-      aria-label="Royal Manoj Agencies — Free 3D Vehicle Showroom"
+      className={`relative h-[100dvh] min-h-[600px] w-full overflow-hidden ${
+        isLight && viewMode === '3d'
+          ? 'bg-[radial-gradient(ellipse_at_68%_50%,#EEF2F6_0%,#DDE3EA_58%,#CFD7E2_100%)]'
+          : 'preserve-dark bg-[#050609]'
+      }`}
+      aria-label="Royal Manoj Agencies — Vehicle Showroom"
     >
-      {/* Full-screen Free 3D Canvas — drag in ANY direction, scroll to zoom */}
-      <div className="absolute inset-0 flex cursor-grab touch-none items-center justify-center active:cursor-grabbing lg:pl-64">
-        {renderLive3DCanvas()}
+      {/* Full-screen Visual Stage (Studio photo view OR Free interactive 3D) */}
+      <div
+        className={`absolute inset-0 flex items-center justify-center lg:pl-[330px] ${
+          viewMode === '3d' ? 'cursor-grab touch-none active:cursor-grabbing' : ''
+        }`}
+      >
+        {viewMode === 'studio' ? renderStudioStage(false) : renderLive3DCanvas()}
       </div>
 
-      {/* Subtle velvet-navy editorial scrim behind left typography */}
-      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,#060B16_0%,rgba(6,11,22,0.92)_26%,rgba(6,11,22,0.28)_48%,transparent_72%)]" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#060B16] via-[#060B16]/60 to-transparent" />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#060B16]/88 to-transparent" />
+      {/* Seamless studio edge scrims (matches silver studio in Light Free 3D, deep obsidian in Studio/Dark) */}
+      {isLight && viewMode === '3d' ? (
+        <>
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#DDE3EA]/80 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#DDE3EA]/60 to-transparent" />
+        </>
+      ) : (
+        <>
+          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,#050609_0%,rgba(5,6,9,0.92)_24%,rgba(5,6,9,0.22)_46%,transparent_68%)]" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#050609] via-[#050609]/65 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#050609]/90 to-transparent" />
+        </>
+      )}
+
+      {/* Desktop Selected Component Info Card (Top-Right corner, works in Studio View & Free 3D) */}
+      <AnimatePresence>
+        {activeHotspotMeta && (
+          <div className="pointer-events-none absolute right-6 top-24 z-30 hidden lg:block xl:right-10">
+            {renderInfoCard(false)}
+          </div>
+        )}
+      </AnimatePresence>
 
       <div className="pointer-events-none relative z-20 mx-auto flex h-full max-w-[1360px] flex-col justify-between gap-4 px-6 pb-5 pt-20 lg:px-10">
         <div className="flex min-h-0 flex-1 flex-col justify-center lg:max-w-[500px]">
@@ -655,7 +1027,7 @@ export function Hero3DShowcase() {
 
           <p className="mt-4 max-w-[380px] text-[14px] leading-[1.68] text-[#96A5BD]">{vDesc}</p>
 
-          {/* Clean CTA + Free 3D Controls (Studio & 360° Video removed!) */}
+          {/* Clean Uncluttered Actions: Explore CTA + Studio/3D Segmented Toggle + Pin Toggle */}
           <div className="pointer-events-auto mt-7 flex flex-wrap items-center gap-2.5">
             <Link
               to={`/catalog?vehicle=${encodeURIComponent(currentVehicle.vehicleSlug)}`}
@@ -664,22 +1036,83 @@ export function Hero3DShowcase() {
               {t('hero.exploreParts')}
               <ArrowRight className="h-4 w-4" />
             </Link>
-            <button
-              type="button"
-              onClick={() => setAutoRotate((a) => !a)}
-              className="btn-secondary h-[42px] px-4 text-[13px] font-medium"
-              title={autoRotate ? 'Pause auto-rotate' : 'Auto-rotate 360°'}
+
+            <div
+              role="group"
+              aria-label="Vehicle view mode"
+              className="inline-flex h-[42px] items-center rounded-lg border border-white/12 bg-[#0E172B]/90 p-1 backdrop-blur-md"
             >
-              {autoRotate ? (
-                <Pause className="h-4 w-4 text-[#F8B17C]" />
-              ) : (
-                <Play className="h-4 w-4 text-[#F8B17C]" />
-              )}
-              {autoRotate ? t('hero.pauseSpin') : t('hero.autoSpin')}
-            </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setViewMode('studio');
+                  setSelectedPart(null);
+                  setHoveredPart(null);
+                }}
+                className={`inline-flex h-full items-center gap-1.5 rounded-md px-3 text-xs font-semibold transition-colors ${
+                  viewMode === 'studio'
+                    ? 'bg-[#F49B5A] text-[#060B16]'
+                    : 'text-[#96A5BD] hover:text-white'
+                }`}
+              >
+                <ImageIcon className="h-3.5 w-3.5" />
+                {t('hero.studioView')}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setViewMode('3d');
+                  setSelectedPart(null);
+                  setHoveredPart(null);
+                }}
+                className={`inline-flex h-full items-center gap-1.5 rounded-md px-3 text-xs font-semibold transition-colors ${
+                  viewMode === '3d'
+                    ? 'bg-[#F49B5A] text-[#060B16]'
+                    : 'text-[#96A5BD] hover:text-white'
+                }`}
+              >
+                <Box className="h-3.5 w-3.5" />
+                Free 3D
+              </button>
+            </div>
+
+            {viewMode === '3d' && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setAutoRotate((a) => !a)}
+                  className="btn-secondary h-[42px] px-3.5 text-xs font-medium"
+                  title={autoRotate ? 'Pause auto-rotate' : 'Auto-rotate 360°'}
+                >
+                  {autoRotate ? (
+                    <Pause className="h-4 w-4 text-[#F8B17C]" />
+                  ) : (
+                    <Play className="h-4 w-4 text-[#F8B17C]" />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setResetSignal((n) => n + 1)}
+                  className="btn-secondary h-[42px] w-[42px] p-0"
+                  title="Reset 3D camera"
+                  aria-label="Reset 3D camera"
+                >
+                  <RotateCcw className="h-4 w-4 text-[#F8B17C]" />
+                </button>
+              </>
+            )}
+
             <button
               type="button"
-              onClick={() => setShowHotspots((v) => !v)}
+              onClick={() =>
+                setShowHotspots((v) => {
+                  if (v) {
+                    setSelectedPart(null);
+                    setHoveredPart(null);
+                  }
+                  return !v;
+                })
+              }
               className={`btn-secondary h-[42px] w-[42px] p-0 ${
                 showHotspots ? 'border-[#F49B5A]/50 text-[#FCD0AD]' : 'text-[#6C7D99]'
               }`}
@@ -691,7 +1124,11 @@ export function Hero3DShowcase() {
           </div>
 
           <p className="mt-3 text-[11px] font-medium text-[#F8B17C]/90">
-            {t('hero.dragAnyDir')}
+            {viewMode === 'studio'
+              ? showHotspots
+                ? 'Hover or click highlighted pins on the vehicle to inspect parts'
+                : 'Click the target icon to show interactive part pins'
+              : t('hero.dragAnyDir')}
           </p>
 
           <div className="mt-5 grid grid-cols-3 gap-x-5 gap-y-2 border-t border-white/[0.08] pt-3.5">
@@ -758,7 +1195,7 @@ export function Hero3DShowcase() {
             </button>
           </div>
 
-          <div className="flex min-w-0 flex-wrap items-center gap-1.5 xl:justify-end">
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5 xl:justify-end xl:pr-20">
             {currentVehicle.hotspots.map((hs) => {
               const isActive = hoveredPart === hs.key;
               return (

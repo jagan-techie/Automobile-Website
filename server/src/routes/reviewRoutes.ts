@@ -12,8 +12,10 @@ const router = Router();
 
 async function recomputeProductRating(productId?: string) {
   if (!productId) return;
+  const prod = await Product.findById(productId).select('_id').lean();
+  if (!prod) return;
   const stats = await Review.aggregate([
-    { $match: { product: (await Product.findById(productId))?._id, isApproved: true } },
+    { $match: { product: prod._id, isApproved: true } },
     { $group: { _id: '$product', avg: { $avg: '$rating' }, count: { $sum: 1 } } },
   ]);
   const s = stats[0];

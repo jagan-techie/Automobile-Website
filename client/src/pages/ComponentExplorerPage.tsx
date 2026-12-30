@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Layers, ShieldCheck, MessageCircle, Wrench } from 'lucide-react';
 import { apiRequest } from '../lib/api';
 import { Product } from '../types';
-import { getDisplayPrice, getStockMeta, buildWhatsAppUrl, buildProductWhatsAppMessage } from '../lib/format';
+import { getDisplayPrice, getStockMeta, buildWhatsAppUrl, buildProductWhatsAppMessage, assetUrl } from '../lib/format';
 import { useAuth } from '../context/AuthContext';
 import { useSiteConfig } from '../context/SiteConfigContext';
 import { SectionHeading } from '../components/ui/Primitives';
@@ -32,7 +32,7 @@ const ASSEMBLIES: AssemblySystem[] = [
     name: 'Engine Overhaul Assembly',
     categorySlug: 'engine-parts',
     partNumberHint: 'ENG-ASM-001',
-    image: '/images/parts/engine-parts.jpg',
+    image: assetUrl('/images/parts/engine-parts.jpg'),
     description:
       'Inspect core reciprocating and sealing components across Bolero, Eicher, and heavy-duty diesel engines.',
     pins: [
@@ -48,7 +48,7 @@ const ASSEMBLIES: AssemblySystem[] = [
     name: 'Brake Drum & Shoe System',
     categorySlug: 'brake-systems',
     partNumberHint: 'BRK-DRM-003',
-    image: '/images/parts/brake-systems.jpg',
+    image: assetUrl('/images/parts/brake-systems.jpg'),
     description:
       'Commercial cast-iron drums, high-friction riveted shoes, return springs, and anchor pins.',
     pins: [
@@ -63,7 +63,7 @@ const ASSEMBLIES: AssemblySystem[] = [
     name: 'Clutch & Drivetrain Assembly',
     categorySlug: 'clutch-gearbox',
     partNumberHint: 'GBX-CLT-005',
-    image: '/images/parts/clutch-gearbox.jpg',
+    image: assetUrl('/images/parts/clutch-gearbox.jpg'),
     description:
       'Heavy-torque diaphragm pressure plates, splined damper clutch discs, and release bearings.',
     pins: [
@@ -77,7 +77,7 @@ const ASSEMBLIES: AssemblySystem[] = [
     name: 'Wheel Hub & Bearing Assembly',
     categorySlug: 'wheel-hub',
     partNumberHint: 'WHL-FRT-002',
-    image: '/images/parts/wheel-hub.jpg',
+    image: assetUrl('/images/parts/wheel-hub.jpg'),
     description:
       'Multi-stud commercial wheel hubs paired with taper roller bearings and heavy-duty oil seals.',
     pins: [
@@ -91,7 +91,7 @@ const ASSEMBLIES: AssemblySystem[] = [
     name: 'Multi-Leaf Spring Pack',
     categorySlug: 'suspension',
     partNumberHint: 'SUS-LFS-004',
-    image: '/images/parts/suspension.jpg',
+    image: assetUrl('/images/parts/suspension.jpg'),
     description:
       'Shot-peened alloy steel leaf spring packs, center bolts, shackle brackets, and U-bolts.',
     pins: [
@@ -105,7 +105,7 @@ const ASSEMBLIES: AssemblySystem[] = [
     name: 'Steering Box & Linkage',
     categorySlug: 'steering',
     partNumberHint: 'STR-DRG-007',
-    image: '/images/parts/steering.jpg',
+    image: assetUrl('/images/parts/steering.jpg'),
     description:
       'Steering gearboxes, forged drag links, tie-rod ends, and king pin kits for crisp stability.',
     pins: [
@@ -181,7 +181,7 @@ export function ComponentExplorerPage() {
         {/* Interactive Diagram + Side Info Panel */}
         <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
           {/* Annotated Studio Assembly Stage */}
-          <div className="relative overflow-hidden rounded-xl border border-white/10 bg-[#111318]">
+          <div className="preserve-dark relative overflow-hidden rounded-xl border border-white/10 bg-[#111318]">
             <div className="relative aspect-[4/3] w-full">
               <img
                 src={current.image}

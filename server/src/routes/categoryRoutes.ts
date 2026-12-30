@@ -2,7 +2,7 @@ import { Router, Response } from 'express';
 import { z } from 'zod';
 import { Category } from '../models/Category.js';
 import { Product } from '../models/Product.js';
-import { protect, authorize } from '../middleware/auth.js';
+import { protect, authorize, optionalAuth, AuthRequest } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import { slugify } from '../services/pricingService.js';
 import { asyncHandler, AppError } from '../middleware/errorHandler.js';
@@ -21,8 +21,9 @@ const categorySchema = z.object({
 
 router.get(
   '/',
-  asyncHandler(async (req, res: Response) => {
-    const includeInactive = req.query.all === 'true';
+  optionalAuth,
+  asyncHandler(async (req: AuthRequest, res: Response) => {
+    const includeInactive = req.query.all === 'true' && req.user?.role === 'admin';
     const filter = includeInactive ? {} : { isActive: true };
     const categories = await Category.find(filter).sort({ sortOrder: 1, name: 1 }).lean();
 

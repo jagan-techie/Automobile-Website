@@ -2,6 +2,7 @@
 <html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
+<link rel="icon" type="image/png" href="%BASE_URL%images/favicon.png?v=2">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Royal Manoj Agencies | Bolero, Eicher & Heavy Truck Spare Parts Wholesale</title>
     <meta
@@ -19,6 +20,21 @@
       content="Royal Manoj Agencies supplies precision spare parts for Mahindra Bolero, Eicher commercial trucks, and heavy lorries. Wholesale tier pricing and instant quotations."
     />
     <meta name="theme-color" content="#060B16" />
+    <script>
+      // Prevent flash of wrong theme before React hydrates (saved choice or OS preference)
+      try {
+        var savedTheme = localStorage.getItem('rma_theme');
+        var resolved =
+          savedTheme === 'light' || savedTheme === 'dark'
+            ? savedTheme
+            : window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
+              ? 'light'
+              : 'dark';
+        document.documentElement.setAttribute('data-theme', resolved);
+        document.documentElement.classList.toggle('light', resolved === 'light');
+        document.documentElement.classList.toggle('dark', resolved === 'dark');
+      } catch (e) {}
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

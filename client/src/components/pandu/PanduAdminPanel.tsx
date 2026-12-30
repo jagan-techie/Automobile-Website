@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
 import {
-  Bot,
   BarChart3,
   BookOpen,
   MessageSquare,
@@ -15,6 +14,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { apiRequest } from '../../lib/api';
+import { assetUrl } from '../../lib/format';
 import { useToast } from '../../context/ToastContext';
 import type {
   PanduAnalytics,
@@ -222,8 +222,13 @@ export function PanduAdminPanel() {
       {/* Header banner */}
       <div className="glass-panel flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5">
         <div className="flex items-center gap-3.5">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#F8B17C] to-[#DF7D3B] text-[#060B16] shadow-md">
-            <Bot className="h-6 w-6" />
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center bg-transparent">
+            <img
+              src={assetUrl('/images/pandu-avatar.png')}
+              alt="PANDU"
+              draggable={false}
+              className="h-full w-full select-none object-contain drop-shadow-md"
+            />
           </div>
           <div>
             <h2 className="font-display text-xl font-bold text-white">
@@ -289,10 +294,12 @@ export function PanduAdminPanel() {
       {/* 1. ANALYTICS */}
       {subTab === 'analytics' && analytics && (
         <div className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
               { label: 'Conversations', value: analytics.totalConversations },
               { label: 'Customer Questions', value: analytics.totalUserQuestions },
+              { label: 'Orders via PANDU', value: analytics.ordersCreatedViaPandu ?? 0 },
+              { label: 'Quotations via PANDU', value: analytics.quotationsCreatedViaPandu ?? 0 },
               { label: 'Handoff Requests', value: analytics.handoffRequests },
               { label: 'Unanswered Open', value: analytics.unansweredOpen },
               { label: 'Knowledge Docs', value: analytics.totalKnowledgeDocs },

@@ -1,7 +1,9 @@
 import { Router, Response } from 'express';
+import mongoose from 'mongoose';
 import { z } from 'zod';
 import { Order } from '../models/Order.js';
-import { Product } from '../models/Product.js';
+import { Product, deriveStockStatus } from '../models/Product.js';
+import { Inventory } from '../models/Inventory.js';
 import { Notification } from '../models/Notification.js';
 import { protect, authorize, optionalAuth, AuthRequest } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
@@ -45,83 +47,139 @@ router.post(
   asyncHandler(async (req: AuthRequest, res: Response) => {
     const { orderType, customerInfo, items, notes } = req.body;
     const orderItems = [];
+    const decremented: { productId: mongoose.Types.ObjectId; qty: number; prevQty: number; newQty: number }[] = [];
     let computedSubtotal = 0;
     let hasQuoteItems = false;
 
-    for (const line of items) {
-      const product = await Product.findById(line.productId);
-      if (!product || !product.isActive) {
-        throw new AppError('One or more requested products are unavailable.', 400);
+    const rollback = async () => {
+      for (const d of decremented) {
+        const p = await Product.findByIdAndUpdate(d.productId, { $inc: { stockQty: d.qty } }, { new: true });
+        if (p) {
+          p.stockStatus = deriveStockStatus(p.stockQty, p.lowStockThreshold);
+          await p.save();
+        }
       }
-      if (line.qty < product.minOrderQty) {
-        throw new AppError(
-          `${product.name} requires a minimum order quantity of ${product.minOrderQty}.`,
-          400
-        );
+    };
+
+    try {
+      for (const line of items) {
+        const product = await Product.findById(line.productId);
+        if (!product || !product.isActive) {
+          throw new AppError('One or more requested products are unavailable.', 400);
+        }
+        if (line.qty < product.minOrderQty) {
+          throw new AppError(
+            `${product.name} requires a minimum order quantity of ${product.minOrderQty}.`,
+            400
+          );
+        }
+        if (product.stockStatus === 'out_of_stock') {
+          throw new AppError(`${product.name} is currently out of stock.`, 409);
+        }
+
+        // Atomically decrement live tracked stock (skip when status is 'on_request' with untracked inventory)
+        if (product.stockStatus !== 'on_request' && typeof product.stockQty === 'number') {
+          const updated = await Product.findOneAndUpdate(
+            { _id: product._id, stockQty: { $gte: line.qty } },
+            { $inc: { stockQty: -line.qty } },
+            { new: true }
+          );
+          if (!updated) {
+            throw new AppError(
+              `Insufficient stock for ${product.name} (${product.stockQty} available).`,
+              409
+            );
+          }
+          const prevQty = updated.stockQty + line.qty;
+          updated.stockStatus = deriveStockStatus(updated.stockQty, updated.lowStockThreshold);
+          await updated.save();
+          decremented.push({
+            productId: product._id as mongoose.Types.ObjectId,
+            qty: line.qty,
+            prevQty,
+            newQty: updated.stockQty,
+          });
+        }
+
+        const resolved = resolveUnitPrice(product, line.qty, req.user);
+        if (resolved.isCustomQuote || resolved.unitPrice == null) {
+          hasQuoteItems = true;
+          orderItems.push({
+            product: product._id,
+            name: product.name,
+            partNumber: product.partNumber,
+            qty: line.qty,
+            unitPrice: null,
+            subtotal: null,
+            isCustomQuote: true,
+          });
+        } else {
+          const lineSubtotal = resolved.unitPrice * line.qty;
+          computedSubtotal += lineSubtotal;
+          orderItems.push({
+            product: product._id,
+            name: product.name,
+            partNumber: product.partNumber,
+            qty: line.qty,
+            unitPrice: resolved.unitPrice,
+            subtotal: lineSubtotal,
+            isCustomQuote: false,
+          });
+        }
       }
 
-      const resolved = resolveUnitPrice(product, line.qty, req.user);
-      if (resolved.isCustomQuote || resolved.unitPrice == null) {
-        hasQuoteItems = true;
-        orderItems.push({
-          product: product._id,
-          name: product.name,
-          partNumber: product.partNumber,
-          qty: line.qty,
-          unitPrice: null,
-          subtotal: null,
-          isCustomQuote: true,
-        });
-      } else {
-        const lineSubtotal = resolved.unitPrice * line.qty;
-        computedSubtotal += lineSubtotal;
-        orderItems.push({
-          product: product._id,
-          name: product.name,
-          partNumber: product.partNumber,
-          qty: line.qty,
-          unitPrice: resolved.unitPrice,
-          subtotal: lineSubtotal,
-          isCustomQuote: false,
-        });
+      const referenceNumber = generateReference('ORD');
+      const order = await Order.create({
+        referenceNumber,
+        user: req.user?._id,
+        orderType:
+          req.user?.role === 'wholesale' && req.user?.wholesaleStatus === 'approved'
+            ? 'wholesale'
+            : orderType,
+        customerInfo,
+        items: orderItems,
+        subtotal: hasQuoteItems ? null : computedSubtotal,
+        tax: 0,
+        total: hasQuoteItems ? null : computedSubtotal,
+        hasQuoteItems,
+        notes,
+        statusHistory: [{ status: 'pending', note: 'Order request submitted', at: new Date() }],
+      });
+
+      for (const d of decremented) {
+        await Inventory.create({
+          product: d.productId,
+          changeType: 'sale',
+          delta: -d.qty,
+          previousQty: d.prevQty,
+          newQty: d.newQty,
+          reason: `Website order ${referenceNumber}`,
+          performedBy: req.user?._id,
+          referenceId: referenceNumber,
+        }).catch(() => undefined);
       }
+
+      await Notification.create({
+        recipientRole: 'admin',
+        type: 'order',
+        title: `New Order Request: ${referenceNumber}`,
+        message: `${customerInfo.name} submitted ${orderItems.length} item(s).`,
+        link: '/admin?tab=orders',
+      });
+
+      notifyOrderOrQuoteCreated({
+        kind: 'Order',
+        referenceNumber,
+        customerName: customerInfo.name,
+        email: customerInfo.email,
+        itemCount: orderItems.length,
+      }).catch(() => undefined);
+
+      res.status(201).json({ success: true, order });
+    } catch (err) {
+      await rollback();
+      throw err;
     }
-
-    const referenceNumber = generateReference('ORD');
-    const order = await Order.create({
-      referenceNumber,
-      user: req.user?._id,
-      orderType:
-        req.user?.role === 'wholesale' && req.user?.wholesaleStatus === 'approved'
-          ? 'wholesale'
-          : orderType,
-      customerInfo,
-      items: orderItems,
-      subtotal: hasQuoteItems ? null : computedSubtotal,
-      tax: 0,
-      total: hasQuoteItems ? null : computedSubtotal,
-      hasQuoteItems,
-      notes,
-      statusHistory: [{ status: 'pending', note: 'Order request submitted', at: new Date() }],
-    });
-
-    await Notification.create({
-      recipientRole: 'admin',
-      type: 'order',
-      title: `New Order Request: ${referenceNumber}`,
-      message: `${customerInfo.name} submitted ${orderItems.length} item(s).`,
-      link: '/admin?tab=orders',
-    });
-
-    notifyOrderOrQuoteCreated({
-      kind: 'Order',
-      referenceNumber,
-      customerName: customerInfo.name,
-      email: customerInfo.email,
-      itemCount: orderItems.length,
-    }).catch(() => undefined);
-
-    res.status(201).json({ success: true, order });
   })
 );
 
@@ -138,9 +196,13 @@ router.get(
     if (!order) throw new AppError('No order found with that reference number.', 404);
 
     const emailMatch = order.customerInfo.email.toLowerCase() === contact;
+    const storedDigits = order.customerInfo.phone.replace(/\D/g, '');
+    const inputDigits = contact.replace(/\D/g, '');
     const phoneMatch =
-      order.customerInfo.phone.replace(/\D/g, '') === contact.replace(/\D/g, '') &&
-      contact.replace(/\D/g, '').length >= 6;
+      inputDigits.length >= 6 &&
+      storedDigits.length >= 6 &&
+      (storedDigits === inputDigits ||
+        (inputDigits.length >= 10 && storedDigits.slice(-10) === inputDigits.slice(-10)));
     if (!emailMatch && !phoneMatch) {
       throw new AppError('Contact details do not match this order reference.', 403);
     }

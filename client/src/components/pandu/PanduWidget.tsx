@@ -2,7 +2,6 @@ import { useState, useEffect, useRef, Fragment } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Bot,
   Send,
   X,
   Minus,
@@ -19,21 +18,12 @@ import {
 import { apiRequest } from '../../lib/api';
 import { useSiteConfig } from '../../context/SiteConfigContext';
 import { useToast } from '../../context/ToastContext';
-import { buildWhatsAppUrl } from '../../lib/format';
+import { useLanguage } from '../../context/LanguageContext';
+import { buildWhatsAppUrl, assetUrl } from '../../lib/format';
+import { useFreeDrag } from '../../hooks/useFreeDrag';
 import type { PanduMessage, PanduProductCard, PanduStatus } from './panduTypes';
 
 const SESSION_KEY = 'pandu_session_id';
-
-const DEFAULT_WELCOME =
-  "Hello! I'm Pandu, your smart automobile spare-parts assistant.\n\nLooking for Bolero, Eicher or truck spare parts?\n\nI can help you find products, check availability, understand compatibility and request wholesale quotations.\n\nHow can I help you today?";
-
-const QUICK_ACTIONS = [
-  'Find Spare Parts',
-  'Check Availability',
-  'Wholesale Enquiry',
-  'Track My Order',
-  'Contact Shop',
-];
 
 function getOrCreateSessionId(): string {
   try {
@@ -169,6 +159,15 @@ function formatTime(iso: string): string {
 export function PanduWidget() {
   const { settings } = useSiteConfig();
   const { showToast } = useToast();
+  const { lang, t } = useLanguage();
+  const localizedWelcome = t('pandu.welcome');
+  const localizedQuickActions = [
+    t('pandu.qaFind'),
+    t('pandu.qaStock'),
+    t('pandu.qaWholesale'),
+    t('pandu.qaTrack'),
+    t('pandu.qaContact'),
+  ];
   const [open, setOpen] = useState(false);
   const [minimized, setMinimized] = useState(false);
   const [status, setStatus] = useState<PanduStatus | null>(null);
@@ -184,6 +183,7 @@ export function PanduWidget() {
   const endRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const hasLoadedRef = useRef(false);
+  const panduDrag = useFreeDrag('rma_pos_pandu');
 
   // Fetch safe public status once
   useEffect(() => {
@@ -196,7 +196,7 @@ export function PanduWidget() {
           fullName: 'Parts Assistant & Navigation for Dependable Utility',
           tagline: 'Your Smart Partner for Every Spare Part.',
           aiMode: 'grounded_local',
-          welcomeMessage: DEFAULT_WELCOME,
+          welcomeMessage: localizedWelcome,
         });
       });
   }, []);
@@ -208,16 +208,16 @@ export function PanduWidget() {
     setLoadingHistory(true);
     apiRequest<{ messages: PanduMessage[] }>('/pandu/history', { params: { sessionId } })
       .then((res) => {
-        if (Array.isArray(res.messages) && res.messages.length > 0) {
+        if (Array.isArray(res.messages) && res.messages.length > 0 && !(res.messages.length === 1 && res.messages[0].id.startsWith('welcome'))) {
           setMessages(res.messages);
         } else {
           setMessages([
             {
               id: 'welcome-local',
               role: 'assistant',
-              content: status?.welcomeMessage || DEFAULT_WELCOME,
+              content: localizedWelcome,
               timestamp: new Date().toISOString(),
-              quickReplies: QUICK_ACTIONS,
+              quickReplies: localizedQuickActions,
             },
           ]);
         }
@@ -227,9 +227,9 @@ export function PanduWidget() {
           {
             id: 'welcome-local',
             role: 'assistant',
-            content: DEFAULT_WELCOME,
+            content: localizedWelcome,
             timestamp: new Date().toISOString(),
-            quickReplies: QUICK_ACTIONS,
+            quickReplies: localizedQuickActions,
           },
         ]);
       })
@@ -241,6 +241,27 @@ export function PanduWidget() {
       endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
     }
   }, [messages, sending, open, minimized]);
+
+  // Keep the welcome bubble synchronized whenever the user switches language (en / te / hi)
+  useEffect(() => {
+    setMessages((prev) =>
+      prev.length === 1 && prev[0].id.startsWith('welcome')
+        ? [
+            {
+              ...prev[0],
+              content: t('pandu.welcome'),
+              quickReplies: [
+                t('pandu.qaFind'),
+                t('pandu.qaStock'),
+                t('pandu.qaWholesale'),
+                t('pandu.qaTrack'),
+                t('pandu.qaContact'),
+              ],
+            },
+          ]
+        : prev
+    );
+  }, [lang, t]);
 
   if (status && !status.enabled) return null;
 
@@ -270,6 +291,7 @@ export function PanduWidget() {
           body: {
             sessionId,
             message: content,
+            preferredLanguage: lang,
             attachment: attachmentToSend,
           } as unknown as BodyInit,
         }
@@ -301,9 +323,9 @@ export function PanduWidget() {
         {
           id: `welcome-${Date.now()}`,
           role: 'assistant',
-          content: status?.welcomeMessage || DEFAULT_WELCOME,
+          content: localizedWelcome,
           timestamp: new Date().toISOString(),
-          quickReplies: QUICK_ACTIONS,
+          quickReplies: localizedQuickActions,
         },
       ]);
       showToast('Conversation cleared.', 'info');
@@ -384,36 +406,62 @@ export function PanduWidget() {
 
   return (
     <>
-      {/* FLOATING CIRCULAR LAUNCHER (Bottom-Right) */}
+      {/* FLOATING FREE-HAND DRAGGABLE LAUNCHER */}
       <AnimatePresence>
         {(!open || minimized) && (
           <motion.div
+            ref={panduDrag.ref}
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.8 }}
-            className="fixed right-4 z-50 flex items-center gap-2.5 sm:right-5"
-            style={{ bottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}
+            className={`fixed z-50 flex items-center gap-2.5 select-none ${
+              panduDrag.position ? '' : 'right-4 sm:right-5'
+            } ${panduDrag.isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+            style={
+              panduDrag.style || { bottom: 'max(1.25rem, env(safe-area-inset-bottom))' }
+            }
           >
             <button
               type="button"
-              onClick={() => {
+              {...panduDrag.dragHandlers}
+              onClick={(e) => {
+                if (panduDrag.consumeDragFlag()) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  return;
+                }
                 setOpen(true);
                 setMinimized(false);
               }}
               aria-label="Open PANDU AI Spare Parts Assistant"
-              className="group relative flex h-14 w-14 items-center justify-center rounded-full border border-[#F8B17C]/60 bg-gradient-to-br from-[#F8B17C] via-[#F49B5A] to-[#D97736] text-[#060B16] shadow-[0_10px_30px_rgba(244,155,90,0.38)] touch-manipulation transition-transform duration-200 hover:scale-105 active:scale-95"
+              title="Drag to move anywhere · Click to chat with PANDU AI"
+              className={`group relative flex h-[60px] w-[60px] items-center justify-center bg-transparent p-0 touch-none transition-transform duration-150 sm:h-[72px] sm:w-[72px] ${
+                panduDrag.isDragging
+                  ? 'scale-110 cursor-grabbing'
+                  : 'cursor-grab hover:-translate-y-0.5 hover:scale-105 active:scale-95'
+              }`}
             >
-              <span className="absolute -inset-1 -z-10 animate-ping rounded-full bg-[#F49B5A]/25 [animation-duration:3s]" />
-              <Bot className="h-6 w-6" />
-              <span className="absolute -right-0.5 -top-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full border-2 border-[#060B16] bg-emerald-400" />
-              <span className="pointer-events-none absolute right-[4.1rem] hidden whitespace-nowrap rounded-lg border border-white/10 bg-[#0E172B]/95 px-3 py-1.5 text-left shadow-xl backdrop-blur-md transition-opacity group-hover:opacity-100 sm:block sm:opacity-0">
-                <span className="block font-display text-xs font-bold tracking-wide text-white">
-                  PANDU AI
+              <img
+                src={assetUrl('/images/pandu-avatar.png')}
+                alt="PANDU AI Assistant"
+                draggable={false}
+                className="pointer-events-none h-full w-full select-none object-contain drop-shadow-[0_10px_22px_rgba(0,0,0,0.55)]"
+              />
+              <span className="pointer-events-none absolute bottom-1 right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full border-2 border-[#060B16] bg-emerald-400 shadow-sm" />
+              {!panduDrag.isDragging && (
+                <span
+                  className={`pointer-events-none absolute hidden whitespace-nowrap rounded-lg border border-white/10 bg-[#0E172B]/95 px-3 py-1.5 text-left shadow-xl backdrop-blur-md transition-opacity group-hover:opacity-100 sm:block sm:opacity-0 ${
+                    panduDrag.isOnLeftHalf ? 'left-[4.75rem]' : 'right-[4.75rem]'
+                  }`}
+                >
+                  <span className="block font-display text-xs font-bold tracking-wide text-white">
+                    PANDU AI
+                  </span>
+                  <span className="block text-[10px] text-[#96A5BD]">
+                    Drag to move · Click to chat
+                  </span>
                 </span>
-                <span className="block text-[10px] text-[#96A5BD]">
-                  Your Smart Partner for Every Spare Part
-                </span>
-              </span>
+              )}
             </button>
           </motion.div>
         )}
@@ -432,11 +480,16 @@ export function PanduWidget() {
             className="fixed inset-0 z-[60] flex flex-col overflow-hidden border border-[#F49B5A]/25 bg-[#091122]/98 shadow-[0_24px_80px_rgba(0,0,0,0.68)] backdrop-blur-xl sm:inset-auto sm:bottom-5 sm:right-5 sm:h-[630px] sm:max-h-[calc(100dvh-2.5rem)] sm:w-[410px] sm:rounded-2xl"
           >
             {/* Header */}
-            <header className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-gradient-to-r from-[#0E172B] via-[#121F3B] to-[#0E172B] px-4 py-3">
+            <header className="preserve-dark flex shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-gradient-to-r from-[#0E172B] via-[#121F3B] to-[#0E172B] px-4 py-3">
               <div className="flex min-w-0 items-center gap-3">
-                <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#F8B17C]/50 bg-gradient-to-br from-[#F8B17C] to-[#DF7D3B] text-[#060B16] shadow-md">
-                  <Bot className="h-5 w-5" />
-                  <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[#0E172B] bg-emerald-400" />
+                <div className="relative flex h-11 w-11 shrink-0 items-center justify-center bg-transparent">
+                  <img
+                    src={assetUrl('/images/pandu-avatar.png')}
+                    alt="PANDU"
+                    draggable={false}
+                    className="h-full w-full select-none object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]"
+                  />
+                  <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-[#0E172B] bg-emerald-400" />
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
@@ -445,11 +498,11 @@ export function PanduWidget() {
                     </h2>
                     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-emerald-300">
                       <Sparkles className="h-2.5 w-2.5" />
-                      {status?.aiMode === 'openai' ? 'AI Live' : 'Online'}
+                      {status?.aiMode === 'openai' ? 'AI Live' : t('pandu.online')}
                     </span>
                   </div>
                   <p className="truncate text-[11px] text-[#96A5BD]">
-                    AI Spare Parts Assistant
+                    {t('pandu.subtitle')}
                   </p>
                 </div>
               </div>
@@ -458,8 +511,8 @@ export function PanduWidget() {
                 <button
                   type="button"
                   onClick={() => setShowHandoffForm((v) => !v)}
-                  title="Request human support callback"
-                  aria-label="Human support callback"
+                  title={t('pandu.humanSupport')}
+                  aria-label={t('pandu.humanSupport')}
                   className="flex h-8 w-8 items-center justify-center rounded-lg text-[#96A5BD] hover:bg-white/10 hover:text-[#F8B17C]"
                 >
                   <Headphones className="h-4 w-4" />
@@ -467,8 +520,8 @@ export function PanduWidget() {
                 <button
                   type="button"
                   onClick={handleReset}
-                  title="Reset conversation"
-                  aria-label="Reset conversation"
+                  title={t('pandu.reset')}
+                  aria-label={t('pandu.reset')}
                   className="flex h-8 w-8 items-center justify-center rounded-lg text-[#96A5BD] hover:bg-white/10 hover:text-white"
                 >
                   <RotateCcw className="h-4 w-4" />
@@ -476,8 +529,8 @@ export function PanduWidget() {
                 <button
                   type="button"
                   onClick={() => setMinimized(true)}
-                  title="Minimize"
-                  aria-label="Minimize chat"
+                  title={t('pandu.minimize')}
+                  aria-label={t('pandu.minimize')}
                   className="hidden h-8 w-8 items-center justify-center rounded-lg text-[#96A5BD] hover:bg-white/10 hover:text-white sm:flex"
                 >
                   <Minus className="h-4 w-4" />
@@ -485,8 +538,8 @@ export function PanduWidget() {
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  title="Close"
-                  aria-label="Close chat"
+                  title={t('pandu.close')}
+                  aria-label={t('pandu.close')}
                   className="flex h-8 w-8 items-center justify-center rounded-lg text-[#96A5BD] hover:bg-white/10 hover:text-white"
                 >
                   <X className="h-4 w-4" />
@@ -501,7 +554,7 @@ export function PanduWidget() {
                 className="shrink-0 space-y-2 border-b border-[#F49B5A]/25 bg-[#101C35] px-4 py-3"
               >
                 <div className="flex items-center justify-between text-xs font-semibold text-[#F8B17C]">
-                  <span>Request Callback from {settings.businessName}</span>
+                  <span>{t('pandu.handoffTitle')}</span>
                   <button
                     type="button"
                     onClick={() => setShowHandoffForm(false)}
@@ -552,7 +605,7 @@ export function PanduWidget() {
                     type="submit"
                     className="rounded-lg bg-[#F49B5A] px-3 py-1.5 text-xs font-semibold text-[#060B16] hover:bg-[#F8B17C]"
                   >
-                    Submit Callback
+                    {t('pandu.handoffSend')}
                   </button>
                 </div>
               </form>
@@ -583,7 +636,7 @@ export function PanduWidget() {
                         {m.attachment && (
                           <div className="mb-2 overflow-hidden rounded-lg border border-black/15">
                             <img
-                              src={m.attachment.url}
+                              src={assetUrl(m.attachment.url)}
                               alt={m.attachment.fileName}
                               className="max-h-36 w-full object-cover"
                             />
@@ -609,7 +662,7 @@ export function PanduWidget() {
                                 <div className="flex gap-2.5">
                                   {card.imageUrl && (
                                     <img
-                                      src={card.imageUrl}
+                                      src={assetUrl(card.imageUrl)}
                                       alt={card.name}
                                       className="h-14 w-14 shrink-0 rounded-lg border border-white/10 object-cover"
                                     />
@@ -776,8 +829,8 @@ export function PanduWidget() {
                 type="button"
                 onClick={() => fileRef.current?.click()}
                 disabled={uploadingImg || sending}
-                title="Attach product photo"
-                aria-label="Attach product image"
+                title={t('pandu.attach')}
+                aria-label={t('pandu.attach')}
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#14223E] text-[#96A5BD] touch-manipulation hover:border-[#F49B5A]/50 hover:text-[#F8B17C] disabled:opacity-50"
               >
                 {uploadingImg ? (
@@ -790,7 +843,7 @@ export function PanduWidget() {
               <input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask in English or తెలుగు..."
+                placeholder={t('pandu.placeholder')}
                 aria-label="Type your spare parts question"
                 className="h-10 min-w-0 flex-1 rounded-xl border border-white/10 bg-[#060B16] px-3 text-base text-white placeholder:text-[#6C7D99] focus:border-[#F49B5A] focus:outline-none sm:text-sm"
               />

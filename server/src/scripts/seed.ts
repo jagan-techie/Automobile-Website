@@ -275,9 +275,10 @@ async function runSeed() {
     await SiteSettings.create({
       key: 'primary',
       businessName: 'Royal Manoj Agencies',
-      ownerName: 'B. Manoj',
+      ownerName: 'B. Manoj Kumar',
       tagline: 'Mahindra Bolero, Eicher & Heavy Commercial Vehicle Spare Parts',
       phone: '+91 9392887883',
+      secondaryPhone: '+91 9160597697',
       whatsappNumber: '919392887883',
       email: 'manojagencies.9392@gmail.com',
       locationLabel: 'Royal Manoj Agencies',
@@ -285,6 +286,9 @@ async function runSeed() {
       longitude: 77.5839824,
       googleMapsUrl: 'https://maps.app.goo.gl/VkHfWBMWoMkRbAf89',
       country: 'India',
+      socialLinks: {
+        instagram: 'https://www.instagram.com/mr_explosive_mk/',
+      },
       isConfigured: true,
     });
     logger.info('Created SiteSettings record for Royal Manoj Agencies (B. Manoj).');

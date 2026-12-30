@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { apiRequest } from '../lib/api';
 import {
+  assetUrl,
   formatMoney,
   getEffectiveTier,
   buildWhatsAppUrl,
@@ -177,7 +178,7 @@ export function ProductDetailPage() {
   );
 
   const images = product.images || [];
-  const currentImg = images[activeImg]?.url;
+  const currentImg = images[activeImg]?.url ? assetUrl(images[activeImg].url) : '';
 
   return (
     <div className="min-h-screen bg-[#060B16] pb-20 pt-24">
@@ -243,7 +244,7 @@ export function ProductDetailPage() {
                       activeImg === i ? 'border-[#F49B5A]' : 'border-white/10 opacity-70 hover:opacity-100'
                     }`}
                   >
-                    <img src={img.url} alt="" className="h-full w-full object-cover" />
+                    <img src={assetUrl(img.url)} alt="" className="h-full w-full object-cover" />
                   </button>
                 ))}
               </div>

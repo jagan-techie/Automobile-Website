@@ -449,7 +449,7 @@ export async function ensureStarterKnowledgeBase() {
 
   const settings = await SiteSettings.findOne({ key: 'primary' }).lean();
   const businessName = settings?.businessName || 'Royal Manoj Agencies';
-  const owner = settings?.ownerName || 'B. Manoj';
+  const owner = settings?.ownerName || 'B. Manoj Kumar';
   const phone = settings?.phone || '+91 9392887883';
   const email = settings?.email || 'manojagencies.9392@gmail.com';
   const mapsUrl = settings?.googleMapsUrl || 'https://maps.app.goo.gl/VkHfWBMWoMkRbAf89';

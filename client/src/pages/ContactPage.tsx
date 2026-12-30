@@ -66,7 +66,7 @@ export function ContactPage() {
     settings.whatsappCommunityUrl?.trim() ||
     buildWhatsAppUrl(
       settings.whatsappNumber,
-      `Hello ${settings.ownerName || 'B. Manoj'}, please add me to the ${settings.businessName || 'Royal Manoj Agencies'} WhatsApp Community group.`
+      `Hello ${settings.ownerName || 'B. Manoj Kumar'}, please add me to the ${settings.businessName || 'Royal Manoj Agencies'} WhatsApp Community group.`
     );
   const mapsUrl = buildGoogleMapsUrl(settings);
   const mapsEmbedUrl = buildGoogleMapsEmbedUrl(settings);
@@ -157,12 +157,22 @@ export function ContactPage() {
                 <div>
                   <div className="text-xs text-[#6C7D99]">{t('contact.phone')}</div>
                   {settings.phone ? (
-                    <a
-                      href={`tel:${settings.phone.replace(/\s+/g, '')}`}
-                      className="font-mono text-base font-semibold text-white hover:text-[#F8B17C]"
-                    >
-                      {settings.phone}
-                    </a>
+                    <div className="flex flex-col gap-0.5">
+                      <a
+                        href={`tel:${settings.phone.replace(/\s+/g, '')}`}
+                        className="font-mono text-base font-semibold text-white hover:text-[#F8B17C]"
+                      >
+                        {settings.phone}
+                      </a>
+                      {settings.secondaryPhone && (
+                        <a
+                          href={`tel:${settings.secondaryPhone.replace(/\s+/g, '')}`}
+                          className="font-mono text-base font-semibold text-white hover:text-[#F8B17C]"
+                        >
+                          {settings.secondaryPhone}
+                        </a>
+                      )}
+                    </div>
                   ) : (
                     <span className="text-sm text-[#6C7D99]">Not configured</span>
                   )}
@@ -194,10 +204,13 @@ export function ContactPage() {
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F49B5A]/15 text-[#F8B17C]">
                   <Mail className="h-5 w-5" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <div className="text-xs text-[#6C7D99]">{t('contact.email')}</div>
                   {settings.email ? (
-                    <a href={`mailto:${settings.email}`} className="break-all text-sm font-semibold text-white hover:text-[#F8B17C]">
+                    <a
+                      href={`mailto:${settings.email}`}
+                      className="block break-words text-[13px] font-semibold text-white hover:text-[#F8B17C] sm:text-sm"
+                    >
                       {settings.email}
                     </a>
                   ) : (

@@ -11,7 +11,7 @@ export function WhatsAppCommunityCard() {
   const hasDirectInvite = Boolean(communityUrl);
   const requestInviteUrl = buildWhatsAppUrl(
     settings.whatsappNumber,
-    `Hello ${settings.ownerName || 'B. Manoj'}, please add me to the ${settings.businessName || 'Royal Manoj Agencies'} WhatsApp Community group for stock updates and spare parts support.`
+    `Hello ${settings.ownerName || 'B. Manoj Kumar'}, please add me to the ${settings.businessName || 'Royal Manoj Agencies'} WhatsApp Community group for stock updates and spare parts support.`
   );
 
   const joinHref = hasDirectInvite ? communityUrl : requestInviteUrl;
@@ -41,7 +41,7 @@ export function WhatsAppCommunityCard() {
       id="whatsapp-community"
       className="mx-auto max-w-[1360px] px-4 py-16 sm:px-6 lg:px-10"
     >
-      <div className="relative overflow-hidden rounded-3xl border border-emerald-400/25 bg-[radial-gradient(ellipse_at_12%_20%,rgba(16,185,129,0.16),transparent_48%),radial-gradient(ellipse_at_88%_85%,rgba(244,155,90,0.11),transparent_50%),linear-gradient(135deg,#0D1E2E_0%,#0B1629_55%,#060B16_100%)] p-6 shadow-[0_24px_60px_-20px_rgba(2,6,18,0.85),inset_0_1px_0_rgba(167,243,208,0.14)] sm:p-10">
+      <div className="preserve-dark relative overflow-hidden rounded-3xl border border-emerald-400/25 bg-[radial-gradient(ellipse_at_12%_20%,rgba(16,185,129,0.16),transparent_48%),radial-gradient(ellipse_at_88%_85%,rgba(244,155,90,0.11),transparent_50%),linear-gradient(135deg,#0D1E2E_0%,#0B1629_55%,#060B16_100%)] p-6 shadow-[0_24px_60px_-20px_rgba(2,6,18,0.85),inset_0_1px_0_rgba(167,243,208,0.14)] sm:p-10">
         <div className="grid items-center gap-8 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/12 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-300">

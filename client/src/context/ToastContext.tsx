@@ -40,12 +40,12 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               initial={{ opacity: 0, y: 16, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.96 }}
-              className={`pointer-events-auto flex items-start gap-3 rounded-xl border px-4 py-3 text-sm shadow-2xl backdrop-blur-xl ${
+              className={`toast-item pointer-events-auto flex items-start gap-3 rounded-xl border px-4 py-3 text-sm shadow-2xl backdrop-blur-xl ${
                 t.type === 'success'
-                  ? 'border-emerald-500/35 bg-[#0D1915]/95 text-emerald-100'
+                  ? 'toast-success border-emerald-500/35 bg-[#0D1915]/95 text-emerald-100'
                   : t.type === 'error'
-                    ? 'border-red-500/35 bg-[#1C1010]/95 text-red-100'
-                    : 'border-white/15 bg-[#14223E]/95 text-[#F4F5F7]'
+                    ? 'toast-error border-red-500/35 bg-[#1C1010]/95 text-red-100'
+                    : 'toast-info border-white/15 bg-[#14223E]/95 text-[#F4F5F7]'
               }`}
             >
               {t.type === 'success' ? (

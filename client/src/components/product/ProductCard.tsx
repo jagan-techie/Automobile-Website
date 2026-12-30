@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ShoppingCart, ArrowUpRight, Wrench, Layers, GitCompare, MessageSquare } from 'lucide-react';
 import { Product } from '../../types';
-import { getDisplayPrice } from '../../lib/format';
+import { assetUrl, getDisplayPrice } from '../../lib/format';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useCompare } from '../../context/CompareContext';
@@ -16,7 +16,7 @@ export function ProductCard({ product, view = 'grid' }: { product: Product; view
   const { showToast } = useToast();
   const { t } = useLanguage();
   const price = getDisplayPrice(product, user);
-  const imgUrl = product.images?.[0]?.url;
+  const imgUrl = product.images?.[0]?.url ? assetUrl(product.images[0].url) : '';
   const comparing = isInCompare(product._id);
 
   const handleAdd = (e: React.MouseEvent) => {
@@ -39,7 +39,7 @@ export function ProductCard({ product, view = 'grid' }: { product: Product; view
       <div className="card-surface card-surface-hover flex flex-col gap-4 rounded-xl p-4 sm:flex-row sm:items-center">
         <Link
           to={`/products/${product.slug}`}
-          className="relative flex h-28 w-full shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-[#0A1224] sm:w-44"
+          className="product-thumb-frame relative flex h-28 w-full shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-[#0A1224] sm:w-44"
         >
           {imgUrl ? (
             <img
@@ -130,7 +130,7 @@ export function ProductCard({ product, view = 'grid' }: { product: Product; view
     <div className="card-surface card-surface-hover group flex h-full flex-col overflow-hidden rounded-xl">
       <Link
         to={`/products/${product.slug}`}
-        className="relative flex aspect-[4/3] items-center justify-center overflow-hidden border-b border-white/[0.06] bg-[#0A1224]"
+        className="product-thumb-frame relative flex aspect-[4/3] items-center justify-center overflow-hidden border-b border-white/[0.06] bg-[#0A1224]"
       >
         {imgUrl ? (
           <img
@@ -147,14 +147,14 @@ export function ProductCard({ product, view = 'grid' }: { product: Product; view
             </span>
           </div>
         )}
-        <div className="absolute left-3 top-3">
+        <div className="preserve-dark absolute left-3 top-3 rounded-full bg-[#060B16]/75 backdrop-blur-sm">
           <StockBadge status={product.stockStatus} />
         </div>
         <button
           onClick={handleCompare}
           title={comparing ? 'Remove from comparison' : 'Compare this part'}
           aria-label={comparing ? `Remove ${product.name} from compare` : `Compare ${product.name}`}
-          className={`absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-lg border backdrop-blur-md transition-colors ${
+          className={`preserve-dark absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-lg border backdrop-blur-md transition-colors ${
             comparing
               ? 'border-[#F49B5A] bg-[#F49B5A] font-semibold text-[#060B16]'
               : 'border-white/15 bg-[#060B16]/75 text-[#CCD5E3] hover:border-[#F49B5A] hover:text-white'

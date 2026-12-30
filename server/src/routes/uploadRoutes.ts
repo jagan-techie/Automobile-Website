@@ -3,7 +3,7 @@ import path from 'path';
 import fs from 'fs/promises';
 import crypto from 'crypto';
 import { protect, authorize } from '../middleware/auth.js';
-import { uploadImage, uploadMultipleImages } from '../middleware/upload.js';
+import { uploadImage, uploadMultipleImages, uploadPdf } from '../middleware/upload.js';
 import { cloudinary, isCloudinaryConfigured } from '../config/cloudinary.js';
 import { asyncHandler, AppError } from '../middleware/errorHandler.js';
 
@@ -67,6 +67,61 @@ router.post(
       images.push({ ...saved, originalName: file.originalname });
     }
     res.status(201).json({ success: true, images });
+  })
+);
+
+router.post(
+  '/pdf',
+  protect,
+  authorize('admin'),
+  uploadPdf.single('pdf'),
+  asyncHandler(async (req, res: Response) => {
+    if (!req.file) {
+      throw new AppError('Please attach a PDF file under the "pdf" field.', 400);
+    }
+
+    if (isCloudinaryConfigured) {
+      const result = await new Promise<{ secure_url: string; public_id: string }>((resolve, reject) => {
+        const stream = cloudinary.uploader.upload_stream(
+          { folder: 'autospare-catalogs', resource_type: 'raw' },
+          (error, uploaded) => {
+            if (error || !uploaded) return reject(error || new Error('PDF upload failed'));
+            resolve({ secure_url: uploaded.secure_url, public_id: uploaded.public_id });
+          }
+        );
+        stream.end(req.file!.buffer);
+      });
+      res.status(201).json({
+        success: true,
+        pdf: {
+          url: result.secure_url,
+          publicId: result.public_id,
+          originalName: req.file.originalname,
+          sizeBytes: req.file.size,
+          provider: 'cloudinary',
+        },
+      });
+      return;
+    }
+
+    const catalogDir = path.join(LOCAL_UPLOAD_DIR, 'catalogs');
+    await fs.mkdir(catalogDir, { recursive: true });
+    const safeBase = path
+      .basename(req.file.originalname, path.extname(req.file.originalname))
+      .replace(/[^a-zA-Z0-9_-]/g, '-')
+      .slice(0, 60);
+    const filename = `${safeBase || 'catalog'}-${Date.now()}-${crypto.randomBytes(4).toString('hex')}.pdf`;
+    await fs.writeFile(path.join(catalogDir, filename), req.file.buffer);
+    res.status(201).json({
+      success: true,
+      pdf: {
+        url: `/uploads/catalogs/${filename}`,
+        publicId: filename,
+        originalName: req.file.originalname,
+        sizeBytes: req.file.size,
+        provider: 'local',
+      },
+    });
   })
 );
 

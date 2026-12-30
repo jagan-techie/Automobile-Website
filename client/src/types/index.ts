@@ -113,12 +113,23 @@ export interface Product {
   createdAt?: string;
 }
 
+export interface VehicleCatalogConfig {
+  key: 'bolero' | 'eicher' | 'heavy-lorry';
+  title: string;
+  subtitle: string;
+  badge: string;
+  imageUrl: string;
+  pdfUrl: string;
+  pdfName: string;
+}
+
 export interface SiteSettings {
   businessName: string;
   ownerName?: string;
   logoUrl?: string;
   tagline: string;
   phone: string;
+  secondaryPhone?: string;
   whatsappNumber: string;
   whatsappCommunityUrl?: string;
   email: string;
@@ -140,11 +151,14 @@ export interface SiteSettings {
   wholesaleNote: string;
   footerNote: string;
   socialLinks?: {
+    twitter?: string;
     facebook?: string;
+    telegram?: string;
     instagram?: string;
     youtube?: string;
     linkedin?: string;
   };
+  vehicleCatalogs?: VehicleCatalogConfig[];
   isConfigured: boolean;
 }
 

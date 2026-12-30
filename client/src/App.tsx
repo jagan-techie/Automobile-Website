@@ -8,6 +8,7 @@ import { ToastProvider } from './context/ToastContext';
 import { VehicleProvider } from './context/VehicleContext';
 import { CompareProvider } from './context/CompareContext';
 import { LanguageProvider } from './context/LanguageContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { ErrorBoundary } from './components/layout/ErrorBoundary';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
@@ -17,17 +18,35 @@ import { CompareBar } from './components/product/CompareBar';
 import { LanguagePickerModal } from './components/ui/LanguagePickerModal';
 
 import { HomePage } from './pages/HomePage';
-import { CatalogPage } from './pages/CatalogPage';
-import { ProductDetailPage } from './pages/ProductDetailPage';
-import { CartPage } from './pages/CartPage';
-import { OrderTrackingPage } from './pages/OrderTrackingPage';
-import { ContactPage } from './pages/ContactPage';
-import { AboutUsPage } from './pages/AboutUsPage';
-import { AuthPage } from './pages/AuthPage';
-import { WholesalePortalPage } from './pages/WholesalePortalPage';
-import { ComponentExplorerPage } from './pages/ComponentExplorerPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
+const CatalogPage = lazy(() =>
+  import('./pages/CatalogPage').then((m) => ({ default: m.CatalogPage }))
+);
+const ProductDetailPage = lazy(() =>
+  import('./pages/ProductDetailPage').then((m) => ({ default: m.ProductDetailPage }))
+);
+const CartPage = lazy(() =>
+  import('./pages/CartPage').then((m) => ({ default: m.CartPage }))
+);
+const OrderTrackingPage = lazy(() =>
+  import('./pages/OrderTrackingPage').then((m) => ({ default: m.OrderTrackingPage }))
+);
+const ContactPage = lazy(() =>
+  import('./pages/ContactPage').then((m) => ({ default: m.ContactPage }))
+);
+const AboutUsPage = lazy(() =>
+  import('./pages/AboutUsPage').then((m) => ({ default: m.AboutUsPage }))
+);
+const AuthPage = lazy(() =>
+  import('./pages/AuthPage').then((m) => ({ default: m.AuthPage }))
+);
+const WholesalePortalPage = lazy(() =>
+  import('./pages/WholesalePortalPage').then((m) => ({ default: m.WholesalePortalPage }))
+);
+const ComponentExplorerPage = lazy(() =>
+  import('./pages/ComponentExplorerPage').then((m) => ({ default: m.ComponentExplorerPage }))
+);
 const AdminDashboardPage = lazy(() =>
   import('./pages/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage }))
 );
@@ -68,7 +87,8 @@ export function App() {
   return (
     <ErrorBoundary>
       <BrowserRouter basename={import.meta.env.BASE_URL}>
-        <LanguageProvider>
+        <ThemeProvider>
+          <LanguageProvider>
           <ToastProvider>
             <AuthProvider>
               <SiteConfigProvider>
@@ -114,7 +134,8 @@ export function App() {
               </SiteConfigProvider>
             </AuthProvider>
           </ToastProvider>
-        </LanguageProvider>
+          </LanguageProvider>
+        </ThemeProvider>
       </BrowserRouter>
     </ErrorBoundary>
   );

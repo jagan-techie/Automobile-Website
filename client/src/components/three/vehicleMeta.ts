@@ -1,5 +1,10 @@
 export type VehicleHeroKey = 'bolero' | 'eicher' | 'lorry';
 
+function withBase(p: string) {
+  const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+  return `${base}${p.startsWith('/') ? p : `/${p}`}`;
+}
+
 export interface HotspotDefinition {
   key: string;
   label: string;
@@ -18,6 +23,7 @@ export interface ShowcaseVehicleMeta {
   category: string;
   vehicleSlug: string;
   image: string;
+  glbUrl: string;
   video360: string;
   description: string;
   specs: { label: string; value: string }[];
@@ -32,8 +38,9 @@ export const SHOWCASE_VEHICLES: ShowcaseVehicleMeta[] = [
     name: 'Mahindra Bolero Goods Vehicle',
     category: 'Light Commercial Pickup & Cargo',
     vehicleSlug: 'mahindra-bolero-pickup',
-    image: '/images/vehicles/bolero-hero.jpg',
-    video360: '/videos/bolero-360.mp4',
+    image: withBase('/images/vehicles/bolero-hero.jpg'),
+    glbUrl: withBase('/models/bolero-pickup.glb'),
+    video360: withBase('/videos/bolero-360.mp4'),
     description:
       'Trusted parts for Bolero Pickup & goods vehicles — engine, suspension, hubs, brakes, and body spares ready for workshops and fleet owners.',
     specs: [
@@ -58,8 +65,9 @@ export const SHOWCASE_VEHICLES: ShowcaseVehicleMeta[] = [
     name: 'Eicher Commercial Truck',
     category: 'Medium-Duty Distribution Freight',
     vehicleSlug: 'eicher-commercial-truck',
-    image: '/images/vehicles/eicher-hero.jpg',
-    video360: '/videos/eicher-360.mp4',
+    image: withBase('/images/vehicles/eicher-hero.jpg'),
+    glbUrl: withBase('/models/eicher-container-truck.glb'),
+    video360: withBase('/videos/eicher-360.mp4'),
     description:
       'Reliable drivetrain, air brake, clutch, filter, and cabin spares for Eicher delivery trucks — supplied at fair retail and trade rates.',
     specs: [
@@ -84,8 +92,9 @@ export const SHOWCASE_VEHICLES: ShowcaseVehicleMeta[] = [
     name: 'Heavy Duty Commercial Lorry',
     category: 'Multi-Axle Interstate Haulage',
     vehicleSlug: 'heavy-duty-lorry',
-    image: '/images/vehicles/lorry-hero.jpg',
-    video360: '/videos/lorry-360.mp4',
+    image: withBase('/images/vehicles/lorry-hero.jpg'),
+    glbUrl: withBase('/models/heavy-lorry.glb'),
+    video360: withBase('/videos/lorry-360.mp4'),
     description:
       'Heavy-duty multi-axle suspension, brake drum, transmission, and 24V electrical spares built to keep interstate lorries moving.',
     specs: [

@@ -50,7 +50,9 @@ export async function adjustProductStock(params: {
 }
 
 export function escapeCsvCell(value: unknown): string {
-  const str = value == null ? '' : String(value);
+  const raw = value == null ? '' : String(value);
+  // Neutralize spreadsheet formula injection (CSV/Excel CWE-1236)
+  const str = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
   if (/[",\n\r]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }

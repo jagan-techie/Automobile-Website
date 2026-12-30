@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { IProduct } from '../models/Product.js';
 import { IUser } from '../models/User.js';
 
@@ -62,7 +63,7 @@ export function generateReference(prefix: string): string {
   const y = String(now.getFullYear()).slice(-2);
   const m = String(now.getMonth() + 1).padStart(2, '0');
   const d = String(now.getDate()).padStart(2, '0');
-  const rand = Math.random().toString(36).slice(2, 7).toUpperCase();
+  const rand = crypto.randomBytes(3).toString('hex').toUpperCase().slice(0, 5);
   return `${prefix}-${y}${m}${d}-${rand}`;
 }
 

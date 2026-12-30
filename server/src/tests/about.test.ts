@@ -48,14 +48,25 @@ afterAll(async () => {
 });
 
 describe('Corporate About Us & Business Profile API', () => {
-  it('GET /api/v1/about returns honest defaults with 12 capabilities and zero fake team/gallery/milestones', async () => {
+  it('GET /api/v1/about returns honest defaults with 12 capabilities, 4 team members, and zero fake gallery/milestones', async () => {
     const res = await request(app).get('/api/v1/about');
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
     expect(res.body.about.profile.businessName).toBe('Royal Manoj Agencies');
     expect(res.body.about.profile.establishedYear).toBeNull();
     expect(res.body.about.capabilities.length).toBe(12);
-    expect(res.body.about.team.length).toBe(0);
+    expect(res.body.about.team.length).toBe(4);
+    const names = res.body.about.team.map((m: { fullName: string }) => m.fullName);
+    expect(names).toEqual([
+      'Badiga Manoj Kumar',
+      'Badiga Eshwaraiah',
+      'Badiga Krishnaveni',
+      'Badiga Jagan',
+    ]);
+    expect(res.body.about.team[0].imageUrl).toBe('/images/team-manoj.jpg');
+    expect(res.body.about.team[1].imageUrl).toBe('');
+    expect(res.body.about.team[2].imageUrl).toBe('/images/team-krishnaveni.jpg');
+    expect(res.body.about.team[3].imageUrl).toBe('/images/team-jagan.jpg');
     expect(res.body.about.gallery.length).toBe(0);
     expect(res.body.about.milestones.length).toBe(0);
     expect(res.body.about.contact.email).toBe('manojagencies.9392@gmail.com');
@@ -108,7 +119,7 @@ describe('Corporate About Us & Business Profile API', () => {
     const id = create.body.member._id;
 
     const pub1 = await request(app).get('/api/v1/about');
-    expect(pub1.body.about.team.length).toBe(1);
+    expect(pub1.body.about.team.length).toBe(5);
 
     // Hide member -> disappears from public response
     await request(app)
@@ -117,7 +128,7 @@ describe('Corporate About Us & Business Profile API', () => {
       .send({ isVisible: false });
 
     const pub2 = await request(app).get('/api/v1/about');
-    expect(pub2.body.about.team.length).toBe(0);
+    expect(pub2.body.about.team.length).toBe(4);
 
     const del = await request(app)
       .delete(`/api/v1/about/team/${id}`)

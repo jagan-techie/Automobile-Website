@@ -1,4 +1,71 @@
-import { BusinessProfile, BusinessCapability } from '../models/AboutUs.js';
+import { BusinessProfile, BusinessCapability, TeamMember } from '../models/AboutUs.js';
+
+const DEFAULT_TEAM_MEMBERS = [
+  {
+    fullName: 'Badiga Manoj Kumar',
+    designation: 'Proprietor · Stock & Sales',
+    department: 'Sales, Stock & Operations',
+    bio: 'Leads stock dealing, sales, and core daily operations.',
+    responsibilities: [
+      'Stock dealing & sourcing',
+      'Wholesale & retail selling',
+      'Core shop operations & customer service',
+    ],
+    experience: '',
+    imageUrl: '/images/team-manoj.jpg',
+    imageAlt: 'Badiga Manoj Kumar — Proprietor, Stock & Sales',
+    sortOrder: 1,
+    isVisible: true,
+  },
+  {
+    fullName: 'Badiga Eshwaraiah',
+    designation: 'Co-Lead · Stock & Sales',
+    department: 'Sales, Stock & Operations',
+    bio: 'Handles stock dealing, counter sales, and core shop work.',
+    responsibilities: [
+      'Stock dealing & inventory handling',
+      'Wholesale & retail selling',
+      'Core shop operations & order fulfillment',
+    ],
+    experience: '',
+    imageUrl: '',
+    imageAlt: 'Badiga Eshwaraiah — Co-Lead, Stock & Sales',
+    sortOrder: 2,
+    isVisible: true,
+  },
+  {
+    fullName: 'Badiga Krishnaveni',
+    designation: 'Financial Management',
+    department: 'Finance & Accounts',
+    bio: 'Manages accounts, billing, and business finances.',
+    responsibilities: [
+      'Financial management & budgeting',
+      'Accounts & billing oversight',
+      'Payment & supplier record keeping',
+    ],
+    experience: '',
+    imageUrl: '/images/team-krishnaveni.jpg',
+    imageAlt: 'Badiga Krishnaveni — Financial Management',
+    sortOrder: 3,
+    isVisible: true,
+  },
+  {
+    fullName: 'Badiga Jagan',
+    designation: 'Marketing & Technical Support',
+    department: 'Marketing & Technology',
+    bio: 'Handles marketing outreach and technical website support.',
+    responsibilities: [
+      'Marketing & customer outreach',
+      'Digital presence & online catalog support',
+      'Technical support & website operations',
+    ],
+    experience: '',
+    imageUrl: '/images/team-jagan.jpg',
+    imageAlt: 'Badiga Jagan — Marketing & Technical Support',
+    sortOrder: 4,
+    isVisible: true,
+  },
+];
 
 const DEFAULT_CAPABILITIES = [
   {
@@ -126,7 +193,7 @@ const DEFAULT_WHY_CHOOSE = [
   },
 ];
 
-// Intentionally leaves establishedYear, history, team members, gallery photos,
+// Intentionally leaves establishedYear, history, portrait photos, gallery photos,
 // milestones, and numeric statistics EMPTY so NO fabricated facts are ever displayed.
 export async function ensureAboutDefaults() {
   const existingProfile = await BusinessProfile.findOne({ key: 'primary' });
@@ -146,5 +213,10 @@ export async function ensureAboutDefaults() {
     await BusinessCapability.insertMany(
       DEFAULT_CAPABILITIES.map((c) => ({ ...c, imageUrl: '', isVisible: true }))
     );
+  }
+
+  const teamCount = await TeamMember.countDocuments();
+  if (teamCount === 0) {
+    await TeamMember.insertMany(DEFAULT_TEAM_MEMBERS);
   }
 }

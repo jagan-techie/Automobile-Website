@@ -38,9 +38,10 @@ import {
   Camera,
 } from 'lucide-react';
 import { apiRequest } from '../lib/api';
-import { buildGoogleMapsUrl, buildWhatsAppUrl } from '../lib/format';
+import { assetUrl, buildGoogleMapsUrl, buildWhatsAppUrl } from '../lib/format';
 import { useSiteConfig } from '../context/SiteConfigContext';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { Modal, Skeleton } from '../components/ui/Primitives';
 import type {
   AboutPayload,
@@ -70,46 +71,18 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   Briefcase,
 };
 
-function AnimatedCounter({ value, suffix = '' }: { value: number; suffix?: string }) {
-  const [display, setDisplay] = useState(0);
-  const ref = useRef<HTMLSpanElement>(null);
-  const startedRef = useRef(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting && !startedRef.current) {
-          startedRef.current = true;
-          const duration = 900;
-          const start = performance.now();
-          const tick = (now: number) => {
-            const progress = Math.min(1, (now - start) / duration);
-            const eased = 1 - Math.pow(1 - progress, 3);
-            setDisplay(Math.round(value * eased));
-            if (progress < 1) requestAnimationFrame(tick);
-          };
-          requestAnimationFrame(tick);
-        }
-      },
-      { threshold: 0.35 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [value]);
-
-  return (
-    <span ref={ref} className="tabular-nums">
-      {display.toLocaleString('en-IN')}
-      {suffix}
-    </span>
-  );
-}
+const getInitials = (name: string) =>
+  name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || '')
+    .join('');
 
 export function AboutUsPage() {
   const { settings: siteSettings } = useSiteConfig();
   const { isAdmin } = useAuth();
+  const { t } = useLanguage();
   const [data, setData] = useState<AboutPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -215,7 +188,7 @@ export function AboutUsPage() {
   const contact = data.contact || siteSettings;
   const waUrl = buildWhatsAppUrl(
     contact.whatsappNumber,
-    `Hello ${contact.ownerName || 'B. Manoj'} / ${profile.businessName}, I would like to connect regarding commercial vehicle spare parts.`
+    `Hello ${contact.ownerName || 'B. Manoj Kumar'} / ${profile.businessName}, I would like to connect regarding commercial vehicle spare parts.`
   );
   const mapsUrl = buildGoogleMapsUrl(contact);
   const fullAddress = [
@@ -228,9 +201,6 @@ export function AboutUsPage() {
     .filter(Boolean)
     .join(', ');
 
-  const visibleHighlights = (profile.highlights || []).filter(
-    (h) => h.isVisible && (h.value.trim() || (typeof h.numericValue === 'number' && !Number.isNaN(h.numericValue)))
-  );
   const visibleWhyChoose = (profile.whyChooseUs || []).filter((w) => w.isVisible);
   const lightboxItem: BusinessGalleryItem | null =
     lightboxIdx !== null ? filteredGallery[lightboxIdx] || null : null;
@@ -238,10 +208,10 @@ export function AboutUsPage() {
   return (
     <div className="bg-[#060B16] text-[#F7F5EF]">
       {/* 1. CORPORATE HERO SECTION */}
-      <section className="relative overflow-hidden border-b border-white/[0.08] pt-28 pb-16 sm:pt-32 sm:pb-20 lg:pb-24">
+      <section className="preserve-dark relative overflow-hidden border-b border-white/[0.08] bg-[#060B16] pt-28 pb-16 sm:pt-32 sm:pb-20 lg:pb-24">
         {profile.heroImageUrl ? (
           <img
-            src={profile.heroImageUrl}
+            src={assetUrl(profile.heroImageUrl)}
             alt={profile.heroImageAlt || profile.businessName}
             className="absolute inset-0 h-full w-full object-cover opacity-30"
           />
@@ -293,11 +263,11 @@ export function AboutUsPage() {
                   href="#business-capabilities"
                   className="btn-primary min-h-[44px] px-6 py-2.5"
                 >
-                  Explore Our Business
+                  {t('about.exploreBtn')}
                   <ArrowDown className="h-4 w-4" />
                 </a>
                 <Link to="/catalog" className="btn-secondary min-h-[44px] px-6 py-2.5">
-                  Browse Spare Parts
+                  {t('about.browsePartsBtn')}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
@@ -313,7 +283,7 @@ export function AboutUsPage() {
               {profile.heroImageUrl ? (
                 <div className="overflow-hidden rounded-3xl border border-[#F49B5A]/30 bg-[#0E172B] shadow-[0_24px_64px_-20px_rgba(0,0,0,0.85)]">
                   <img
-                    src={profile.heroImageUrl}
+                    src={assetUrl(profile.heroImageUrl)}
                     alt={profile.heroImageAlt || profile.businessName}
                     className="aspect-[4/3] w-full object-cover"
                   />
@@ -321,13 +291,13 @@ export function AboutUsPage() {
               ) : (
                 <div className="glass-panel rounded-3xl border border-[#F49B5A]/25 p-7 sm:p-8">
                   <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#F8B17C]">
-                    Business Identity
+                    {t('about.identityLabel')}
                   </div>
                   <div className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
                     {profile.businessName}
                   </div>
                   <p className="mt-2 text-xs leading-relaxed text-[#96A5BD]">
-                    Proprietor: <strong className="text-white">{contact.ownerName || 'B. Manoj'}</strong>
+                    Proprietor: <strong className="text-white">{contact.ownerName || 'B. Manoj Kumar'}</strong>
                   </p>
                   <div className="mt-6 space-y-2.5 border-t border-white/10 pt-5 text-xs text-[#CCD5E3]">
                     <div className="flex items-center gap-2.5">
@@ -359,34 +329,7 @@ export function AboutUsPage() {
         </div>
       </section>
 
-      {/* 2. BUSINESS HIGHLIGHTS (Only verified admin-entered values) */}
-      {profile.sections.showHighlights && visibleHighlights.length > 0 && (
-        <section className="border-b border-white/[0.06] bg-[#091122]">
-          <div className="mx-auto max-w-[1360px] px-4 py-10 sm:px-6 lg:px-10">
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {visibleHighlights.map((h) => (
-                <div
-                  key={h.label}
-                  className="rounded-2xl border border-white/[0.08] bg-[#0E172B]/70 px-5 py-4"
-                >
-                  <div className="font-display text-2xl font-bold text-[#FCD0AD] sm:text-3xl">
-                    {typeof h.numericValue === 'number' ? (
-                      <AnimatedCounter value={h.numericValue} suffix={h.suffix || ''} />
-                    ) : (
-                      h.value
-                    )}
-                  </div>
-                  <div className="mt-1 text-xs font-medium uppercase tracking-wider text-[#96A5BD]">
-                    {h.label}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* 3. BUSINESS CAPABILITIES */}
+      {/* 2. BUSINESS CAPABILITIES */}
       {profile.sections.showCapabilities && capabilities.length > 0 && (
         <section
           id="business-capabilities"
@@ -395,13 +338,13 @@ export function AboutUsPage() {
           <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10">
             <div className="mb-10 max-w-2xl">
               <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#F49B5A]">
-                Our Business Capabilities
+                {t('about.capEyebrow')}
               </span>
               <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl">
-                Comprehensive Commercial Vehicle Coverage
+                {t('about.capTitle')}
               </h2>
               <p className="mt-2.5 text-sm leading-relaxed text-[#96A5BD]">
-                Dedicated wholesale and retail spare-parts supply across vehicle platforms and core mechanical assemblies.
+                {t('about.capDesc')}
               </p>
             </div>
 
@@ -416,7 +359,7 @@ export function AboutUsPage() {
                     {cap.imageUrl && (
                       <div className="aspect-[16/9] overflow-hidden border-b border-white/[0.06]">
                         <img
-                          src={cap.imageUrl}
+                          src={assetUrl(cap.imageUrl)}
                           alt={cap.title}
                           loading="lazy"
                           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -438,7 +381,7 @@ export function AboutUsPage() {
                           to={cap.catalogLink}
                           className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#F8B17C] transition-colors hover:text-[#FCD0AD]"
                         >
-                          Explore Products <ArrowRight className="h-3.5 w-3.5" />
+                          {t('about.capExplore')} <ArrowRight className="h-3.5 w-3.5" />
                         </Link>
                       )}
                     </div>
@@ -456,13 +399,13 @@ export function AboutUsPage() {
           <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl">
               <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#F49B5A]">
-                Meet Our Team
+                {t('about.teamEyebrow')}
               </span>
               <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl">
-                THE PEOPLE BEHIND OUR BUSINESS
+                {t('about.teamTitle')}
               </h2>
               <p className="mt-2.5 text-sm leading-relaxed text-[#96A5BD]">
-                Meet the people who contribute to our daily operations and customer relationships.
+                {t('about.teamDesc')}
               </p>
             </div>
             {isAdmin && (
@@ -473,39 +416,42 @@ export function AboutUsPage() {
           </div>
 
           {team.length > 0 ? (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {team.map((m) => (
                 <button
                   key={m._id}
                   type="button"
                   onClick={() => setSelectedMember(m)}
-                  className="group overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0E172B] text-left transition-all hover:border-[#F49B5A]/45"
+                  className="group flex h-full flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0E172B] text-left transition-all hover:border-[#F49B5A]/45"
                 >
-                  <div className="aspect-[4/5] w-full overflow-hidden bg-[#0A1224]">
+                  <div className="aspect-[3/4] w-full overflow-hidden border-b border-white/[0.08] bg-[#0A1224]">
                     {m.imageUrl ? (
                       <img
-                        src={m.imageUrl}
+                        src={assetUrl(m.imageUrl)}
                         alt={m.imageAlt || `${m.fullName} — ${m.designation}`}
                         loading="lazy"
-                        className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                        className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
                       />
                     ) : (
-                      <div className="flex h-full w-full flex-col items-center justify-center text-[#6C7D99]">
-                        <Users className="h-10 w-10 text-[#F49B5A]/60" />
-                        <span className="mt-2 text-xs">{m.designation}</span>
+                      <div className="flex h-full w-full flex-col items-center justify-center bg-[radial-gradient(circle_at_50%_40%,rgba(244,155,90,0.14),transparent_68%)] px-4 text-center">
+                        <div className="flex h-24 w-24 items-center justify-center rounded-2xl border border-[#F49B5A]/40 bg-[#F49B5A]/12 font-display text-3xl font-bold tracking-wider text-[#FCD0AD] shadow-inner transition-transform duration-300 group-hover:scale-105">
+                          {getInitials(m.fullName)}
+                        </div>
+                        <span className="mt-4 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#96A5BD]">
+                          {t('about.photoSoon')}
+                        </span>
                       </div>
                     )}
                   </div>
-                  <div className="p-5">
-                    <h3 className="font-display text-lg font-bold text-white">{m.fullName}</h3>
+                  <div className="flex flex-1 flex-col p-4">
+                    <h3 className="font-display text-lg font-bold leading-snug text-white">
+                      {m.fullName}
+                    </h3>
                     <div className="mt-0.5 text-xs font-semibold text-[#F8B17C]">
                       {m.designation}
                     </div>
-                    {m.department && (
-                      <div className="mt-1 text-[11px] text-[#6C7D99]">{m.department}</div>
-                    )}
                     {m.bio && (
-                      <p className="mt-2.5 line-clamp-2 text-xs leading-relaxed text-[#96A5BD]">
+                      <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#96A5BD]">
                         {m.bio}
                       </p>
                     )}
@@ -531,13 +477,13 @@ export function AboutUsPage() {
             <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
               <div className="max-w-2xl">
                 <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#F49B5A]">
-                  Our Infrastructure
+                  {t('about.infraEyebrow')}
                 </span>
                 <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl">
-                  OUR INFRASTRUCTURE
+                  {t('about.infraTitle')}
                 </h2>
                 <p className="mt-2.5 text-sm leading-relaxed text-[#96A5BD]">
-                  Take a closer look at our business, facilities, inventory and daily operations.
+                  {t('about.infraDesc')}
                 </p>
               </div>
               {isAdmin && (
@@ -586,14 +532,14 @@ export function AboutUsPage() {
                         }`}
                       >
                         <img
-                          src={img.imageUrl}
+                          src={assetUrl(img.imageUrl)}
                           alt={img.imageAlt || img.title}
                           loading="lazy"
                           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                         />
                       </div>
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#060B16]/90 via-transparent to-transparent" />
-                      <div className="absolute inset-x-0 bottom-0 p-4">
+                      <div className="preserve-dark absolute inset-0 bg-gradient-to-t from-[#060B16]/90 via-transparent to-transparent" />
+                      <div className="preserve-dark absolute inset-x-0 bottom-0 p-4">
                         <span className="inline-block rounded-md border border-[#F49B5A]/35 bg-[#060B16]/75 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#FCD0AD]">
                           {img.category}
                         </span>
@@ -627,10 +573,10 @@ export function AboutUsPage() {
         <section className="mx-auto max-w-[1360px] px-4 py-16 sm:px-6 lg:px-10 lg:py-20">
           <div className="mb-10 max-w-2xl">
             <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#F49B5A]">
-              Trust &amp; Reliability
+              {t('about.whyEyebrow')}
             </span>
             <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl">
-              WHY CUSTOMERS CHOOSE US
+              {t('about.whyTitle')}
             </h2>
           </div>
 
@@ -686,7 +632,7 @@ export function AboutUsPage() {
                     {ms.imageUrl && (
                       <div className="overflow-hidden rounded-xl border border-white/10 sm:col-span-4">
                         <img
-                          src={ms.imageUrl}
+                          src={assetUrl(ms.imageUrl)}
                           alt={`${ms.year} — ${ms.title}`}
                           loading="lazy"
                           className="aspect-[16/10] h-full w-full object-cover"
@@ -704,21 +650,21 @@ export function AboutUsPage() {
       {/* 9. CONTACT & BUSINESS LOCATION CTA */}
       {profile.sections.showContact && (
         <section className="mx-auto max-w-[1360px] px-4 py-16 sm:px-6 lg:px-10 lg:py-20">
-          <div className="overflow-hidden rounded-3xl border border-[#F49B5A]/35 bg-[radial-gradient(ellipse_at_85%_15%,rgba(244,155,90,0.14),transparent_52%),linear-gradient(135deg,#132342_0%,#0C162B_52%,#060B16_100%)] p-7 sm:p-10 lg:p-12">
-            <div className="grid items-center gap-8 lg:grid-cols-12">
-              <div className="lg:col-span-7">
+          <div className="preserve-dark overflow-hidden rounded-3xl border border-[#F49B5A]/35 bg-[radial-gradient(ellipse_at_85%_15%,rgba(244,155,90,0.14),transparent_52%),linear-gradient(135deg,#132342_0%,#0C162B_52%,#060B16_100%)] p-5 sm:p-10 lg:p-12">
+            <div className="grid items-center gap-6 sm:gap-8 lg:grid-cols-12">
+              <div className="min-w-0 lg:col-span-7">
                 <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#F8B17C]">
-                  Connect With Us
+                  {t('about.connectEyebrow')}
                 </span>
                 <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.025em] text-white sm:text-4xl">
-                  LET&apos;S BUILD A RELIABLE BUSINESS RELATIONSHIP.
+                  {t('about.connectTitle')}
                 </h2>
                 <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#CCD5E3]">
                   Reach {contact.ownerName || 'our team'} at {profile.businessName} for commercial vehicle spare-parts enquiries, OEM verification, or wholesale quotations.
                 </p>
                 <div className="mt-6 flex flex-wrap gap-3">
                   <Link to="/contact" className="btn-primary min-h-[44px] px-6 py-2.5">
-                    Get in Touch <ArrowRight className="h-4 w-4" />
+                    {t('about.getInTouch')} <ArrowRight className="h-4 w-4" />
                   </Link>
                   {waUrl && (
                     <a
@@ -728,41 +674,54 @@ export function AboutUsPage() {
                       className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-emerald-600 px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-emerald-500"
                     >
                       <MessageCircle className="h-4 w-4" />
-                      WhatsApp Enquiry
+                      {t('about.waEnquiry')}
                     </a>
                   )}
                 </div>
               </div>
 
-              <div className="space-y-2.5 rounded-2xl border border-[#F49B5A]/25 bg-[#060B16]/80 p-5 text-sm lg:col-span-5">
+              <div className="min-w-0 w-full space-y-2.5 rounded-2xl border border-[#F49B5A]/25 bg-[#060B16]/80 p-3.5 text-sm sm:p-5 lg:col-span-5">
                 {contact.phone && (
-                  <a
-                    href={`tel:${contact.phone.replace(/\s+/g, '')}`}
-                    className="flex items-center gap-3 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3.5 py-2.5 text-white hover:border-[#F49B5A]/40"
-                  >
-                    <PhoneCall className="h-4 w-4 shrink-0 text-[#F8B17C]" />
-                    <span className="tabular-nums">{contact.phone}</span>
-                  </a>
+                  <div className="space-y-1.5">
+                    <a
+                      href={`tel:${contact.phone.replace(/\s+/g, '')}`}
+                      className="flex min-w-0 items-center gap-3 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3.5 py-2.5 text-white hover:border-[#F49B5A]/40"
+                    >
+                      <PhoneCall className="h-4 w-4 shrink-0 text-[#F8B17C]" />
+                      <span className="truncate tabular-nums">{contact.phone}</span>
+                    </a>
+                    {contact.secondaryPhone && (
+                      <a
+                        href={`tel:${contact.secondaryPhone.replace(/\s+/g, '')}`}
+                        className="flex min-w-0 items-center gap-3 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3.5 py-2.5 text-white hover:border-[#F49B5A]/40"
+                      >
+                        <PhoneCall className="h-4 w-4 shrink-0 text-[#F8B17C]" />
+                        <span className="truncate tabular-nums">{contact.secondaryPhone}</span>
+                      </a>
+                    )}
+                  </div>
                 )}
                 {contact.email && (
                   <a
                     href={`mailto:${contact.email}`}
-                    className="flex items-center gap-3 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3.5 py-2.5 text-white hover:border-[#F49B5A]/40"
+                    className="flex min-w-0 items-center gap-3 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3.5 py-2.5 text-white hover:border-[#F49B5A]/40"
                   >
                     <Mail className="h-4 w-4 shrink-0 text-[#F8B17C]" />
-                    <span className="truncate">{contact.email}</span>
+                    <span className="min-w-0 break-all text-[13px] sm:truncate sm:text-sm">
+                      {contact.email}
+                    </span>
                   </a>
                 )}
                 {(fullAddress || contact.locationLabel) && (
-                  <div className="flex items-start gap-3 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3.5 py-2.5 text-[#CCD5E3]">
+                  <div className="flex min-w-0 items-start gap-3 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3.5 py-2.5 text-[#CCD5E3]">
                     <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#F8B17C]" />
-                    <span>{fullAddress || contact.locationLabel}</span>
+                    <span className="min-w-0 break-words">{fullAddress || contact.locationLabel}</span>
                   </div>
                 )}
                 {contact.workingHours && (
-                  <div className="flex items-start gap-3 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3.5 py-2.5 text-[#CCD5E3]">
+                  <div className="flex min-w-0 items-start gap-3 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3.5 py-2.5 text-[#CCD5E3]">
                     <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#F8B17C]" />
-                    <span>{contact.workingHours}</span>
+                    <span className="min-w-0 break-words">{contact.workingHours}</span>
                   </div>
                 )}
                 {mapsUrl && (
@@ -770,10 +729,10 @@ export function AboutUsPage() {
                     href={mapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-between rounded-lg border border-[#F49B5A]/30 bg-[#F49B5A]/10 px-3.5 py-2.5 text-xs font-semibold text-[#FCD0AD] hover:bg-[#F49B5A]/20"
+                    className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-[#F49B5A]/30 bg-[#F49B5A]/10 px-3.5 py-2.5 text-xs font-semibold text-[#FCD0AD] hover:bg-[#F49B5A]/20"
                   >
-                    <span>Open Location in Google Maps</span>
-                    <ExternalLink className="h-3.5 w-3.5" />
+                    <span className="min-w-0 truncate">{t('about.openMaps')}</span>
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0" />
                   </a>
                 )}
               </div>
@@ -794,13 +753,18 @@ export function AboutUsPage() {
             <div className="overflow-hidden rounded-xl border border-white/10 bg-[#0A1224] sm:col-span-5">
               {selectedMember.imageUrl ? (
                 <img
-                  src={selectedMember.imageUrl}
+                  src={assetUrl(selectedMember.imageUrl)}
                   alt={selectedMember.imageAlt || selectedMember.fullName}
-                  className="aspect-[4/5] h-full w-full object-cover object-top"
+                  className="aspect-[3/4] h-full w-full object-cover object-top"
                 />
               ) : (
-                <div className="flex aspect-[4/5] items-center justify-center text-[#F49B5A]">
-                  <Users className="h-12 w-12" />
+                <div className="flex aspect-[3/4] flex-col items-center justify-center bg-[radial-gradient(circle_at_50%_35%,rgba(244,155,90,0.16),transparent_68%)] p-6 text-center">
+                  <div className="flex h-24 w-24 items-center justify-center rounded-2xl border border-[#F49B5A]/40 bg-[#F49B5A]/12 font-display text-3xl font-bold tracking-wider text-[#FCD0AD]">
+                    {getInitials(selectedMember.fullName)}
+                  </div>
+                  <span className="mt-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#96A5BD]">
+                    Photo Coming Soon
+                  </span>
                 </div>
               )}
             </div>
@@ -851,7 +815,7 @@ export function AboutUsPage() {
             role="dialog"
             aria-modal="true"
             aria-label={lightboxItem.title}
-            className="fixed inset-0 z-[100] flex flex-col justify-between bg-[#03060E]/96 p-4 backdrop-blur-lg sm:p-6"
+            className="preserve-dark fixed inset-0 z-[100] flex flex-col justify-between bg-[#03060E]/96 p-4 backdrop-blur-lg sm:p-6"
             onTouchStart={(e) => {
               touchStartX.current = e.touches[0]?.clientX ?? null;
             }}

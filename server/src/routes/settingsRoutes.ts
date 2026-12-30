@@ -1,6 +1,6 @@
 import { Router, Response } from 'express';
 import { z } from 'zod';
-import { SiteSettings } from '../models/SiteSettings.js';
+import { SiteSettings, DEFAULT_VEHICLE_CATALOGS } from '../models/SiteSettings.js';
 import { Banner, Testimonial } from '../models/Cms.js';
 import { protect, authorize } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
@@ -11,7 +11,13 @@ const router = Router();
 async function getOrCreateSettings() {
   let settings = await SiteSettings.findOne({ key: 'primary' });
   if (!settings) {
-    settings = await SiteSettings.create({ key: 'primary' });
+    settings = await SiteSettings.create({
+      key: 'primary',
+      vehicleCatalogs: DEFAULT_VEHICLE_CATALOGS,
+    });
+  } else if (!settings.vehicleCatalogs || settings.vehicleCatalogs.length === 0) {
+    settings.vehicleCatalogs = DEFAULT_VEHICLE_CATALOGS;
+    await settings.save();
   }
   return settings;
 }
@@ -28,12 +34,22 @@ router.get(
   })
 );
 
+const safeUrlString = (max = 600) =>
+  z
+    .string()
+    .max(max)
+    .refine(
+      (v) => !v || /^(https?:\/\/|\/)/i.test(v.trim()),
+      'URL must start with https://, http://, or /'
+    );
+
 const updateSettingsSchema = z.object({
   businessName: z.string().min(2).max(120).optional(),
   ownerName: z.string().max(120).optional(),
-  logoUrl: z.string().max(600).optional(),
+  logoUrl: safeUrlString(600).optional(),
   tagline: z.string().max(240).optional(),
   phone: z.string().max(40).optional(),
+  secondaryPhone: z.string().max(40).optional(),
   whatsappNumber: z.string().max(40).optional(),
   whatsappCommunityUrl: z
     .string()
@@ -52,9 +68,9 @@ const updateSettingsSchema = z.object({
   locationLabel: z.string().max(160).optional(),
   latitude: z.number().min(-90).max(90).nullable().optional(),
   longitude: z.number().min(-180).max(180).nullable().optional(),
-  googleMapsUrl: z.string().max(600).optional(),
+  googleMapsUrl: safeUrlString(600).optional(),
   workingHours: z.string().max(240).optional(),
-  googleMapsEmbedUrl: z.string().max(600).optional(),
+  googleMapsEmbedUrl: safeUrlString(600).optional(),
   googleAnalyticsId: z.string().max(80).optional(),
   defaultCurrency: z.string().max(10).optional(),
   heroHeading: z.string().max(140).optional(),
@@ -63,11 +79,27 @@ const updateSettingsSchema = z.object({
   footerNote: z.string().max(300).optional(),
   socialLinks: z
     .object({
-      facebook: z.string().max(300).optional(),
-      instagram: z.string().max(300).optional(),
-      youtube: z.string().max(300).optional(),
-      linkedin: z.string().max(300).optional(),
+      twitter: safeUrlString(300).optional(),
+      facebook: safeUrlString(300).optional(),
+      telegram: safeUrlString(300).optional(),
+      instagram: safeUrlString(300).optional(),
+      youtube: safeUrlString(300).optional(),
+      linkedin: safeUrlString(300).optional(),
     })
+    .optional(),
+  vehicleCatalogs: z
+    .array(
+      z.object({
+        key: z.enum(['bolero', 'eicher', 'heavy-lorry']),
+        title: z.string().min(2).max(120),
+        subtitle: z.string().max(260).optional().default(''),
+        badge: z.string().max(40).optional().default(''),
+        imageUrl: safeUrlString(600).optional().default(''),
+        pdfUrl: safeUrlString(600).optional().default(''),
+        pdfName: z.string().max(200).optional().default(''),
+      })
+    )
+    .max(6)
     .optional(),
 });
 

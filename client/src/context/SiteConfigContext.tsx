@@ -4,14 +4,15 @@ import { SiteSettings, Banner, Testimonial, Category, VehicleModel } from '../ty
 
 const DEFAULT_SETTINGS: SiteSettings = {
   businessName: 'Royal Manoj Agencies',
-  ownerName: 'B. Manoj',
+  ownerName: 'B. Manoj Kumar',
   logoUrl: '',
   tagline: 'Mahindra Bolero, Eicher & Heavy Commercial Vehicle Spare Parts',
   phone: '+91 9392887883',
+  secondaryPhone: '+91 9160597697',
   whatsappNumber: '919392887883',
   whatsappCommunityUrl: '',
   email: 'manojagencies.9392@gmail.com',
-  address: 'Ballary baipass,Thapovanam road,HP petrol pump beside 1st cross',
+  address: 'Ballary baipass,Thapovanam road,  HP petrol pump beside 1st cross',
   city: 'Anantapur',
   state: 'Andhra Pradesh',
   postalCode: '515001',
@@ -68,7 +69,19 @@ export function SiteConfigProvider({ children }: { children: React.ReactNode }) 
         apiRequest<{ success: boolean; categories: Category[] }>('/categories'),
         apiRequest<{ success: boolean; vehicles: VehicleModel[] }>('/vehicles'),
       ]);
-      if (settingsRes.settings) setSettings({ ...DEFAULT_SETTINGS, ...settingsRes.settings });
+      if (settingsRes.settings) {
+        const merged: SiteSettings = { ...DEFAULT_SETTINGS };
+        for (const [k, v] of Object.entries(settingsRes.settings) as [keyof SiteSettings, unknown][]) {
+          // Do not overwrite user-configured non-empty defaults with blank DB strings
+          if (typeof v === 'string' && v.trim() === '' && typeof merged[k] === 'string' && (merged[k] as string).trim() !== '') {
+            continue;
+          }
+          if (v !== undefined) {
+            (merged as unknown as Record<string, unknown>)[k] = v;
+          }
+        }
+        setSettings(merged);
+      }
       setBanners(settingsRes.banners || []);
       setTestimonials(settingsRes.testimonials || []);
       setCategories(catRes.categories || []);

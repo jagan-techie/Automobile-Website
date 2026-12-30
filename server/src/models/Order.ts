@@ -51,6 +51,8 @@ export interface IOrder extends Document {
   paymentStatus: PaymentStatus;
   paymentMethod: string;
   orderStatus: OrderStatus;
+  source?: 'website' | 'pandu_ai';
+  idempotencyKey?: string;
   notes?: string;
   statusHistory: IStatusHistoryEntry[];
   createdAt: Date;
@@ -116,6 +118,8 @@ const orderSchema = new Schema<IOrder>(
       index: true,
     },
     notes: { type: String, trim: true, maxlength: 1500 },
+    source: { type: String, enum: ['website', 'pandu_ai'], default: 'website', index: true },
+    idempotencyKey: { type: String, trim: true, sparse: true, unique: true },
     statusHistory: { type: [historySchema], default: [] },
   },
   { timestamps: true }

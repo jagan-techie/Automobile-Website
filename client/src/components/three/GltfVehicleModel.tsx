@@ -11,7 +11,8 @@ interface GltfVehicleModelProps {
 /**
  * Loads a real .glb / .gltf 3D vehicle model, auto-centers it on the studio floor,
  * normalizes its scale so Bolero, Eicher, and Heavy Lorry sit at consistent proportions,
- * and configures shadows for crisp PBR lighting.
+ * preserves all embedded PBR materials unchanged across dark/light themes,
+ * and configures shadows for crisp studio lighting.
  */
 export function GltfVehicleModel({
   url,
@@ -24,9 +25,7 @@ export function GltfVehicleModel({
     const clone = scene.clone(true);
     const box = new THREE.Box3().setFromObject(clone);
     const size = new THREE.Vector3();
-    const center = new THREE.Vector3();
     box.getSize(size);
-    box.getCenter(center);
 
     const maxDim = Math.max(size.x, size.y, size.z) || 1;
     const scale = targetSize / maxDim;
@@ -51,12 +50,8 @@ export function GltfVehicleModel({
 
   useEffect(() => {
     return () => {
-      normalized.traverse((child) => {
-        if ((child as THREE.Mesh).isMesh) {
-          const mesh = child as THREE.Mesh;
-          if (mesh.geometry) mesh.geometry.dispose();
-        }
-      });
+      // Only dispose cloned wrapper nodes; keep shared GLTF geometries cached inside useGLTF
+      normalized.clear();
     };
   }, [normalized]);
 

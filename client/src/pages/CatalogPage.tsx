@@ -1,20 +1,83 @@
-import { useState, useEffect, useCallback } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Search, SlidersHorizontal, LayoutGrid, List, X, RotateCcw, BookmarkCheck } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { useSearchParams, Link } from 'react-router-dom';
+import {
+  Search,
+  SlidersHorizontal,
+  LayoutGrid,
+  List,
+  X,
+  RotateCcw,
+  BookmarkCheck,
+  FileText,
+  ExternalLink,
+  Download,
+  MessageCircle,
+  ArrowDown,
+  Send,
+  Truck,
+} from 'lucide-react';
 import { apiRequest } from '../lib/api';
-import { Product } from '../types';
+import { assetUrl, buildWhatsAppUrl } from '../lib/format';
+import { Product, VehicleCatalogConfig } from '../types';
 import { useSiteConfig } from '../context/SiteConfigContext';
 import { useMyVehicle } from '../context/VehicleContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useToast } from '../context/ToastContext';
 import { ProductCard } from '../components/product/ProductCard';
-import { ProductCardSkeleton, EmptyState, ErrorState } from '../components/ui/Primitives';
+import { ProductCardSkeleton, EmptyState, ErrorState, Modal } from '../components/ui/Primitives';
+
+const DEFAULT_VEHICLE_CATALOGS: VehicleCatalogConfig[] = [
+  {
+    key: 'bolero',
+    title: 'Mahindra Bolero (All Types)',
+    subtitle: 'Bolero, Pik-Up, MaxiTruck, Camper & goods vehicle spare parts.',
+    badge: '01 · Bolero',
+    imageUrl: '/images/vehicles/bolero-hero.jpg',
+    pdfUrl: '',
+    pdfName: '',
+  },
+  {
+    key: 'eicher',
+    title: 'Eicher Commercial Vehicles',
+    subtitle: 'Engine, clutch, air-brake, filter & cabin spares for Eicher trucks.',
+    badge: '02 · Eicher',
+    imageUrl: '/images/vehicles/eicher-hero.jpg',
+    pdfUrl: '',
+    pdfName: '',
+  },
+  {
+    key: 'heavy-lorry',
+    title: 'Heavy Lorries & Trucks',
+    subtitle: 'Heavy-duty multi-axle bogie, drivetrain, suspension & brake spares.',
+    badge: '03 · Lorries',
+    imageUrl: '/images/vehicles/lorry-hero.jpg',
+    pdfUrl: '',
+    pdfName: '',
+  },
+];
 
 export function CatalogPage() {
-  const { categories, vehicles } = useSiteConfig();
+  const { categories, vehicles, settings } = useSiteConfig();
   const { myVehicle, clearMyVehicle } = useMyVehicle();
   const { t } = useLanguage();
+  const { showToast } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
+  const partsGridRef = useRef<HTMLDivElement>(null);
+
+  const [activeCatalogModal, setActiveCatalogModal] = useState<VehicleCatalogConfig | null>(null);
+  const [orderForm, setOrderForm] = useState({
+    customerName: '',
+    phone: '',
+    partRef: '',
+    quantity: '1',
+    notes: '',
+  });
+  const [submittingOrder, setSubmittingOrder] = useState(false);
+
+  const vehicleCatalogs: VehicleCatalogConfig[] =
+    settings.vehicleCatalogs && settings.vehicleCatalogs.length > 0
+      ? settings.vehicleCatalogs
+      : DEFAULT_VEHICLE_CATALOGS;
 
   const [products, setProducts] = useState<Product[]>([]);
   const [brands, setBrands] = useState<string[]>([]);
@@ -238,14 +301,14 @@ export function CatalogPage() {
         {/* Header */}
         <div className="mb-8 flex flex-col gap-4 border-b border-white/10 pb-6 md:flex-row md:items-end md:justify-between">
           <div>
-            <span className="text-[12px] font-semibold text-[#F49B5A]">
+            <span className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#F49B5A]">
               {t('catalog.eyebrow')}
             </span>
             <h1 className="mt-1 font-display text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl">
               {t('catalog.title')}
             </h1>
             <p className="mt-1 text-sm text-[#96A5BD]">
-              {total} spare part{total === 1 ? '' : 's'} matching your filters. Search by name, part number, OEM reference, or vehicle model.
+              {t('catalog.pdfSubtitle')}
             </p>
           </div>
 
@@ -286,6 +349,161 @@ export function CatalogPage() {
               {t('nav.search')}
             </button>
           </form>
+        </div>
+
+        {/* 3-SECTION VEHICLE SPARES & PDF CATALOG SHOWCASE */}
+        <section className="mb-12" aria-label="Vehicle Spare Parts Catalogs">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <span className="inline-flex items-start gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F49B5A]">
+                <Truck className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                <span>{t('catalog.pdfSectionEyebrow')}</span>
+              </span>
+              <h2 className="mt-1 font-display text-2xl font-bold tracking-[-0.025em] text-white sm:text-3xl">
+                {t('catalog.pdfSectionTitle')}
+              </h2>
+            </div>
+            {vehicle && (
+              <button
+                type="button"
+                onClick={() => updateParam('vehicle', '')}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F8B17C] hover:underline"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                {t('catalog.pdfShowAll')}
+              </button>
+            )}
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-3">
+            {vehicleCatalogs.map((cat) => {
+              const isSelected = vehicle === cat.key;
+              const resolvedPdf = cat.pdfUrl ? assetUrl(cat.pdfUrl) : '';
+              const localizedTitle =
+                cat.key === 'bolero'
+                  ? t('catalog.pdfBoleroTitle')
+                  : cat.key === 'eicher'
+                    ? t('catalog.pdfEicherTitle')
+                    : t('catalog.pdfLorryTitle');
+              const localizedDesc =
+                cat.key === 'bolero'
+                  ? t('catalog.pdfBoleroDesc')
+                  : cat.key === 'eicher'
+                    ? t('catalog.pdfEicherDesc')
+                    : t('catalog.pdfLorryDesc');
+              const waCatalogUrl = buildWhatsAppUrl(
+                settings.whatsappNumber,
+                cat.pdfUrl
+                  ? `Hello ${settings.businessName}, I would like to order spare parts from the ${cat.title} PDF catalog.`
+                  : `Hello ${settings.businessName}, please share the latest ${cat.title} spare parts PDF catalog so I can order.`
+              );
+
+              return (
+                <article
+                  key={cat.key}
+                  className={`group flex flex-col overflow-hidden rounded-2xl border bg-[#0E172B] transition-all duration-300 ${
+                    isSelected
+                      ? 'border-[#F49B5A] shadow-[0_14px_38px_-14px_rgba(244,155,90,0.4)]'
+                      : 'border-white/[0.1] hover:border-[#F49B5A]/50'
+                  }`}
+                >
+                  {/* Studio Vehicle Image */}
+                  <div className="preserve-dark relative aspect-[16/10] w-full overflow-hidden bg-[#050609]">
+                    <img
+                      src={assetUrl(cat.imageUrl)}
+                      alt={cat.title}
+                      loading="lazy"
+                      className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#060B16]/90 via-[#060B16]/25 to-transparent" />
+                    <span className="absolute left-3.5 top-3.5 rounded-full border border-[#F49B5A]/45 bg-[#060B16]/80 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#FCD0AD] backdrop-blur-sm">
+                      {cat.badge}
+                    </span>
+                    {resolvedPdf ? (
+                      <span className="absolute right-3.5 top-3.5 inline-flex items-center gap-1 rounded-full border border-emerald-400/40 bg-emerald-950/85 px-2.5 py-1 text-[10px] font-semibold text-emerald-300 backdrop-blur-sm">
+                        <FileText className="h-3 w-3" />
+                        {t('catalog.pdfReady')}
+                      </span>
+                    ) : (
+                      <span className="absolute right-3.5 top-3.5 inline-flex items-center gap-1 rounded-full border border-white/20 bg-[#060B16]/80 px-2.5 py-1 text-[10px] font-medium text-[#CCD5E3] backdrop-blur-sm">
+                        {t('catalog.pdfSoon')}
+                      </span>
+                    )}
+                    <div className="absolute inset-x-4 bottom-3.5">
+                      <h3 className="font-display text-xl font-bold leading-tight text-white">
+                        {localizedTitle}
+                      </h3>
+                    </div>
+                  </div>
+
+                  {/* Card Body & Actions */}
+                  <div className="flex flex-1 flex-col p-5">
+                    <p className="flex-1 text-xs leading-relaxed text-[#96A5BD]">
+                      {localizedDesc}
+                    </p>
+
+                    <div className="mt-5 space-y-2.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOrderForm({
+                            customerName: '',
+                            phone: '',
+                            partRef: '',
+                            quantity: '1',
+                            notes: '',
+                          });
+                          setActiveCatalogModal(cat);
+                        }}
+                        className="btn-primary w-full justify-center py-2.5 text-xs"
+                      >
+                        <FileText className="h-4 w-4" />
+                        {resolvedPdf ? t('catalog.pdfOpenOrder') : t('catalog.pdfDirectOrder')}
+                      </button>
+
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            updateParam('vehicle', cat.key);
+                            partsGridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                          }}
+                          className={`btn-secondary justify-center py-2 text-[11px] ${
+                            isSelected ? 'border-[#F49B5A] text-[#FCD0AD]' : ''
+                          }`}
+                        >
+                          <ArrowDown className="h-3.5 w-3.5" />
+                          {t('catalog.pdfViewParts')}
+                        </button>
+
+                        {waCatalogUrl && (
+                          <a
+                            href={waCatalogUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-600/15 px-3 py-2 text-[11px] font-semibold text-emerald-300 transition-colors hover:bg-emerald-600 hover:text-white"
+                          >
+                            <MessageCircle className="h-3.5 w-3.5" />
+                            {t('catalog.pdfWhatsapp')}
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Divider Heading for Individual Searchable Parts */}
+        <div ref={partsGridRef} className="mb-5 scroll-mt-24 border-t border-white/10 pt-8">
+          <h2 className="font-display text-xl font-bold text-white sm:text-2xl">
+            {t('catalog.pdfBrowseHeading')}
+          </h2>
+          <p className="mt-0.5 text-xs text-[#96A5BD]">
+            {total} spare part{total === 1 ? '' : 's'} matching your filters.
+          </p>
         </div>
 
         {/* Controls Bar */}
@@ -439,17 +657,17 @@ export function CatalogPage() {
                       onClick={() => updateParam('page', String(page - 1))}
                       className="btn-secondary py-2 text-xs"
                     >
-                      Previous
+                      {t('catalog.prev')}
                     </button>
                     <span className="px-3 font-mono text-xs text-[#96A5BD]">
-                      Page {page} / {totalPages}
+                      {page} / {totalPages}
                     </span>
                     <button
                       disabled={page >= totalPages}
                       onClick={() => updateParam('page', String(page + 1))}
                       className="btn-secondary py-2 text-xs"
                     >
-                      Next
+                      {t('catalog.next')}
                     </button>
                   </div>
                 )}
@@ -458,6 +676,216 @@ export function CatalogPage() {
           </div>
         </div>
       </div>
+
+      {/* PDF CATALOG VIEWER & DIRECT ORDER MODAL */}
+      <Modal
+        open={Boolean(activeCatalogModal)}
+        onClose={() => setActiveCatalogModal(null)}
+        title={activeCatalogModal ? `${activeCatalogModal.title} — PDF Catalog` : 'PDF Catalog'}
+        maxWidth="max-w-6xl"
+      >
+        {activeCatalogModal && (() => {
+          const pdfHref = activeCatalogModal.pdfUrl ? assetUrl(activeCatalogModal.pdfUrl) : '';
+          const waOrderMessage = [
+            `Hello ${settings.businessName},`,
+            `I want to order from the *${activeCatalogModal.title}* catalog:`,
+            orderForm.partRef ? `• Part / Page No.: ${orderForm.partRef}` : null,
+            orderForm.quantity ? `• Quantity: ${orderForm.quantity}` : null,
+            orderForm.customerName ? `• Name: ${orderForm.customerName}` : null,
+            orderForm.phone ? `• Phone: ${orderForm.phone}` : null,
+            orderForm.notes ? `• Notes: ${orderForm.notes}` : null,
+          ]
+            .filter(Boolean)
+            .join('\n');
+          const waOrderUrl = buildWhatsAppUrl(settings.whatsappNumber, waOrderMessage);
+
+          return (
+            <div className="grid gap-5 lg:grid-cols-12">
+              {/* Left: PDF Viewer */}
+              <div className="flex flex-col overflow-hidden rounded-xl border border-white/10 bg-[#0A1224] lg:col-span-8">
+                {pdfHref ? (
+                  <>
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-2.5 text-xs">
+                      <span className="truncate font-medium text-[#CCD5E3]">
+                        {activeCatalogModal.pdfName || `${activeCatalogModal.title}.pdf`}
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <a
+                          href={pdfHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-md border border-white/15 px-2.5 py-1 text-[11px] font-semibold text-white hover:border-[#F49B5A]"
+                        >
+                          <ExternalLink className="h-3 w-3" />
+                          {t('catalog.pdfOpenTab')}
+                        </a>
+                        <a
+                          href={pdfHref}
+                          download={activeCatalogModal.pdfName || true}
+                          className="inline-flex items-center gap-1 rounded-md border border-[#F49B5A]/40 bg-[#F49B5A]/15 px-2.5 py-1 text-[11px] font-semibold text-[#FCD0AD] hover:bg-[#F49B5A]/25"
+                        >
+                          <Download className="h-3 w-3" />
+                          {t('catalog.pdfDownload')}
+                        </a>
+                      </div>
+                    </div>
+                    <iframe
+                      src={pdfHref}
+                      title={`${activeCatalogModal.title} PDF Catalog`}
+                      className="h-[58vh] min-h-[400px] w-full bg-white"
+                    />
+                  </>
+                ) : (
+                  <div className="flex min-h-[340px] flex-col items-center justify-center p-8 text-center">
+                    <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[#F49B5A]/35 bg-[#F49B5A]/10 text-[#F8B17C]">
+                      <FileText className="h-8 w-8" />
+                    </div>
+                    <h3 className="mt-4 font-display text-xl font-bold text-white">
+                      {t('catalog.pdfComingSoonTitle')}
+                    </h3>
+                    <p className="mt-2 max-w-md text-xs leading-relaxed text-[#96A5BD]">
+                      {t('catalog.pdfComingSoonDesc')}
+                    </p>
+                    {waOrderUrl && (
+                      <a
+                        href={waOrderUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-5 inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-500"
+                      >
+                        <MessageCircle className="h-4 w-4" />
+                        {t('catalog.pdfRequestWa')}
+                      </a>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Right: Order from Catalog Form */}
+              <form
+                className="flex flex-col justify-between rounded-xl border border-white/10 bg-[#0E172B] p-5 lg:col-span-4"
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (!orderForm.customerName.trim() || !orderForm.phone.trim() || !orderForm.partRef.trim()) {
+                    showToast('Please enter your name, phone, and part name/number.', 'error');
+                    return;
+                  }
+                  setSubmittingOrder(true);
+                  try {
+                    await apiRequest('/enquiries', {
+                      method: 'POST',
+                      body: {
+                        enquiryType: 'product',
+                        customerType: Number(orderForm.quantity) >= 6 ? 'wholesale' : 'retail',
+                        customerName: orderForm.customerName.trim(),
+                        phone: orderForm.phone.trim(),
+                        email: settings.email || 'catalog-order@royalmanoj.local',
+                        productName: `${activeCatalogModal.title} — ${orderForm.partRef.trim()}`,
+                        partNumber: orderForm.partRef.trim(),
+                        quantity: Math.max(1, Number(orderForm.quantity) || 1),
+                        message: orderForm.notes.trim() || `Order request placed from ${activeCatalogModal.title} PDF catalog.`,
+                        source: 'catalog',
+                      } as unknown as BodyInit,
+                    });
+                    showToast('Order enquiry submitted! Our shop desk will contact you shortly.', 'success');
+                    setOrderForm({ customerName: '', phone: '', partRef: '', quantity: '1', notes: '' });
+                  } catch (err) {
+                    showToast((err as Error).message || 'Could not submit order enquiry.', 'error');
+                  } finally {
+                    setSubmittingOrder(false);
+                  }
+                }}
+              >
+                <div className="space-y-3">
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#F49B5A]">
+                      {t('catalog.pdfOrderTag')}
+                    </span>
+                    <h4 className="mt-0.5 font-display text-lg font-bold text-white">
+                      {t('catalog.pdfOrderTitle')}
+                    </h4>
+                    <p className="mt-0.5 text-[11px] text-[#96A5BD]">
+                      {t('catalog.pdfOrderSub')}
+                    </p>
+                  </div>
+
+                  <div>
+                    <label className="label-field">{t('catalog.pdfPartLabel')}</label>
+                    <input
+                      value={orderForm.partRef}
+                      onChange={(e) => setOrderForm({ ...orderForm, partRef: e.target.value })}
+                      placeholder="e.g. Clutch Plate / Page 12"
+                      className="input-field py-2 text-xs"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label className="label-field">{t('catalog.pdfQtyLabel')}</label>
+                      <input
+                        type="number"
+                        min={1}
+                        value={orderForm.quantity}
+                        onChange={(e) => setOrderForm({ ...orderForm, quantity: e.target.value })}
+                        className="input-field py-2 text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="label-field">{t('catalog.pdfPhoneLabel')}</label>
+                      <input
+                        value={orderForm.phone}
+                        onChange={(e) => setOrderForm({ ...orderForm, phone: e.target.value })}
+                        placeholder="9392xxxxxx"
+                        className="input-field py-2 text-xs"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="label-field">{t('catalog.pdfNameLabel')}</label>
+                    <input
+                      value={orderForm.customerName}
+                      onChange={(e) => setOrderForm({ ...orderForm, customerName: e.target.value })}
+                      placeholder="Full name / Workshop"
+                      className="input-field py-2 text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="label-field">{t('catalog.pdfNotesLabel')}</label>
+                    <textarea
+                      rows={2}
+                      value={orderForm.notes}
+                      onChange={(e) => setOrderForm({ ...orderForm, notes: e.target.value })}
+                      placeholder="Optional variant or delivery note"
+                      className="input-field py-2 text-xs"
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-4 space-y-2">
+                  <button
+                    type="submit"
+                    disabled={submittingOrder}
+                    className="btn-primary w-full justify-center py-2.5 text-xs"
+                  >
+                    <Send className="h-3.5 w-3.5" />
+                    {submittingOrder ? t('catalog.pdfSubmitting') : t('catalog.pdfSubmitOrder')}
+                  </button>
+                  {waOrderUrl && (
+                    <a
+                      href={waOrderUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-500"
+                    >
+                      <MessageCircle className="h-4 w-4" />
+                      {t('catalog.pdfOrderWa')}
+                    </a>
+                  )}
+                </div>
+              </form>
+            </div>
+          );
+        })()}
+      </Modal>
     </div>
   );
 }

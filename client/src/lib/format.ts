@@ -1,5 +1,17 @@
 import { Product, StockStatus, User } from '../types';
 
+/**
+ * Resolves public/ static asset paths cleanly under both root (`/`) and
+ * GitHub Pages project subpaths (e.g. `/Automobile-Website/`).
+ */
+export function assetUrl(path: string): string {
+  if (!path) return path;
+  if (/^https?:\/\//i.test(path) || path.startsWith('data:')) return path;
+  const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+  const normalized = path.startsWith('/') ? path : `/${path}`;
+  return `${base}${normalized}`;
+}
+
 export function formatMoney(amount: number | null | undefined, currency = 'INR'): string {
   if (amount == null || Number.isNaN(amount)) return 'Price on Request';
   try {

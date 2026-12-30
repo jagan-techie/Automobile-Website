@@ -165,6 +165,46 @@ export interface IPanduMessage {
   confidence?: number;
 }
 
+export type PanduConversationState =
+  | 'GREETING'
+  | 'BUSINESS_INFORMATION'
+  | 'PRODUCT_DISCOVERY'
+  | 'VEHICLE_IDENTIFICATION'
+  | 'PRODUCT_MATCHING'
+  | 'INVENTORY_CHECK'
+  | 'PRICE_ENQUIRY'
+  | 'WHOLESALE_ENQUIRY'
+  | 'ORDER_COLLECTION'
+  | 'ORDER_REVIEW'
+  | 'CUSTOMER_CONFIRMATION'
+  | 'ORDER_PROCESSING'
+  | 'ORDER_CONFIRMED'
+  | 'ORDER_TRACKING'
+  | 'HUMAN_HANDOFF';
+
+export interface IPanduPendingOrder {
+  idempotencyKey: string;
+  items: {
+    productId: string;
+    productName: string;
+    partNumber: string;
+    vehicleModel?: string;
+    qty: number;
+    expectedUnitPrice: number | null;
+    expectedStockQty: number | null;
+  }[];
+  customerName?: string;
+  phone?: string;
+  email?: string;
+  address?: string;
+  city?: string;
+  state?: string;
+  postalCode?: string;
+  deliveryPreference?: string;
+  awaitingField?: 'qty' | 'customerName' | 'phone' | 'address' | 'city_state_pin' | 'confirm';
+  lastOrderRef?: string;
+}
+
 export interface IPanduPendingQuotation {
   items: {
     productId: string;
@@ -184,6 +224,7 @@ export interface IPanduPendingQuotation {
 export interface IPanduConversationContext {
   vehicleCategory?: string;
   vehicleModel?: string;
+  vehicleYear?: string;
   variant?: string;
   brand?: string;
   activeQuery?: string;
@@ -195,16 +236,21 @@ export interface IPanduConversationContext {
   awaitingClarification?: 'vehicle_variant' | 'brand_or_product' | 'tracking_contact' | 'handoff_contact' | null;
   pendingTrackingRef?: string;
   pendingQuotation?: IPanduPendingQuotation | null;
+  pendingOrder?: IPanduPendingOrder | null;
+  returningCustomerGreeted?: boolean;
 }
 
 export interface IPanduConversation extends Document {
   sessionId: string;
   user?: Types.ObjectId | null;
   status: 'active' | 'resolved' | 'needs_human';
+  conversationState: PanduConversationState;
   language: PanduDetectedLanguage;
   context: IPanduConversationContext;
   messages: IPanduMessage[];
   handoffRequested: boolean;
+  ordersCreatedCount: number;
+  quotationsCreatedCount: number;
   adminReply?: string;
   totalTokensUsed: number;
   lastMessageAt: Date;
@@ -242,10 +288,34 @@ const panduConversationSchema = new Schema<IPanduConversation>(
       default: 'active',
       index: true,
     },
+    conversationState: {
+      type: String,
+      enum: [
+        'GREETING',
+        'BUSINESS_INFORMATION',
+        'PRODUCT_DISCOVERY',
+        'VEHICLE_IDENTIFICATION',
+        'PRODUCT_MATCHING',
+        'INVENTORY_CHECK',
+        'PRICE_ENQUIRY',
+        'WHOLESALE_ENQUIRY',
+        'ORDER_COLLECTION',
+        'ORDER_REVIEW',
+        'CUSTOMER_CONFIRMATION',
+        'ORDER_PROCESSING',
+        'ORDER_CONFIRMED',
+        'ORDER_TRACKING',
+        'HUMAN_HANDOFF',
+      ],
+      default: 'GREETING',
+      index: true,
+    },
     language: { type: String, enum: ['en', 'te', 'tinglish', 'hi'], default: 'en' },
     context: { type: Schema.Types.Mixed, default: {} },
     messages: { type: [panduMessageSchema], default: [] },
     handoffRequested: { type: Boolean, default: false, index: true },
+    ordersCreatedCount: { type: Number, default: 0 },
+    quotationsCreatedCount: { type: Number, default: 0 },
     adminReply: { type: String, default: '', maxlength: 2000 },
     totalTokensUsed: { type: Number, default: 0 },
     lastMessageAt: { type: Date, default: Date.now, index: true },

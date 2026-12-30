@@ -135,7 +135,7 @@ export function FeedbackStoriesSection() {
   return (
     <section
       id="customer-stories"
-      className="relative border-y border-[#F49B5A]/15 bg-[linear-gradient(180deg,#081122_0%,#060B16_100%)] py-20"
+      className="carbon-backdrop relative border-y border-[#F49B5A]/15 py-20"
     >
       <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10">
         <SectionHeading
@@ -208,7 +208,7 @@ export function FeedbackStoriesSection() {
             ))}
           </div>
         ) : (
-          <div className="relative overflow-hidden rounded-3xl border border-[#F49B5A]/25 bg-[radial-gradient(ellipse_at_85%_20%,rgba(244,155,90,0.1),transparent_55%),linear-gradient(135deg,#0F1B33_0%,#0A1326_100%)] p-8 sm:p-10">
+          <div className="glass-panel relative overflow-hidden rounded-3xl p-8 sm:p-10">
             <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
               <div className="flex items-start gap-4">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#F49B5A]/40 bg-[#F49B5A]/15 text-[#F8B17C]">

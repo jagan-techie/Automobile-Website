@@ -34,3 +34,18 @@ export const uploadMultipleImages = multer({
     cb(null, true);
   },
 });
+
+export const uploadPdf = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 25 * 1024 * 1024, // 25MB
+    files: 1,
+  },
+  fileFilter: (_req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (file.mimetype !== 'application/pdf' || ext !== '.pdf') {
+      return cb(new AppError('Only PDF catalog files up to 25MB are allowed.', 400));
+    }
+    cb(null, true);
+  },
+});

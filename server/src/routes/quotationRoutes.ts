@@ -96,9 +96,13 @@ router.get(
     if (!quotation) throw new AppError('No quotation found with that reference number.', 404);
 
     const emailMatch = quotation.email.toLowerCase() === contact;
+    const storedDigits = quotation.phone.replace(/\D/g, '');
+    const inputDigits = contact.replace(/\D/g, '');
     const phoneMatch =
-      quotation.phone.replace(/\D/g, '') === contact.replace(/\D/g, '') &&
-      contact.replace(/\D/g, '').length >= 6;
+      inputDigits.length >= 6 &&
+      storedDigits.length >= 6 &&
+      (storedDigits === inputDigits ||
+        (inputDigits.length >= 10 && storedDigits.slice(-10) === inputDigits.slice(-10)));
     if (!emailMatch && !phoneMatch) {
       throw new AppError('Contact details do not match this quotation reference.', 403);
     }

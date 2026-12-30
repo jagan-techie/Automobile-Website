@@ -132,7 +132,7 @@ const businessProfileSchema = new Schema<IBusinessProfile>(
     introduction: {
       type: String,
       default:
-        'Led by proprietor B. Manoj, Royal Manoj Agencies operates as a dedicated wholesale and retail spare-parts desk focused on commercial vehicles across Mahindra Bolero / Pickup goods vehicles, Eicher commercial trucks, and heavy multi-axle lorries.',
+        'Led by proprietor B. Manoj Kumar, Royal Manoj Agencies operates as a dedicated wholesale and retail spare-parts desk focused on commercial vehicles across Mahindra Bolero / Pickup goods vehicles, Eicher commercial trucks, and heavy multi-axle lorries.',
       trim: true,
       maxlength: 2500,
     },

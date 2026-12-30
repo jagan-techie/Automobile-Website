@@ -141,7 +141,7 @@ export async function searchProducts(
 
   const candidates = await Product.find(productFilter)
     .populate('category', 'name slug')
-    .limit(200)
+    .limit(1000)
     .lean();
 
   // Pull compat vehicle names for returned candidates
@@ -253,10 +253,18 @@ export async function searchProducts(
   const matches: SearchProductsResult['matches'] = [];
   const cards: IPanduProductCard[] = [];
 
-  for (const item of top) {
-    const pid = String(item.doc._id);
-    const inv = await checkInventory(pid);
-    const price = await checkProductPrice(pid, 1, options.user);
+  const enrichedTop = await Promise.all(
+    top.map(async (item) => {
+      const pid = String(item.doc._id);
+      const [inv, price] = await Promise.all([
+        checkInventory(pid),
+        checkProductPrice(pid, 1, options.user),
+      ]);
+      return { item, pid, inv, price };
+    })
+  );
+
+  for (const { item, pid, inv, price } of enrichedTop) {
     const catObj = item.doc.category as unknown as { name?: string } | null;
     const priceText =
       price.unitPrice !== null

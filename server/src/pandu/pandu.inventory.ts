@@ -190,7 +190,8 @@ export async function checkProductPrice(
   }
 
   const isApprovedWholesale =
-    Boolean(user) && (user!.role === 'admin' || user!.wholesaleStatus === 'approved');
+    Boolean(user) &&
+    (user!.role === 'admin' || (user!.role === 'wholesale' && user!.wholesaleStatus === 'approved'));
   const resolved = resolveUnitPrice(product, safeQty, user);
   const unitPrice = resolved.unitPrice;
   const subtotal = unitPrice !== null ? unitPrice * safeQty : null;

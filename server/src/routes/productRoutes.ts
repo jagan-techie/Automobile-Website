@@ -238,10 +238,15 @@ router.get(
 router.get(
   '/:slugOrId',
   optionalAuth,
-  asyncHandler(async (req, res: Response) => {
+  asyncHandler(async (req: AuthRequest, res: Response) => {
     const key = String(req.params.slugOrId);
-    const query = mongoose.isValidObjectId(key) ? { _id: key } : { slug: key.toLowerCase() };
-    const product = await Product.findOne(query).populate('category', 'name slug icon').lean();
+    const baseQuery: Record<string, unknown> = mongoose.isValidObjectId(key)
+      ? { _id: key }
+      : { slug: key.toLowerCase() };
+    if (req.user?.role !== 'admin') {
+      baseQuery.isActive = true;
+    }
+    const product = await Product.findOne(baseQuery).populate('category', 'name slug icon').lean();
     if (!product) throw new AppError('Product not found.', 404);
 
     // Increment view count asynchronously

@@ -1,10 +1,12 @@
 import rateLimit from 'express-rate-limit';
+import { env } from '../config/env.js';
 
 export const generalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 400,
+  max: env.isProd ? 1000 : 5000,
   standardHeaders: true,
   legacyHeaders: false,
+  skip: (req) => req.path === '/v1/health',
   message: { success: false, message: 'Too many requests, please try again shortly.' },
 });
 

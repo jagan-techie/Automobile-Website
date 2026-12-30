@@ -59,6 +59,9 @@ export interface PanduAnalytics {
   handoffRequests: number;
   unansweredOpen: number;
   totalKnowledgeDocs: number;
+  ordersCreatedViaPandu?: number;
+  quotationsCreatedViaPandu?: number;
+  stateBreakdown?: Record<string, number>;
   helpfulCount: number;
   notHelpfulCount: number;
   satisfactionPct: number | null;

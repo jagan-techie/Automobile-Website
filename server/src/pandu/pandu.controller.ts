@@ -13,6 +13,7 @@ import {
   PanduUnanswered,
   PanduSearchLog,
 } from '../models/Pandu.js';
+import { Order } from '../models/Order.js';
 import {
   PANDU_NAME,
   PANDU_FULL_NAME,
@@ -32,6 +33,7 @@ import { createSupportEnquiry } from './pandu.tools.js';
 export const chatBodySchema = z.object({
   sessionId: z.string().min(6).max(120),
   message: z.string().max(2000).default(''),
+  preferredLanguage: z.enum(['en', 'te', 'hi']).optional(),
   attachment: z
     .object({
       url: z.string().max(500),
@@ -104,6 +106,7 @@ export const postChat = asyncHandler(async (req: AuthRequest, res: Response) => 
   const result = await handlePanduChat({
     sessionId: parsed.data.sessionId,
     message: parsed.data.message,
+    preferredLanguage: parsed.data.preferredLanguage,
     user: req.user,
     attachment: parsed.data.attachment,
   });
@@ -168,6 +171,8 @@ export const resetConversation = asyncHandler(async (req: AuthRequest, res: Resp
   if (conv) {
     conv.context = {};
     conv.status = 'active';
+    conv.conversationState = 'GREETING';
+    conv.handoffRequested = false;
     conv.messages = [
       {
         id: `msg-${crypto.randomBytes(6).toString('hex')}`,
@@ -231,10 +236,13 @@ export const requestHandoff = asyncHandler(async (req: AuthRequest, res: Respons
     throw new AppError(created.message || 'Could not create support request.', 400);
   }
 
-  await PanduConversation.findOneAndUpdate(
-    { sessionId: parsed.data.sessionId },
-    { $set: { handoffRequested: true, status: 'needs_human' } }
-  );
+  const convFilter = req.user
+    ? { sessionId: parsed.data.sessionId, $or: [{ user: req.user._id }, { user: null }] }
+    : { sessionId: parsed.data.sessionId, user: null };
+
+  await PanduConversation.findOneAndUpdate(convFilter, {
+    $set: { handoffRequested: true, status: 'needs_human', conversationState: 'HUMAN_HANDOFF' },
+  });
 
   res.status(201).json({ success: true, ...created });
 });
@@ -377,7 +385,7 @@ export const adminGetAnalytics = asyncHandler(async (_req: AuthRequest, res: Res
     PanduConversation.countDocuments(),
     PanduConversation.countDocuments({ handoffRequested: true }),
     PanduUnanswered.countDocuments({ status: 'open' }),
-    PanduConversation.find({}).select('messages totalTokensUsed').lean(),
+    PanduConversation.find({}).select('messages totalTokensUsed quotationsCreatedCount conversationState').lean(),
     PanduSearchLog.aggregate([
       { $match: { normalizedQuery: { $ne: '' } } },
       {
@@ -422,6 +430,19 @@ export const adminGetAnalytics = asyncHandler(async (_req: AuthRequest, res: Res
     .slice(0, 8)
     .map(([question, count]) => ({ question, count }));
 
+  const ordersCreatedViaPandu = await Order.countDocuments({ source: 'pandu_ai' });
+
+  let quotationsCreatedViaPandu = 0;
+  const stateBreakdown: Record<string, number> = {};
+  for (const c of conversations as unknown as {
+    quotationsCreatedCount?: number;
+    conversationState?: string;
+  }[]) {
+    quotationsCreatedViaPandu += c.quotationsCreatedCount || 0;
+    const st = c.conversationState || 'GREETING';
+    stateBreakdown[st] = (stateBreakdown[st] || 0) + 1;
+  }
+
   res.json({
     success: true,
     analytics: {
@@ -430,6 +451,9 @@ export const adminGetAnalytics = asyncHandler(async (_req: AuthRequest, res: Res
       handoffRequests,
       unansweredOpen,
       totalKnowledgeDocs: totalDocs,
+      ordersCreatedViaPandu,
+      quotationsCreatedViaPandu,
+      stateBreakdown,
       helpfulCount,
       notHelpfulCount,
       satisfactionPct,

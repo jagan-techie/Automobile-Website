@@ -27,7 +27,7 @@ export function LanguagePickerModal() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="lang-picker-title"
-            className="relative z-10 w-full max-w-md rounded-t-3xl border border-[#F49B5A]/30 bg-[linear-gradient(180deg,#11203B_0%,#0B1426_100%)] p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-[0_-16px_60px_rgba(2,6,18,0.85)] sm:rounded-3xl sm:p-7 sm:shadow-[0_28px_80px_rgba(2,6,18,0.9)]"
+            className="glass-panel relative z-10 w-full max-w-md rounded-t-3xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:rounded-3xl sm:p-7"
           >
             {hasSelectedLanguage && (
               <button

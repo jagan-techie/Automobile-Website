@@ -34,7 +34,7 @@ import { SectionHeading, ProductCardSkeleton, EmptyState } from '../components/u
 import { useSiteConfig } from '../context/SiteConfigContext';
 import { useLanguage } from '../context/LanguageContext';
 import { apiRequest } from '../lib/api';
-import { buildWhatsAppUrl, buildGoogleMapsUrl } from '../lib/format';
+import { buildWhatsAppUrl, buildGoogleMapsUrl, assetUrl } from '../lib/format';
 import { Product } from '../types';
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -86,7 +86,7 @@ export function HomePage() {
 
   const waUrl = buildWhatsAppUrl(
     settings.whatsappNumber,
-    'Hello B. Manoj / Royal Manoj Agencies, I would like to check spare part availability and pricing.'
+    'Hello B. Manoj Kumar / Royal Manoj Agencies, I would like to check spare part availability and pricing.'
   );
   const mapsUrl = buildGoogleMapsUrl(settings);
 
@@ -96,7 +96,7 @@ export function HomePage() {
       subtitle: 'Bolero Pik-Up · MaxiTruck · Camper · Goods Vehicles',
       slug: 'bolero',
       tag: 'LCV Series',
-      image: '/images/vehicles/bolero-hero.jpg',
+      image: assetUrl('/images/vehicles/bolero-hero.jpg'),
       desc: t('home.vcat.bolero.desc'),
     },
     {
@@ -104,7 +104,7 @@ export function HomePage() {
       subtitle: 'Pro 2049 · Pro 2059XP · Pro 3015 · 10.59 / 11.10',
       slug: 'eicher',
       tag: 'MDV Freight',
-      image: '/images/vehicles/eicher-hero.jpg',
+      image: assetUrl('/images/vehicles/eicher-hero.jpg'),
       desc: t('home.vcat.eicher.desc'),
     },
     {
@@ -112,7 +112,7 @@ export function HomePage() {
       subtitle: '6-Wheeler · 10-Wheeler · Tipper · Multi-Axle',
       slug: 'heavy-lorry',
       tag: 'HCV Haulage',
-      image: '/images/vehicles/lorry-hero.jpg',
+      image: assetUrl('/images/vehicles/lorry-hero.jpg'),
       desc: t('home.vcat.lorry.desc'),
     },
     {
@@ -120,7 +120,7 @@ export function HomePage() {
       subtitle: 'Cross-Compatible LCV, MDV & HCV Spares',
       slug: 'commercial',
       tag: 'Universal',
-      image: '/images/vehicles/eicher-hero.jpg',
+      image: assetUrl('/images/vehicles/eicher-hero.jpg'),
       desc: t('home.vcat.commercial.desc'),
     },
   ];
@@ -207,7 +207,7 @@ export function HomePage() {
               className="card-surface card-surface-hover group flex flex-col justify-between overflow-hidden rounded-2xl"
             >
               <div>
-                <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-white/[0.06] bg-[#060B16]">
+                <div className="preserve-dark relative aspect-[16/10] w-full overflow-hidden border-b border-white/[0.06] bg-[#060B16]">
                   <img
                     src={v.image}
                     alt={v.title}
@@ -216,7 +216,7 @@ export function HomePage() {
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1426] via-transparent to-transparent" />
-                  <span className="absolute right-3 top-3 rounded-full border border-white/15 bg-[#060B16]/80 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#CCD5E3] backdrop-blur-sm">
+                  <span className="preserve-dark absolute right-3 top-3 rounded-full border border-white/15 bg-[#060B16]/80 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#CCD5E3] backdrop-blur-sm">
                     0{i + 1} · {v.tag}
                   </span>
                 </div>
@@ -418,21 +418,21 @@ export function HomePage() {
 
       {/* 10. About Us & Contact (Side-by-Side) */}
       <section id="about-us" className="scroll-mt-24 mx-auto max-w-[1360px] px-4 pb-20 sm:px-6 lg:px-10">
-        <div className="relative overflow-hidden rounded-3xl border border-[#F49B5A]/35 bg-[radial-gradient(ellipse_at_85%_15%,rgba(244,155,90,0.14),transparent_52%),linear-gradient(135deg,#132342_0%,#0C162B_52%,#060B16_100%)] p-6 shadow-[0_26px_64px_-22px_rgba(2,6,18,0.85),inset_0_1px_0_rgba(252,208,173,0.18)] sm:p-9 lg:p-11">
-          <div className="grid items-stretch gap-8 lg:grid-cols-12">
+        <div className="preserve-dark relative overflow-hidden rounded-3xl border border-[#F49B5A]/35 bg-[radial-gradient(ellipse_at_85%_15%,rgba(244,155,90,0.14),transparent_52%),linear-gradient(135deg,#132342_0%,#0C162B_52%,#060B16_100%)] p-5 shadow-[0_26px_64px_-22px_rgba(2,6,18,0.85),inset_0_1px_0_rgba(252,208,173,0.18)] sm:p-9 lg:p-11">
+          <div className="grid items-stretch gap-6 sm:gap-8 lg:grid-cols-12">
             {/* ABOUT US — Left Column */}
-            <div className="flex flex-col justify-between lg:col-span-7">
-              <div>
+            <div className="flex min-w-0 flex-col justify-between lg:col-span-7">
+              <div className="min-w-0">
                 <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#F8B17C]">
                   {t('home.about.eyebrow')}
                 </span>
-                <h2 className="mt-2 font-display text-2xl font-bold leading-[1.16] tracking-[-0.025em] text-[#F7F5EF] sm:text-4xl">
+                <h2 className="mt-2 break-words font-display text-[1.45rem] font-bold leading-[1.18] tracking-[-0.025em] text-[#F7F5EF] sm:text-4xl sm:leading-[1.16]">
                   {t('home.about.title')}
                 </h2>
-                <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#CCD5E3]">
+                <p className="mt-4 max-w-2xl break-words text-[13.5px] leading-relaxed text-[#CCD5E3] sm:text-sm">
                   {t('home.about.p1')}
                 </p>
-                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#96A5BD]">
+                <p className="mt-3 max-w-2xl break-words text-[13.5px] leading-relaxed text-[#96A5BD] sm:text-sm">
                   {t('home.about.p2')}
                 </p>
 
@@ -464,12 +464,12 @@ export function HomePage() {
                 </div>
               </div>
 
-              <div className="mt-6 flex flex-wrap gap-3">
-                <Link to="/about" className="btn-primary min-h-[44px] px-5 py-2.5">
+              <div className="mt-6 flex flex-wrap gap-2.5 sm:gap-3">
+                <Link to="/about" className="btn-primary min-h-[44px] flex-1 justify-center px-5 py-2.5 sm:flex-none">
                   {t('nav.about')}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
-                <Link to="/catalog" className="btn-secondary min-h-[44px] px-5 py-2.5">
+                <Link to="/catalog" className="btn-secondary min-h-[44px] flex-1 justify-center px-5 py-2.5 sm:flex-none">
                   {t('home.about.catalogBtn')}
                 </Link>
                 {waUrl && (
@@ -477,7 +477,7 @@ export function HomePage() {
                     href={waUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-emerald-600 px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-emerald-500"
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-emerald-500 sm:w-auto"
                   >
                     <MessageCircle className="h-4 w-4" />
                     {t('home.desk.whatsappBtn')}
@@ -487,7 +487,7 @@ export function HomePage() {
             </div>
 
             {/* CONTACT US — Right Column */}
-            <div className="flex flex-col justify-between rounded-2xl border border-[#F49B5A]/30 bg-[#060B16]/82 p-5 shadow-[inset_0_1px_0_rgba(252,208,173,0.1)] backdrop-blur-md sm:p-6 lg:col-span-5">
+            <div className="flex min-w-0 w-full flex-col justify-between rounded-2xl border border-[#F49B5A]/30 bg-[#060B16]/82 p-4 shadow-[inset_0_1px_0_rgba(252,208,173,0.1)] backdrop-blur-md sm:p-6 lg:col-span-5">
               <div>
                 <div className="flex items-center justify-between gap-2 pb-3">
                   <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#F8B17C]">
@@ -501,7 +501,7 @@ export function HomePage() {
                   </div>
                   <div>
                     <div className="font-display text-lg font-bold text-[#F7F5EF]">
-                      {settings.ownerName || 'B. Manoj'}
+                      {settings.ownerName || 'B. Manoj Kumar'}
                     </div>
                     <div className="text-xs text-[#F8B17C]">
                       {t('home.desk.proprietor')} · {settings.businessName || 'Royal Manoj Agencies'}
@@ -513,13 +513,25 @@ export function HomePage() {
                   {settings.phone && (
                     <a
                       href={`tel:${settings.phone.replace(/\s+/g, '')}`}
-                      className="flex min-h-[44px] items-center justify-between rounded-lg border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5 text-[#F7F5EF] transition-colors hover:border-[#F49B5A]/40 hover:bg-[#F49B5A]/[0.07]"
+                      className="flex min-h-[44px] min-w-0 items-center justify-between gap-2 rounded-lg border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5 text-[#F7F5EF] transition-colors hover:border-[#F49B5A]/40 hover:bg-[#F49B5A]/[0.07]"
                     >
-                      <span className="inline-flex items-center gap-2.5">
-                        <PhoneCall className="h-4 w-4 text-[#F8B17C]" />
-                        <span className="font-medium tabular-nums">{settings.phone}</span>
+                      <span className="inline-flex min-w-0 items-center gap-2.5">
+                        <PhoneCall className="h-4 w-4 shrink-0 text-[#F8B17C]" />
+                        <span className="truncate font-medium tabular-nums">{settings.phone}</span>
                       </span>
-                      <span className="text-[11px] text-[#96A5BD]">{t('home.desk.call')}</span>
+                      <span className="shrink-0 text-[11px] text-[#96A5BD]">{t('home.desk.call')}</span>
+                    </a>
+                  )}
+                  {settings.secondaryPhone && (
+                    <a
+                      href={`tel:${settings.secondaryPhone.replace(/\s+/g, '')}`}
+                      className="flex min-h-[44px] min-w-0 items-center justify-between gap-2 rounded-lg border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5 text-[#F7F5EF] transition-colors hover:border-[#F49B5A]/40 hover:bg-[#F49B5A]/[0.07]"
+                    >
+                      <span className="inline-flex min-w-0 items-center gap-2.5">
+                        <PhoneCall className="h-4 w-4 shrink-0 text-[#F8B17C]" />
+                        <span className="truncate font-medium tabular-nums">{settings.secondaryPhone}</span>
+                      </span>
+                      <span className="shrink-0 text-[11px] text-[#96A5BD]">{t('home.desk.call')}</span>
                     </a>
                   )}
                   {settings.email && (

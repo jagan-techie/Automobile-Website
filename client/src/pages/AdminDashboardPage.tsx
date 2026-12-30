@@ -544,7 +544,7 @@ export function AdminDashboardPage() {
                 </h3>
                 <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                   {analytics.lowStockProducts.map((p) => (
-                    <div key={p._id} className="flex items-center justify-between rounded-lg bg-black/40 px-3 py-2 text-xs">
+                    <div key={p._id} className="low-stock-row flex items-center justify-between rounded-lg bg-black/40 px-3 py-2 text-xs">
                       <span className="truncate font-semibold text-white">{p.name}</span>
                       <span className="font-mono text-amber-400">{p.stockQty} left</span>
                     </div>
@@ -924,13 +924,120 @@ export function AdminDashboardPage() {
                       }}
                     />
                   </label>
-                  <input
-                    placeholder="Or paste logo URL / path"
-                    value={settingsForm.logoUrl || ''}
-                    onChange={(e) => setSettingsForm({ ...settingsForm, logoUrl: e.target.value })}
-                    className="input-field flex-1 min-w-[180px]"
-                  />
+                <input
+                  placeholder="Or paste logo URL / path"
+                  value={settingsForm.logoUrl || ''}
+                  onChange={(e) => setSettingsForm({ ...settingsForm, logoUrl: e.target.value })}
+                  className="input-field flex-1 min-w-[180px]"
+                />
                 </div>
+              </div>
+
+              {/* Vehicle PDF Catalogs Uploader */}
+              <div className="space-y-3 rounded-xl border border-[#F49B5A]/30 bg-[#0A1224] p-4">
+                <div>
+                  <label className="label-field mb-0">Vehicle PDF Catalogs (Bolero, Eicher, Heavy Lorries)</label>
+                  <p className="mt-0.5 text-[11px] text-[#96A5BD]">
+                    Upload PDF catalogs (up to 25MB each) so customers can open them directly from the Spares page and order. Click <strong>Save Business Settings</strong> after uploading.
+                  </p>
+                </div>
+                {(settingsForm.vehicleCatalogs && settingsForm.vehicleCatalogs.length > 0
+                  ? settingsForm.vehicleCatalogs
+                  : [
+                      {
+                        key: 'bolero' as const,
+                        title: 'Mahindra Bolero (All Types)',
+                        subtitle: 'Bolero, Pik-Up, MaxiTruck, Camper & goods vehicle spare parts.',
+                        badge: '01 · Bolero',
+                        imageUrl: '/images/vehicles/bolero-hero.jpg',
+                        pdfUrl: '',
+                        pdfName: '',
+                      },
+                      {
+                        key: 'eicher' as const,
+                        title: 'Eicher Commercial Vehicles',
+                        subtitle: 'Engine, clutch, air-brake, filter & cabin spares for Eicher trucks.',
+                        badge: '02 · Eicher',
+                        imageUrl: '/images/vehicles/eicher-hero.jpg',
+                        pdfUrl: '',
+                        pdfName: '',
+                      },
+                      {
+                        key: 'heavy-lorry' as const,
+                        title: 'Heavy Lorries & Trucks',
+                        subtitle: 'Heavy-duty multi-axle bogie, drivetrain, suspension & brake spares.',
+                        badge: '03 · Lorries',
+                        imageUrl: '/images/vehicles/lorry-hero.jpg',
+                        pdfUrl: '',
+                        pdfName: '',
+                      },
+                    ]
+                ).map((cat, idx, arr) => (
+                  <div
+                    key={cat.key}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 bg-[#0E172B] px-3 py-2.5"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs font-semibold text-white">{cat.title}</div>
+                      <div className="truncate text-[10px] text-[#96A5BD]">
+                        {cat.pdfUrl ? cat.pdfName || cat.pdfUrl : 'No PDF uploaded yet'}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <label className="btn-secondary cursor-pointer px-2.5 py-1.5 text-[11px]">
+                        <Upload className="h-3 w-3" />
+                        {uploading ? '...' : cat.pdfUrl ? 'Replace PDF' : 'Upload PDF'}
+                        <input
+                          type="file"
+                          accept="application/pdf,.pdf"
+                          className="hidden"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            setUploading(true);
+                            try {
+                              const fd = new FormData();
+                              fd.append('pdf', file);
+                              const res = await apiRequest<{
+                                pdf: { url: string; originalName: string };
+                              }>('/uploads/pdf', { method: 'POST', body: fd });
+                              const next = arr.map((item, i) =>
+                                i === idx
+                                  ? { ...item, pdfUrl: res.pdf.url, pdfName: res.pdf.originalName }
+                                  : item
+                              );
+                              setSettingsForm((prev) => ({ ...prev, vehicleCatalogs: next }));
+                              showToast(
+                                `${cat.title} PDF uploaded — click Save Business Settings to publish!`,
+                                'success'
+                              );
+                            } catch (err) {
+                              showToast((err as Error).message, 'error');
+                            } finally {
+                              setUploading(false);
+                              e.target.value = '';
+                            }
+                          }}
+                        />
+                      </label>
+                      {cat.pdfUrl && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const next = arr.map((item, i) =>
+                              i === idx ? { ...item, pdfUrl: '', pdfName: '' } : item
+                            );
+                            setSettingsForm((prev) => ({ ...prev, vehicleCatalogs: next }));
+                          }}
+                          className="rounded-lg border border-red-500/30 bg-red-500/10 px-2 py-1.5 text-[11px] font-semibold text-red-300 hover:bg-red-500/20"
+                          title="Remove PDF"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
@@ -1012,12 +1119,20 @@ export function AdminDashboardPage() {
                   className="input-field"
                 />
               </div>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-3 sm:grid-cols-3">
                 <div>
-                  <label className="label-field">Phone Number</label>
+                  <label className="label-field">Primary Phone Number</label>
                   <input
                     value={settingsForm.phone || ''}
                     onChange={(e) => setSettingsForm({ ...settingsForm, phone: e.target.value })}
+                    className="input-field"
+                  />
+                </div>
+                <div>
+                  <label className="label-field">Secondary Phone Number</label>
+                  <input
+                    value={settingsForm.secondaryPhone || ''}
+                    onChange={(e) => setSettingsForm({ ...settingsForm, secondaryPhone: e.target.value })}
                     className="input-field"
                   />
                 </div>
@@ -1095,6 +1210,57 @@ export function AdminDashboardPage() {
                   onChange={(e) => setSettingsForm({ ...settingsForm, googleMapsEmbedUrl: e.target.value })}
                   className="input-field"
                 />
+              </div>
+              <div className="space-y-3 rounded-xl border border-white/10 bg-[#0A1224] p-4">
+                <div className="text-xs font-semibold uppercase tracking-wider text-[#F8B17C]">
+                  Follow Us Social Links (Optional)
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <input
+                    placeholder="Twitter / X URL (https://x.com/...)"
+                    value={settingsForm.socialLinks?.twitter || ''}
+                    onChange={(e) =>
+                      setSettingsForm({
+                        ...settingsForm,
+                        socialLinks: { ...settingsForm.socialLinks, twitter: e.target.value },
+                      })
+                    }
+                    className="input-field text-xs"
+                  />
+                  <input
+                    placeholder="Facebook URL (https://facebook.com/...)"
+                    value={settingsForm.socialLinks?.facebook || ''}
+                    onChange={(e) =>
+                      setSettingsForm({
+                        ...settingsForm,
+                        socialLinks: { ...settingsForm.socialLinks, facebook: e.target.value },
+                      })
+                    }
+                    className="input-field text-xs"
+                  />
+                  <input
+                    placeholder="Telegram URL (https://t.me/...)"
+                    value={settingsForm.socialLinks?.telegram || ''}
+                    onChange={(e) =>
+                      setSettingsForm({
+                        ...settingsForm,
+                        socialLinks: { ...settingsForm.socialLinks, telegram: e.target.value },
+                      })
+                    }
+                    className="input-field text-xs"
+                  />
+                  <input
+                    placeholder="Instagram URL (https://instagram.com/...)"
+                    value={settingsForm.socialLinks?.instagram || ''}
+                    onChange={(e) =>
+                      setSettingsForm({
+                        ...settingsForm,
+                        socialLinks: { ...settingsForm.socialLinks, instagram: e.target.value },
+                      })
+                    }
+                    className="input-field text-xs"
+                  />
+                </div>
               </div>
               <button type="submit" className="btn-primary w-full py-3">
                 Save Business Settings

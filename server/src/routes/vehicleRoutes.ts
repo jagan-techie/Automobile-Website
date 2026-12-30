@@ -62,13 +62,14 @@ router.get(
       )
       .lean();
 
-    // Prioritize products explicitly compatible with this vehicle
+    // Prioritize products explicitly compatible with this vehicle; never attach an
+    // incompatible part when the vehicle has its own compatibility mappings.
     const hotspotMap: Record<string, (typeof allHotspotProducts)[number]> = {};
     for (const p of allHotspotProducts) {
       const key = p.hotspotKey?.toLowerCase();
       if (!key) continue;
       const isCompatible = compatibleIds.includes(String(p._id));
-      if (!hotspotMap[key] || isCompatible) {
+      if (isCompatible || (compatibleIds.length === 0 && !hotspotMap[key])) {
         hotspotMap[key] = p;
       }
     }

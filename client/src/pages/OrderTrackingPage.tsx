@@ -30,7 +30,7 @@ export function OrderTrackingPage() {
     setQuotation(null);
 
     const trimmed = ref.trim().toUpperCase();
-    const isQuote = trimmed.startsWith('QTN-');
+    const isQuote = trimmed.startsWith('QTN-') || trimmed.startsWith('QT-');
     try {
       if (isQuote) {
         const res = await apiRequest<{ success: boolean; quotation: QuotationRecord }>(
