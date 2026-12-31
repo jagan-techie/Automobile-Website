@@ -21,6 +21,7 @@ import { useToast } from '../../context/ToastContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { buildWhatsAppUrl, assetUrl } from '../../lib/format';
 import { useFreeDrag } from '../../hooks/useFreeDrag';
+import { isStaticHosting, filterStaticProducts } from '../../data/staticFallback';
 import type { PanduMessage, PanduProductCard, PanduStatus } from './panduTypes';
 
 const SESSION_KEY = 'pandu_session_id';
@@ -185,54 +186,53 @@ export function PanduWidget() {
   const hasLoadedRef = useRef(false);
   const panduDrag = useFreeDrag('rma_pos_pandu');
 
-  // Fetch safe public status once
+  // Fetch safe public status once (skip API call on static GitHub Pages without VITE_API_URL)
   useEffect(() => {
+    const localStatus: PanduStatus = {
+      enabled: true,
+      name: 'PANDU',
+      fullName: 'Parts Assistant & Navigation for Dependable Utility',
+      tagline: 'Your Smart Partner for Every Spare Part.',
+      aiMode: 'grounded_local',
+      welcomeMessage: localizedWelcome,
+    };
+    if (isStaticHosting()) {
+      setStatus(localStatus);
+      return;
+    }
     apiRequest<{ pandu: PanduStatus }>('/pandu/status')
       .then((res) => setStatus(res.pandu))
-      .catch(() => {
-        setStatus({
-          enabled: true,
-          name: 'PANDU',
-          fullName: 'Parts Assistant & Navigation for Dependable Utility',
-          tagline: 'Your Smart Partner for Every Spare Part.',
-          aiMode: 'grounded_local',
-          welcomeMessage: localizedWelcome,
-        });
-      });
+      .catch(() => setStatus(localStatus));
   }, []);
 
   // Load history when opened for first time
   useEffect(() => {
     if (!open || hasLoadedRef.current) return;
     hasLoadedRef.current = true;
+    const seedWelcome = () =>
+      setMessages([
+        {
+          id: 'welcome-local',
+          role: 'assistant',
+          content: localizedWelcome,
+          timestamp: new Date().toISOString(),
+          quickReplies: localizedQuickActions,
+        },
+      ]);
+    if (isStaticHosting()) {
+      seedWelcome();
+      return;
+    }
     setLoadingHistory(true);
     apiRequest<{ messages: PanduMessage[] }>('/pandu/history', { params: { sessionId } })
       .then((res) => {
         if (Array.isArray(res.messages) && res.messages.length > 0 && !(res.messages.length === 1 && res.messages[0].id.startsWith('welcome'))) {
           setMessages(res.messages);
         } else {
-          setMessages([
-            {
-              id: 'welcome-local',
-              role: 'assistant',
-              content: localizedWelcome,
-              timestamp: new Date().toISOString(),
-              quickReplies: localizedQuickActions,
-            },
-          ]);
+          seedWelcome();
         }
       })
-      .catch(() => {
-        setMessages([
-          {
-            id: 'welcome-local',
-            role: 'assistant',
-            content: localizedWelcome,
-            timestamp: new Date().toISOString(),
-            quickReplies: localizedQuickActions,
-          },
-        ]);
-      })
+      .catch(() => seedWelcome())
       .finally(() => setLoadingHistory(false));
   }, [open, sessionId, status]);
 
@@ -283,6 +283,56 @@ export function PanduWidget() {
     setPendingAttachment(null);
     setSending(true);
 
+    const buildStaticReply = (query: string): PanduMessage => {
+      const lower = query.toLowerCase();
+      if (/(contact|phone|address|map|location|email|whatsapp|owner|manoj|shop)/i.test(lower)) {
+        return {
+          id: `static-${Date.now()}`,
+          role: 'assistant',
+          content: `**${settings.businessName}** (Proprietor: **${settings.ownerName || 'B. Manoj Kumar'}**)\n\n- **Phone / WhatsApp:** ${settings.phone}${settings.secondaryPhone ? ` / ${settings.secondaryPhone}` : ''}\n- **Email:** ${settings.email}\n- **Address:** ${[settings.address, settings.city, settings.state, settings.postalCode].filter(Boolean).join(', ')}\n- **Google Maps:** [Open Location](${settings.googleMapsUrl})`,
+          timestamp: new Date().toISOString(),
+          quickReplies: ['Find Spare Parts', 'Bolero clutch plate', 'Eicher filter'],
+        };
+      }
+      const matches = filterStaticProducts({ q: query }).slice(0, 3);
+      if (matches.length > 0) {
+        return {
+          id: `static-${Date.now()}`,
+          role: 'assistant',
+          content: `Here are matching parts from our catalog reference (live stock & pricing are confirmed directly by our shop desk on **${settings.phone}**):`,
+          timestamp: new Date().toISOString(),
+          cards: matches.map((p) => ({
+            productId: p._id,
+            slug: p.slug,
+            name: p.name,
+            partNumber: p.partNumber,
+            oemReference: p.oemReference,
+            brand: p.brand,
+            priceText: 'Price on Request',
+            stockStatus: p.stockStatus,
+            stockLabel: 'Check Availability',
+            stockQty: null,
+            imageUrl: p.images?.[0]?.url,
+            minOrderQty: p.minOrderQty,
+          })),
+          quickReplies: ['Contact Shop', 'Wholesale Enquiry'],
+        };
+      }
+      return {
+        id: `static-${Date.now()}`,
+        role: 'assistant',
+        content: `For exact live availability, wholesale pricing, or order confirmation, please message **${settings.businessName}** directly on WhatsApp or call **${settings.phone}**${settings.secondaryPhone ? ` / **${settings.secondaryPhone}**` : ''}.`,
+        timestamp: new Date().toISOString(),
+        quickReplies: ['Contact Shop', 'Engine Assembly', 'Clutch Plate', 'Brake Drum'],
+      };
+    };
+
+    if (isStaticHosting()) {
+      setMessages((prev) => [...prev, buildStaticReply(content)]);
+      setSending(false);
+      return;
+    }
+
     try {
       const res = await apiRequest<{ message: PanduMessage; aiMode: 'openai' | 'grounded_local' }>(
         '/pandu/chat',
@@ -297,17 +347,8 @@ export function PanduWidget() {
         }
       );
       setMessages((prev) => [...prev, res.message]);
-    } catch (err) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `err-${Date.now()}`,
-          role: 'assistant',
-          content: `Sorry, I couldn't reach our server right now (${(err as Error).message}). Please try again or reach Royal Manoj Agencies directly on **${settings.phone}**.`,
-          timestamp: new Date().toISOString(),
-          quickReplies: ['Contact Shop'],
-        },
-      ]);
+    } catch {
+      setMessages((prev) => [...prev, buildStaticReply(content)]);
     } finally {
       setSending(false);
     }

@@ -119,7 +119,7 @@ export function ContactPage() {
           <span className="text-[12px] font-semibold text-[#F49B5A]">
             {t('contact.eyebrow')}
           </span>
-          <h1 className="mt-1 font-display text-2xl font-bold tracking-[-0.025em] text-white sm:text-4xl">
+          <h1 className="mt-1 font-display text-2xl font-bold leading-[1.2] tracking-[0.01em] text-white sm:text-4xl">
             {t('contact.title')}
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-[#96A5BD]">

@@ -30,6 +30,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { SHOWCASE_VEHICLES, VehicleHeroKey, HotspotDefinition } from './vehicleMeta';
 import { Product } from '../../types';
 import { apiRequest } from '../../lib/api';
+import { isStaticHosting, STATIC_PRODUCTS } from '../../data/staticFallback';
 import {
   assetUrl,
   getDisplayPrice,
@@ -439,9 +440,22 @@ export function Hero3DShowcase() {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  // Load live hotspot products from backend
+  // Load live hotspot products from backend (falls back to verified reference blueprints on static hosting)
   useEffect(() => {
     let active = true;
+    const applyStaticHotspots = () => {
+      const map: Record<string, Product> = {};
+      for (const p of STATIC_PRODUCTS) {
+        if (p.hotspotKey) map[p.hotspotKey] = p;
+      }
+      setHotspotData({ bolero: map, eicher: map, lorry: map });
+    };
+    if (isStaticHosting()) {
+      applyStaticHotspots();
+      return () => {
+        active = false;
+      };
+    }
     Promise.all(
       SHOWCASE_VEHICLES.map((v) =>
         apiRequest<{ success: boolean; hotspots: Record<string, Product> }>(`/vehicles/${v.key}/hotspots`)
@@ -450,6 +464,11 @@ export function Hero3DShowcase() {
       )
     ).then((entries) => {
       if (!active) return;
+      const hasAny = entries.some(([, val]) => Object.keys(val).length > 0);
+      if (!hasAny) {
+        applyStaticHotspots();
+        return;
+      }
       const next: Record<VehicleHeroKey, Record<string, Product>> = {
         bolero: {},
         eicher: {},
@@ -923,7 +942,7 @@ export function Hero3DShowcase() {
               <span className="h-px w-5 bg-white/20" />
               <span>{vCategory}</span>
             </div>
-            <h1 className="mt-2 font-display text-[28px] font-bold leading-[1.12] tracking-[-0.025em] text-white sm:text-[32px]">
+            <h1 className="mt-2 font-display text-[28px] font-bold leading-[1.16] tracking-[0.005em] text-white sm:text-[32px]">
               {vName.split(' ').slice(0, 2).join(' ')}
               {vName.split(' ').length > 2 && (
                 <span className="block font-medium text-[#BCC8DA]">
@@ -1016,7 +1035,7 @@ export function Hero3DShowcase() {
             <span>{vCategory}</span>
           </div>
 
-          <h1 className="mt-4 font-display text-[2.8rem] font-bold leading-[1.08] tracking-[-0.03em] text-white lg:text-[3.35rem]">
+          <h1 className="mt-4 font-display text-[2.8rem] font-bold leading-[1.12] tracking-[0.005em] text-white lg:text-[3.35rem]">
             {vName.split(' ').slice(0, 2).join(' ')}
             {vName.split(' ').length > 2 && (
               <span className="block font-semibold text-[#B0BED2]">

@@ -418,7 +418,7 @@ export function AdminDashboardPage() {
             <span className="text-[12px] font-semibold text-[#F49B5A]">
               Operations Console
             </span>
-            <h1 className="mt-1 font-display text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl">
+            <h1 className="mt-1 font-display text-3xl font-bold leading-[1.18] tracking-[0.01em] text-white sm:text-4xl">
               Admin Dashboard
             </h1>
           </div>

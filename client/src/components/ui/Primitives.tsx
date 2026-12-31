@@ -72,7 +72,7 @@ export function EmptyState({
       <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-[#F49B5A]">
         {icon || <PackageOpen className="h-7 w-7" />}
       </div>
-      <h3 className="font-display text-xl font-bold tracking-[-0.02em] text-white">{title}</h3>
+      <h3 className="font-display text-xl font-bold tracking-[0.01em] text-white">{title}</h3>
       <p className="mt-2 max-w-md text-sm text-[#96A5BD]">{description}</p>
       {action && <div className="mt-6">{action}</div>}
     </div>
@@ -205,7 +205,7 @@ export function SectionHeading({
         <span className="mb-2 inline-block text-[12px] font-semibold tracking-wide text-[#F49B5A]">
           {eyebrow}
         </span>
-        <h2 className="font-display text-3xl font-bold leading-[1.12] tracking-[-0.03em] text-white sm:text-4xl">
+        <h2 className="font-display text-3xl font-bold leading-[1.18] tracking-[0.01em] text-white sm:text-4xl">
           {title}
         </h2>
         {subtitle && <p className="mt-2.5 text-[14px] leading-relaxed text-[#9EA6B5] sm:text-[15px]">{subtitle}</p>}

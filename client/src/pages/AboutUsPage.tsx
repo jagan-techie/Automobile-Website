@@ -43,6 +43,7 @@ import { useSiteConfig } from '../context/SiteConfigContext';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { Modal, Skeleton } from '../components/ui/Primitives';
+import { isStaticHosting, STATIC_ABOUT } from '../data/staticFallback';
 import type {
   AboutPayload,
   TeamMember,
@@ -94,6 +95,14 @@ export function AboutUsPage() {
 
   useEffect(() => {
     let active = true;
+    if (isStaticHosting()) {
+      setData(STATIC_ABOUT);
+      setError('');
+      setLoading(false);
+      return () => {
+        active = false;
+      };
+    }
     setLoading(true);
     apiRequest<{ success: boolean; about: AboutPayload }>('/about')
       .then((res) => {
@@ -101,9 +110,10 @@ export function AboutUsPage() {
         setData(res.about);
         setError('');
       })
-      .catch((err) => {
+      .catch(() => {
         if (!active) return;
-        setError((err as Error).message || 'Unable to load company profile.');
+        setData(STATIC_ABOUT);
+        setError('');
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -229,7 +239,7 @@ export function AboutUsPage() {
               <span className="inline-flex items-center gap-2 rounded-full border border-[#F49B5A]/35 bg-[#F49B5A]/10 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#FCD0AD]">
                 {profile.heroEyebrow || 'ABOUT OUR BUSINESS'}
               </span>
-              <h1 className="mt-5 font-display text-4xl font-bold leading-[1.08] tracking-[-0.03em] text-white sm:text-5xl lg:text-[3.6rem]">
+              <h1 className="mt-5 font-display text-4xl font-bold leading-[1.15] tracking-[0.01em] text-white sm:text-5xl lg:text-[3.5rem]">
                 {profile.heroHeadline || 'Driven by Trust. Powered by Quality.'}
               </h1>
               <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-[#CCD5E3] sm:text-base">
@@ -340,7 +350,7 @@ export function AboutUsPage() {
               <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#F49B5A]">
                 {t('about.capEyebrow')}
               </span>
-              <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl">
+              <h2 className="mt-2 font-display text-3xl font-bold leading-[1.2] tracking-[0.01em] text-white sm:text-4xl">
                 {t('about.capTitle')}
               </h2>
               <p className="mt-2.5 text-sm leading-relaxed text-[#96A5BD]">
@@ -397,11 +407,11 @@ export function AboutUsPage() {
       {profile.sections.showTeam && (
         <section className="mx-auto max-w-[1360px] px-4 py-16 sm:px-6 lg:px-10 lg:py-20">
           <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-            <div className="max-w-2xl">
+            <div className="max-w-4xl">
               <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#F49B5A]">
                 {t('about.teamEyebrow')}
               </span>
-              <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl">
+              <h2 className="mt-2 font-display text-3xl font-bold leading-[1.2] uppercase tracking-[0.04em] text-white sm:text-4xl">
                 {t('about.teamTitle')}
               </h2>
               <p className="mt-2.5 text-sm leading-relaxed text-[#96A5BD]">
@@ -479,7 +489,7 @@ export function AboutUsPage() {
                 <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#F49B5A]">
                   {t('about.infraEyebrow')}
                 </span>
-                <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl">
+                <h2 className="mt-2 font-display text-3xl font-bold leading-[1.2] uppercase tracking-[0.04em] text-white sm:text-4xl">
                   {t('about.infraTitle')}
                 </h2>
                 <p className="mt-2.5 text-sm leading-relaxed text-[#96A5BD]">
@@ -571,11 +581,11 @@ export function AboutUsPage() {
       {/* 7. WHY CUSTOMERS CHOOSE US */}
       {profile.sections.showWhyChooseUs && visibleWhyChoose.length > 0 && (
         <section className="mx-auto max-w-[1360px] px-4 py-16 sm:px-6 lg:px-10 lg:py-20">
-          <div className="mb-10 max-w-2xl">
+          <div className="mb-10 max-w-4xl">
             <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#F49B5A]">
               {t('about.whyEyebrow')}
             </span>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl">
+            <h2 className="mt-2 font-display text-3xl font-bold leading-[1.2] uppercase tracking-[0.04em] text-white sm:text-4xl">
               {t('about.whyTitle')}
             </h2>
           </div>
@@ -610,7 +620,7 @@ export function AboutUsPage() {
               <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#F49B5A]">
                 Our Business Journey
               </span>
-              <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl">
+              <h2 className="mt-2 font-display text-3xl font-bold leading-[1.2] tracking-[0.01em] text-white sm:text-4xl">
                 Verified Milestones
               </h2>
             </div>
@@ -656,7 +666,7 @@ export function AboutUsPage() {
                 <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#F8B17C]">
                   {t('about.connectEyebrow')}
                 </span>
-                <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.025em] text-white sm:text-4xl">
+                <h2 className="mt-2 font-display text-2xl font-bold leading-[1.22] uppercase tracking-[0.035em] text-white sm:text-4xl">
                   {t('about.connectTitle')}
                 </h2>
                 <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#CCD5E3]">

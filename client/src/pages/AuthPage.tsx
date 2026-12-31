@@ -79,7 +79,7 @@ export function AuthPage() {
           <div className="mb-4 flex justify-center">
             <BrandLogo size="lg" centered />
           </div>
-          <h1 className="font-display text-3xl font-bold tracking-[-0.03em] text-white">
+          <h1 className="font-display text-3xl font-bold leading-[1.2] tracking-[0.01em] text-white">
             {mode === 'login' ? 'Sign in to your account' : 'Create an account'}
           </h1>
           <p className="mt-1 text-xs text-[#96A5BD]">

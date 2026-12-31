@@ -16,6 +16,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { apiRequest } from '../../lib/api';
+import { isStaticHosting } from '../../data/staticFallback';
 import { ReviewRecord } from '../../types';
 
 interface StoryItem {
@@ -51,6 +52,12 @@ export function FeedbackStoriesSection() {
 
   useEffect(() => {
     let active = true;
+    if (isStaticHosting()) {
+      setLoading(false);
+      return () => {
+        active = false;
+      };
+    }
     apiRequest<{ success: boolean; reviews: ReviewRecord[] }>('/reviews', {
       params: { type: 'feedback' },
     })

@@ -31,6 +31,7 @@ import { useSiteConfig } from '../context/SiteConfigContext';
 import { useToast } from '../context/ToastContext';
 import { StockBadge, Skeleton, ErrorState, Modal } from '../components/ui/Primitives';
 import { ProductCard } from '../components/product/ProductCard';
+import { isStaticHosting, STATIC_PRODUCTS } from '../data/staticFallback';
 
 export function ProductDetailPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -62,6 +63,25 @@ export function ProductDetailPage() {
     setLoading(true);
     setError('');
     setActiveImg(0);
+    const applyStatic = () => {
+      const found = STATIC_PRODUCTS.find((p) => p.slug === slug || p._id === slug);
+      if (found) {
+        setProduct(found);
+        setRelated(STATIC_PRODUCTS.filter((p) => p._id !== found._id).slice(0, 4));
+        setQty(found.minOrderQty || 1);
+        recordRecentlyViewed(found);
+        setRecent((getRecentlyViewed() as Product[]).filter((p) => p._id !== found._id).slice(0, 4));
+        setReviews([]);
+        setError('');
+      } else {
+        setError('Product not found.');
+      }
+      setLoading(false);
+    };
+    if (isStaticHosting()) {
+      applyStatic();
+      return;
+    }
     apiRequest<{ success: boolean; product: Product; related: Product[] }>(`/products/${slug}`)
       .then((res) => {
         setProduct(res.product);
@@ -76,7 +96,7 @@ export function ProductDetailPage() {
         });
       })
       .then((r) => setReviews(r.reviews || []))
-      .catch((err) => setError((err as Error).message || 'Product not found.'))
+      .catch(() => applyStatic())
       .finally(() => setLoading(false));
   }, [slug]);
 
@@ -267,7 +287,7 @@ export function ProductDetailPage() {
                 )}
               </div>
 
-              <h1 className="font-display text-3xl font-bold leading-[1.12] tracking-[-0.03em] text-white sm:text-4xl">
+              <h1 className="font-display text-3xl font-bold leading-[1.18] tracking-[0.01em] text-white sm:text-4xl">
                 {product.name}
               </h1>
 

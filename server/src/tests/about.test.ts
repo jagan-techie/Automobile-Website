@@ -64,7 +64,7 @@ describe('Corporate About Us & Business Profile API', () => {
       'Badiga Jagan',
     ]);
     expect(res.body.about.team[0].imageUrl).toBe('/images/team-manoj.jpg');
-    expect(res.body.about.team[1].imageUrl).toBe('');
+    expect(res.body.about.team[1].imageUrl).toBe('/images/team-eshwaraiah.jpg');
     expect(res.body.about.team[2].imageUrl).toBe('/images/team-krishnaveni.jpg');
     expect(res.body.about.team[3].imageUrl).toBe('/images/team-jagan.jpg');
     expect(res.body.about.gallery.length).toBe(0);

@@ -39,18 +39,22 @@
   html:lang(te) .font-display,
   html:lang(te) h1,
   html:lang(te) h2,
-  html:lang(te) h3 {
+  html:lang(te) h3,
+  html:lang(te) .uppercase {
     font-family: 'Noto Sans Telugu', 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
-    letter-spacing: 0;
+    letter-spacing: 0 !important;
+    word-spacing: 0.08em;
   }
 
   html:lang(hi),
   html:lang(hi) .font-display,
   html:lang(hi) h1,
   html:lang(hi) h2,
-  html:lang(hi) h3 {
+  html:lang(hi) h3,
+  html:lang(hi) .uppercase {
     font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
-    letter-spacing: 0;
+    letter-spacing: 0 !important;
+    word-spacing: 0.08em;
   }
 
   body {
@@ -62,6 +66,7 @@
     overscroll-behavior-y: none;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    word-spacing: 0.02em;
   }
 
   h1,
@@ -69,7 +74,22 @@
   h3,
   .font-display {
     font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
-    letter-spacing: -0.025em;
+    letter-spacing: 0.01em;
+    word-spacing: 0.1em;
+    line-height: 1.2;
+  }
+
+  h1.uppercase,
+  h2.uppercase,
+  h3.uppercase,
+  .font-display.uppercase {
+    letter-spacing: 0.045em;
+    word-spacing: 0.16em;
+  }
+
+  p,
+  li {
+    word-spacing: 0.025em;
   }
 
   ::-webkit-scrollbar {

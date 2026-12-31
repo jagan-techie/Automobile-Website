@@ -243,7 +243,7 @@ export function WholesalePortalPage() {
             <span className="text-[12px] font-semibold text-[#F49B5A]">
               Wholesale &amp; Customer Portal
             </span>
-            <h1 className="mt-1 font-display text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl">
+            <h1 className="mt-1 font-display text-3xl font-bold leading-[1.18] tracking-[0.01em] text-white sm:text-4xl">
               Welcome, {user.name}
             </h1>
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#96A5BD]">

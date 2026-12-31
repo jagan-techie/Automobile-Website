@@ -48,7 +48,7 @@ export function WhatsAppCommunityCard() {
               <MessageCircle className="h-3.5 w-3.5" />
               {t('community.badge')}
             </span>
-            <h2 className="mt-3 font-display text-2xl font-bold leading-[1.16] tracking-[-0.025em] text-[#F7F5EF] sm:text-4xl">
+            <h2 className="mt-3 font-display text-2xl font-bold leading-[1.2] tracking-[0.01em] text-[#F7F5EF] sm:text-4xl">
               {t('community.title')}
             </h2>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#CCD5E3]">

@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useSiteConfig } from '../../context/SiteConfigContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { assetUrl } from '../../lib/format';
 
 interface BrandLogoProps {
   size?: 'sm' | 'md' | 'lg' | 'hero';
@@ -20,7 +19,7 @@ export function BrandLogo({ size = 'md', showTagline = true, centered = false }:
   const { t } = useLanguage();
   const [imgFailed, setImgFailed] = useState(false);
 
-  const logoSrc = settings.logoUrl || assetUrl('/images/logo.png');
+  const logoSrc = settings.logoUrl?.trim() || '';
 
   useEffect(() => {
     setImgFailed(false);
@@ -43,7 +42,7 @@ export function BrandLogo({ size = 'md', showTagline = true, centered = false }:
       <div
         className={`preserve-dark relative ${sizes.box} shrink-0 overflow-hidden rounded-xl border border-[#F49B5A]/55 bg-gradient-to-br from-[#1C2F54] via-[#0E182D] to-[#060B16] p-0.5 shadow-[0_8px_24px_-6px_rgba(244,155,90,0.42)]`}
       >
-        {!imgFailed ? (
+        {logoSrc && !imgFailed ? (
           <img
             src={logoSrc}
             alt={settings.businessName || 'Royal Manoj Agencies'}
@@ -86,7 +85,7 @@ export function BrandLogo({ size = 'md', showTagline = true, centered = false }:
 
       {/* Stylish Clean Wordmark */}
       <div className={`flex min-w-0 flex-col leading-tight ${centered ? 'items-center' : ''}`}>
-        <div className={`font-display ${sizes.title} whitespace-nowrap font-bold leading-[1.2] tracking-[-0.025em]`}>
+        <div className={`font-display ${sizes.title} whitespace-nowrap font-bold leading-[1.2] tracking-[0.005em]`}>
           {isRMA ? (
             <span className="inline-flex items-baseline gap-x-1 sm:gap-x-1.5">
               <span className="text-[#F7F5EF]">Royal Manoj</span>

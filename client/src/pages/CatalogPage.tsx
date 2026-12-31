@@ -25,6 +25,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useToast } from '../context/ToastContext';
 import { ProductCard } from '../components/product/ProductCard';
 import { ProductCardSkeleton, EmptyState, ErrorState, Modal } from '../components/ui/Primitives';
+import { isStaticHosting, filterStaticProducts, STATIC_PRODUCTS } from '../data/staticFallback';
 
 const DEFAULT_VEHICLE_CATALOGS: VehicleCatalogConfig[] = [
   {
@@ -115,19 +116,27 @@ export function CatalogPage() {
       return;
     }
     const timer = setTimeout(() => {
+      if (isStaticHosting()) {
+        setSuggestions(filterStaticProducts({ q: trimmed }).slice(0, 5));
+        return;
+      }
       apiRequest<{ success: boolean; products: Product[] }>('/products', {
         params: { q: trimmed, limit: 5 },
       })
         .then((res) => setSuggestions(res.products || []))
-        .catch(() => setSuggestions([]));
+        .catch(() => setSuggestions(filterStaticProducts({ q: trimmed }).slice(0, 5)));
     }, 220);
     return () => clearTimeout(timer);
   }, [searchInput]);
 
   useEffect(() => {
+    if (isStaticHosting()) {
+      setBrands(Array.from(new Set(STATIC_PRODUCTS.map((p) => p.brand))).sort());
+      return;
+    }
     apiRequest<{ success: boolean; brands: string[] }>('/products/brands')
       .then((res) => setBrands(res.brands || []))
-      .catch(() => undefined);
+      .catch(() => setBrands(Array.from(new Set(STATIC_PRODUCTS.map((p) => p.brand))).sort()));
   }, []);
 
   const updateParam = (key: string, value: string) => {
@@ -144,8 +153,20 @@ export function CatalogPage() {
   };
 
   const fetchProducts = useCallback(async () => {
+    const applyStatic = () => {
+      const list = filterStaticProducts({ q, category, vehicle, brand, sort });
+      setProducts(list);
+      setTotal(list.length);
+      setTotalPages(1);
+      setError('');
+    };
     setLoading(true);
     setError('');
+    if (isStaticHosting()) {
+      applyStatic();
+      setLoading(false);
+      return;
+    }
     try {
       const res = await apiRequest<{
         success: boolean;
@@ -170,8 +191,8 @@ export function CatalogPage() {
       setProducts(res.products || []);
       setTotal(res.total || 0);
       setTotalPages(res.totalPages || 1);
-    } catch (err) {
-      setError((err as Error).message || 'Could not load catalog.');
+    } catch {
+      applyStatic();
     } finally {
       setLoading(false);
     }
@@ -304,7 +325,7 @@ export function CatalogPage() {
             <span className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#F49B5A]">
               {t('catalog.eyebrow')}
             </span>
-            <h1 className="mt-1 font-display text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl">
+            <h1 className="mt-1 font-display text-3xl font-bold leading-[1.18] tracking-[0.01em] text-white sm:text-4xl">
               {t('catalog.title')}
             </h1>
             <p className="mt-1 text-sm text-[#96A5BD]">
@@ -359,7 +380,7 @@ export function CatalogPage() {
                 <Truck className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 <span>{t('catalog.pdfSectionEyebrow')}</span>
               </span>
-              <h2 className="mt-1 font-display text-2xl font-bold tracking-[-0.025em] text-white sm:text-3xl">
+              <h2 className="mt-1 font-display text-2xl font-bold leading-[1.2] tracking-[0.01em] text-white sm:text-3xl">
                 {t('catalog.pdfSectionTitle')}
               </h2>
             </div>

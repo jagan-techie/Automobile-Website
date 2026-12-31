@@ -80,7 +80,7 @@ export function VehicleFinder() {
             <Truck className="h-4 w-4" />
           </div>
           <div>
-            <h3 className="font-display text-lg font-bold tracking-[-0.02em] text-white">
+            <h3 className="font-display text-lg font-bold tracking-[0.01em] text-white">
               {t('finder.title')}
             </h3>
             <p className="text-xs text-[#96A5BD]">

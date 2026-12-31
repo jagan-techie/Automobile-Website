@@ -35,6 +35,7 @@ import { useSiteConfig } from '../context/SiteConfigContext';
 import { useLanguage } from '../context/LanguageContext';
 import { apiRequest } from '../lib/api';
 import { buildWhatsAppUrl, buildGoogleMapsUrl, assetUrl } from '../lib/format';
+import { isStaticHosting, filterStaticProducts } from '../data/staticFallback';
 import { Product } from '../types';
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -61,6 +62,14 @@ export function HomePage() {
 
   useEffect(() => {
     let active = true;
+    if (isStaticHosting()) {
+      setFeatured(filterStaticProducts({ featured: true }).slice(0, 8));
+      setBestSellers(filterStaticProducts({ bestSeller: true }).slice(0, 4));
+      setLoading(false);
+      return () => {
+        active = false;
+      };
+    }
     setLoading(true);
     Promise.all([
       apiRequest<{ success: boolean; products: Product[] }>('/products', {
@@ -75,7 +84,11 @@ export function HomePage() {
         setFeatured(featRes.products || []);
         setBestSellers(bestRes.products || []);
       })
-      .catch(() => undefined)
+      .catch(() => {
+        if (!active) return;
+        setFeatured(filterStaticProducts({ featured: true }).slice(0, 8));
+        setBestSellers(filterStaticProducts({ bestSeller: true }).slice(0, 4));
+      })
       .finally(() => {
         if (active) setLoading(false);
       });
@@ -221,7 +234,7 @@ export function HomePage() {
                   </span>
                 </div>
                 <div className="p-5 pb-0">
-                  <h3 className="font-display text-xl font-semibold tracking-[-0.02em] text-white group-hover:text-[#F8B17C]">
+                  <h3 className="font-display text-xl font-semibold tracking-[0.005em] text-white group-hover:text-[#F8B17C]">
                     {v.title}
                   </h3>
                   <p className="mt-1 text-xs font-medium text-[#F8B17C]/90">{v.subtitle}</p>
@@ -334,7 +347,7 @@ export function HomePage() {
               <span className="mb-2 inline-block text-[12px] font-semibold text-[#F8B17C]">
                 {t('home.b2b.eyebrow')}
               </span>
-              <h2 className="font-display text-3xl font-bold leading-[1.15] tracking-[-0.025em] text-[#F7F5EF] sm:text-4xl">
+              <h2 className="font-display text-3xl font-bold leading-[1.2] tracking-[0.01em] text-[#F7F5EF] sm:text-4xl">
                 {t('home.b2b.title')}
               </h2>
               <p className="mt-4 text-sm leading-relaxed text-[#96A5BD] sm:text-base">
@@ -426,7 +439,7 @@ export function HomePage() {
                 <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#F8B17C]">
                   {t('home.about.eyebrow')}
                 </span>
-                <h2 className="mt-2 break-words font-display text-[1.45rem] font-bold leading-[1.18] tracking-[-0.025em] text-[#F7F5EF] sm:text-4xl sm:leading-[1.16]">
+                <h2 className="mt-2 break-words font-display text-[1.45rem] font-bold leading-[1.22] tracking-[0.01em] text-[#F7F5EF] sm:text-4xl sm:leading-[1.2]">
                   {t('home.about.title')}
                 </h2>
                 <p className="mt-4 max-w-2xl break-words text-[13.5px] leading-relaxed text-[#CCD5E3] sm:text-sm">

@@ -28,7 +28,7 @@ const DEFAULT_TEAM_MEMBERS = [
       'Core shop operations & order fulfillment',
     ],
     experience: '',
-    imageUrl: '',
+    imageUrl: '/images/team-eshwaraiah.jpg',
     imageAlt: 'Badiga Eshwaraiah — Co-Lead, Stock & Sales',
     sortOrder: 2,
     isVisible: true,

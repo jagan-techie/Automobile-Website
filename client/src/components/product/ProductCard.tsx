@@ -70,7 +70,7 @@ export function ProductCard({ product, view = 'grid' }: { product: Product; view
             <StockBadge status={product.stockStatus} stockQty={product.stockQty} />
           </div>
           <Link to={`/products/${product.slug}`}>
-            <h3 className="font-display text-lg font-semibold tracking-[-0.015em] text-white hover:text-[#F8B17C]">
+            <h3 className="font-display text-lg font-semibold tracking-[0.005em] text-white hover:text-[#F8B17C]">
               {product.name}
             </h3>
           </Link>
@@ -173,7 +173,7 @@ export function ProductCard({ product, view = 'grid' }: { product: Product; view
         </div>
 
         <Link to={`/products/${product.slug}`}>
-          <h3 className="font-display text-[16px] font-semibold leading-snug tracking-[-0.015em] text-white transition-colors group-hover:text-[#F8B17C]">
+          <h3 className="font-display text-[16px] font-semibold leading-snug tracking-[0.005em] text-white transition-colors group-hover:text-[#F8B17C]">
             {product.name}
           </h3>
         </Link>

@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { apiRequest } from '../lib/api';
 import { SiteSettings, Banner, Testimonial, Category, VehicleModel } from '../types';
+import { isStaticHosting, STATIC_CATEGORIES, STATIC_VEHICLES } from '../data/staticFallback';
 
 const DEFAULT_SETTINGS: SiteSettings = {
   businessName: 'Royal Manoj Agencies',
@@ -58,6 +59,13 @@ export function SiteConfigProvider({ children }: { children: React.ReactNode }) 
   const [apiOffline, setApiOffline] = useState(false);
 
   const refreshConfig = useCallback(async () => {
+    if (isStaticHosting()) {
+      setCategories(STATIC_CATEGORIES);
+      setVehicles(STATIC_VEHICLES);
+      setApiOffline(true);
+      setLoaded(true);
+      return;
+    }
     try {
       const [settingsRes, catRes, vehRes] = await Promise.all([
         apiRequest<{
@@ -98,6 +106,8 @@ export function SiteConfigProvider({ children }: { children: React.ReactNode }) 
         document.head.appendChild(s);
       }
     } catch {
+      setCategories((prev) => (prev.length > 0 ? prev : STATIC_CATEGORIES));
+      setVehicles((prev) => (prev.length > 0 ? prev : STATIC_VEHICLES));
       setApiOffline(true);
     } finally {
       setLoaded(true);
