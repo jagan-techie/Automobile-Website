@@ -9,7 +9,9 @@ import type { AboutPayload } from '../components/about/aboutTypes';
 export function isStaticHosting(): boolean {
   if (import.meta.env.VITE_API_URL) return false;
   if (typeof window === 'undefined') return false;
-  return /\.github\.io$/i.test(window.location.hostname);
+  return /(\.github\.io$|^www\.royalmanojagencies\.in$|^royalmanojagencies\.in$)/i.test(
+    window.location.hostname
+  );
 }
 
 export const STATIC_CATEGORIES: Category[] = [
